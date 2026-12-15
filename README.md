@@ -30,12 +30,15 @@
 
 ## 🌟 Key Features
 
-* **Visual Project Planning**: Real-time collaborative whiteboard (Stage) and dynamic node-based architecture diagrams.
+* **Visual Project Planning**: Real-time collaborative whiteboard (Stage) and dynamic node-based architecture diagrams (`@xyflow/react`).
 * **Persistent Project Memory**: Every commit traces back to an architectural node, and every node traces back to a PRD requirement.
-* **Live Code Inspection**: Monaco Editor integration with code fingerprinting (SHA-256) for precise, line-anchored discussions.
-* **Dual Authentication**: GitHub OAuth for production and instant zero-config Dev Login for local development.
+* **Implementation Plan & Roadmap Explorer**: Dedicated traceability tab displaying live working features, detected stack dependencies, file trees, and synced `IMPLEMENTATION-PLAN.md` / `README.md` documentation for the selected repository.
+* **Direct GitHub Account & Repo Access**: Sign in directly with your GitHub account (`POST /api/auth/github-direct`), browse all repositories in your account (`GET /api/github/user/repos`), and connect any public or PAT-authorized repo with zero external GitHub App installations.
+* **Live Code Inspection**: Monaco Editor integration with code fingerprinting (SHA-256) for precise, line-anchored discussions, commit diffs, and PR creation (`POST /api/github/bands/:bandId/pulls`).
+* **Multi-Mode Authentication**: GitHub OAuth 2.0, Direct GitHub Account Authorization, and instant local Dev Login (`weday-admin`).
 * **Realtime Mesh**: Socket.IO collaborative presence, multi-user cursor tracking, and instant state synchronization across team members.
 * **Client Presentation Portal**: Secure, immutable milestone snapshots allowing external clients to review progress and submit change requests without accessing internal developer discussions.
+* **Standalone GitHub OAuth 2.0 Module (`github-oauth-app/`)**: Included production-ready React + Vite + Express + PostgreSQL + Prisma OAuth 2.0 reference app ([documentation](github-oauth-app/README.md)).
 
 ---
 
@@ -94,8 +97,9 @@ The core engine that eliminates "knowledge drift" in software engineering.
 * Provides a clean summary of approved milestones, delivery status, and release notes without exposing internal git chatter or unresolved developer concerns.
 * Supports optional password protection and allows clients to submit structured **Change Requests**.
 
-### 11. **Dev Login**
-* A built-in developer convenience endpoint (`POST /api/auth/dev-login`) for rapid local development without requiring GitHub OAuth credentials or Internet connectivity.
+### 11. **Direct GitHub Login & Dev Login**
+* **Direct GitHub Authorization (`POST /api/auth/github-direct`)**: Allows signing in directly with a GitHub username (and optional Personal Access Token) to retrieve your GitHub profile and browse account repositories (`GET /api/github/user/repos`) without third-party GitHub App installations.
+* **Dev Login (`POST /api/auth/dev-login`)**: A built-in convenience endpoint for rapid offline local development (e.g., `weday-admin`).
 
 ### 12. **Realtime Mesh**
 * An event-driven WebSocket layer powered by Socket.IO (`@nestjs/platform-socket.io`) that orchestrates room joining (`join:band`), live cursor positions (`canvas:cursor`), lock acquisitions (`canvas:node-lock`), and instant update toasts.
@@ -137,20 +141,25 @@ The core engine that eliminates "knowledge drift" in software engineering.
 ## 📂 Monorepo Structure
 
 ```text
-friday-main/
+weday/
 ├── backend/                  # NestJS 11 Backend application
 │   ├── prisma/               # Prisma schema & seed scripts
 │   ├── src/
 │   │   ├── common/           # Guards, interceptors, filters, decorators
 │   │   ├── config/           # Zod environment validation
 │   │   ├── database/         # PrismaService and database module
-│   │   └── modules/          # Auth, Bands, PRD, Stage, Architecture, Tasks, etc.
+│   │   └── modules/          # Auth, Bands, PRD, Stage, Architecture, GitHub, Tasks, etc.
 │   └── package.json
-├── frontend/                 # Next.js 16 App Router frontend
+├── frontend/                 # Next.js 16 App Router frontend (WE. branding)
 │   ├── app/                  # Pages: / (Landing), /workspace, /client/[slug]
 │   ├── components/           # UI components, canvas nodes, file trees, views
 │   ├── lib/                  # Zustand store, API client, Socket.io hooks
 │   └── package.json
+├── github-oauth-app/         # Standalone GitHub OAuth 2.0 system (React + Vite + Express + Prisma)
+│   ├── backend/              # Express.js REST API, connect-pg-simple PG sessions, CSRF & OAuth state
+│   ├── frontend/             # React 19 + Vite + Tailwind CSS v4 (10 routed pages)
+│   ├── docker-compose.yml    # Containerized PostgreSQL + Backend + Frontend setup
+│   └── README.md             # Full OAuth 2.0 setup, security, API & test documentation
 ├── packages/
 │   └── types/                # Shared TypeScript models and WebSocket event contracts
 ├── scripts/                  # Embedded DB boot and demo seed scripts
@@ -217,7 +226,7 @@ node scripts/start-db.js
 cd backend
 npx prisma db push
 
-# Optional: Seed initial demo data (Friday Core band, tasks, PRD):
+# Optional: Seed initial demo data (WEday Core band, tasks, PRD):
 pnpm db:seed
 ```
 
@@ -239,10 +248,16 @@ Or run them individually:
 
 ## 📚 API & Documentation
 
-* **Web UI**: [http://localhost:3000](http://localhost:3000)
+### WEday Workspace
+* **Web UI**: [http://localhost:3000](http://localhost:3000) (or `http://localhost:3001` when configured)
 * **Workspace**: [http://localhost:3000/workspace](http://localhost:3000/workspace)
 * **Interactive Swagger API Docs**: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
 * **Backend Health Endpoint**: [http://localhost:4000/health](http://localhost:4000/health)
+
+### Standalone GitHub OAuth 2.0 App (`github-oauth-app/`)
+* **Setup & Run Guide**: [github-oauth-app/README.md](github-oauth-app/README.md)
+* **API Reference**: [github-oauth-app/API_DOCUMENTATION.md](github-oauth-app/API_DOCUMENTATION.md)
+* **Security Policy**: [github-oauth-app/SECURITY.md](github-oauth-app/SECURITY.md)
 
 ---
 
@@ -260,5 +275,3 @@ Contributions, feedback, and feature requests are welcome!
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
-The daa will tacken by the user to raed a text and develop the modules as they preference to do te task and should be 
-in gentel p

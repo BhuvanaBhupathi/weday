@@ -28,35 +28,86 @@ export class UsersService {
     });
 
     if (existingByGithub) {
+      let safeEmail = data.email;
+      if (safeEmail && safeEmail !== existingByGithub.email) {
+        const emailOwner = await this.prisma.user.findUnique({ where: { email: safeEmail } });
+        if (emailOwner && emailOwner.id !== existingByGithub.id) {
+          safeEmail = existingByGithub.email;
+        }
+      }
+      let safeUsername = data.username;
+      if (safeUsername !== existingByGithub.username) {
+        const usernameOwner = await this.prisma.user.findUnique({ where: { username: safeUsername } });
+        if (usernameOwner && usernameOwner.id !== existingByGithub.id) {
+          safeUsername = existingByGithub.username;
+        }
+      }
+
       return this.prisma.user.update({
         where: { id: existingByGithub.id },
         data: {
-          username: data.username,
-          displayName: data.displayName || data.username,
-          email: data.email,
+          username: safeUsername,
+          displayName: data.displayName || safeUsername,
+          email: safeEmail,
           avatarUrl: data.avatarUrl,
           githubToken: data.githubToken,
         },
       });
     }
 
-    // 2. Check if username is already taken by someone else
-    let finalUsername = data.username;
+    // 2. Check if an account with the same email or username exists (e.g., synthetic gh-/dev- record upgrade)
     const existingByUsername = await this.prisma.user.findUnique({
-      where: { username: finalUsername },
+      where: { username: data.username },
     });
+    const existingByEmail = data.email
+      ? await this.prisma.user.findUnique({ where: { email: data.email } })
+      : null;
 
+    const matchingUser =
+      existingByUsername && (existingByUsername.githubId.startsWith('gh-') || existingByUsername.githubId.startsWith('dev-') || !data.githubId.startsWith('dev-'))
+        ? existingByUsername
+        : existingByEmail && (existingByEmail.githubId.startsWith('gh-') || existingByEmail.githubId.startsWith('dev-'))
+        ? existingByEmail
+        : null;
+
+    if (matchingUser) {
+      let safeEmail = data.email;
+      if (safeEmail && safeEmail !== matchingUser.email) {
+        const emailOwner = await this.prisma.user.findUnique({ where: { email: safeEmail } });
+        if (emailOwner && emailOwner.id !== matchingUser.id) {
+          safeEmail = matchingUser.email;
+        }
+      }
+
+      return this.prisma.user.update({
+        where: { id: matchingUser.id },
+        data: {
+          githubId: data.githubId.startsWith('gh-') ? matchingUser.githubId : data.githubId,
+          displayName: data.displayName || matchingUser.displayName,
+          email: safeEmail,
+          avatarUrl: data.avatarUrl || matchingUser.avatarUrl,
+          githubToken: data.githubToken,
+        },
+      });
+    }
+
+    // 3. Disambiguate username/email if they belong to another distinct user
+    let finalUsername = data.username;
     if (existingByUsername && existingByUsername.githubId !== data.githubId) {
-      // Username exists for a different user (e.g. seeded dev user), suffix it
       finalUsername = `${data.username}-${data.githubId.slice(-4)}`;
+    }
+
+    let finalEmail = data.email;
+    if (finalEmail && existingByEmail && existingByEmail.githubId !== data.githubId) {
+      finalEmail = `${finalUsername}+${data.githubId.slice(-4)}@users.noreply.github.com`;
     }
 
     return this.prisma.user.create({
       data: {
         githubId: data.githubId,
         username: finalUsername,
-        displayName: data.displayName || data.username,
-        email: data.email,
+        displayName: data.displayName || finalUsername,
+        email: finalEmail,
         avatarUrl: data.avatarUrl,
         githubToken: data.githubToken,
       },

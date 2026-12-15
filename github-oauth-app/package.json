@@ -1,0 +1,22 @@
+{
+  "name": "github-oauth-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-ready GitHub OAuth 2.0 Authentication System with React, Vite, Express, Prisma, and PostgreSQL",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,magenta \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "format": "prettier --write \"backend/src/**/*.ts\" \"backend/tests/**/*.ts\" \"frontend/src/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"backend/src/**/*.ts\" \"backend/tests/**/*.ts\" \"frontend/src/**/*.{ts,tsx}\"",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:generate": "npm --prefix backend run db:generate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2"
+  }
+}

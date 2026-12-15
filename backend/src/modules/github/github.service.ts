@@ -64,7 +64,17 @@ export class GithubService {
     });
   }
 
-  private async getRepoOctokit(repo: any): Promise<Octokit> {
+  private isRealGithubToken(token?: string | null): token is string {
+    if (!token) return false;
+    const trimmed = token.trim();
+    return (
+      trimmed.length > 0 &&
+      trimmed !== 'dev-token-local' &&
+      trimmed !== 'direct-github-access'
+    );
+  }
+
+  private async getRepoOctokit(repo: any, userToken?: string): Promise<Octokit> {
     if (repo.installationId && this.appOctokit) {
       try {
         return await this.getInstallationOctokit(repo.installationId);
@@ -72,11 +82,68 @@ export class GithubService {
         this.logger.warn(`Failed to create installation Octokit: ${e.message}`);
       }
     }
+    if (this.isRealGithubToken(userToken)) {
+      return new Octokit({ auth: userToken });
+    }
     const token = this.config.get<string>('GITHUB_TOKEN');
-    if (token) {
+    if (this.isRealGithubToken(token)) {
       return new Octokit({ auth: token });
     }
     return new Octokit();
+  }
+
+  /**
+   * List repositories for a GitHub user (or the authenticated user if a real PAT is present).
+   */
+  async getUserRepositories(username: string, userToken?: string) {
+    try {
+      let reposData: any[] = [];
+
+      if (this.isRealGithubToken(userToken)) {
+        try {
+          const octokit = this.getUserOctokit(userToken);
+          const response = await octokit.repos.listForAuthenticatedUser({
+            sort: 'updated',
+            per_page: 100,
+            affiliation: 'owner,collaborator,organization_member',
+          });
+          reposData = response.data;
+        } catch (err: any) {
+          this.logger.warn(`Authenticated repo list failed for ${username}, falling back to public list: ${err.message}`);
+        }
+      }
+
+      if (reposData.length === 0) {
+        const cleanUsername = (username || 'BhuvanaBhupathi').trim();
+        const octokit = new Octokit();
+        const response = await octokit.repos.listForUser({
+          username: cleanUsername,
+          sort: 'updated',
+          per_page: 100,
+          type: 'all',
+        });
+        reposData = response.data;
+      }
+
+      return reposData.map((r) => ({
+        id: r.id,
+        name: r.name,
+        fullName: r.full_name,
+        owner: r.owner?.login || username,
+        description: r.description || '',
+        isPrivate: Boolean(r.private),
+        defaultBranch: r.default_branch || 'main',
+        htmlUrl: r.html_url,
+        language: r.language || null,
+        stargazersCount: r.stargazers_count || 0,
+        forksCount: r.forks_count || 0,
+        updatedAt: r.updated_at || r.pushed_at,
+      }));
+    } catch (err: any) {
+      throw new BadRequestException(
+        `Could not load repositories for GitHub user "${username}": ${err.message}`,
+      );
+    }
   }
 
   /**
@@ -128,13 +195,25 @@ export class GithubService {
       html_url: string;
     };
     try {
-      if (dto.githubToken && dto.githubToken !== 'dev-token-local') {
-        const userOctokit = this.getUserOctokit(dto.githubToken);
-        const response = await userOctokit.repos.get({
-          owner: dto.owner,
-          repo: dto.repo,
-        });
-        repoData = response.data;
+      if (this.isRealGithubToken(dto.githubToken)) {
+        try {
+          const userOctokit = this.getUserOctokit(dto.githubToken);
+          const response = await userOctokit.repos.get({
+            owner: dto.owner,
+            repo: dto.repo,
+          });
+          repoData = response.data;
+        } catch (tokenErr: any) {
+          this.logger.warn(
+            `Token-authenticated repo lookup failed for ${dto.owner}/${dto.repo}, retrying public check: ${tokenErr.message}`,
+          );
+          const anonOctokit = new Octokit();
+          const response = await anonOctokit.repos.get({
+            owner: dto.owner,
+            repo: dto.repo,
+          });
+          repoData = response.data;
+        }
       } else if (installationId && this.appOctokit) {
         const instOctokit = await this.getInstallationOctokit(installationId);
         const response = await instOctokit.repos.get({
@@ -157,7 +236,7 @@ export class GithubService {
       );
     }
 
-    // Store repository in Friday's DB
+    // Store repository in WEday's DB
     const repository = await this.prisma.gitRepository.create({
       data: {
         bandId,
@@ -176,13 +255,13 @@ export class GithubService {
     this.logger.log(`Repository ${repoData.full_name} connected to Band ${bandId}`);
 
     // Trigger initial sync of branches, commits, and PRs
-    this.getBranches(bandId).catch((err) =>
+    this.getBranches(bandId, dto.githubToken).catch((err) =>
       this.logger.warn(`Initial branch sync failed: ${err.message}`),
     );
-    this.getCommits(bandId).catch((err) =>
+    this.getCommits(bandId, undefined, 30, dto.githubToken).catch((err) =>
       this.logger.warn(`Initial commit sync failed: ${err.message}`),
     );
-    this.getPullRequests(bandId).catch((err) =>
+    this.getPullRequests(bandId, 'open', dto.githubToken).catch((err) =>
       this.logger.warn(`Initial PR sync failed: ${err.message}`),
     );
 
@@ -214,9 +293,10 @@ export class GithubService {
     bandId: string,
     path: string = '',
     ref?: string,
+    userToken?: string,
   ) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.repos.getContent({
       owner: repo.owner,
       repo: repo.name,
@@ -230,9 +310,9 @@ export class GithubService {
   /**
    * Get recursive file tree of the connected repository.
    */
-  async getRepositoryTree(bandId: string, ref?: string) {
+  async getRepositoryTree(bandId: string, ref?: string, userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const treeSha = ref || repo.defaultBranch || 'main';
     try {
       const response = await octokit.git.getTree({
@@ -251,9 +331,9 @@ export class GithubService {
   /**
    * Get file content (raw).
    */
-  async getFileContent(bandId: string, filePath: string, ref?: string): Promise<string> {
+  async getFileContent(bandId: string, filePath: string, ref?: string, userToken?: string): Promise<string> {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const cleanPath = filePath.replace(/^\/+/, '');
     const response = await octokit.repos.getContent({
       owner: repo.owner,
@@ -273,9 +353,9 @@ export class GithubService {
   /**
    * List branches for the connected repository.
    */
-  async getBranches(bandId: string) {
+  async getBranches(bandId: string, userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.repos.listBranches({
       owner: repo.owner,
       repo: repo.name,
@@ -306,9 +386,9 @@ export class GithubService {
   /**
    * List commits for a branch.
    */
-  async getCommits(bandId: string, branch?: string, limit = 30) {
+  async getCommits(bandId: string, branch?: string, limit = 30, userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.repos.listCommits({
       owner: repo.owner,
       repo: repo.name,
@@ -329,9 +409,9 @@ export class GithubService {
   /**
    * Get single commit details with file diffs.
    */
-  async getCommitDetail(bandId: string, sha: string) {
+  async getCommitDetail(bandId: string, sha: string, userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.repos.getCommit({
       owner: repo.owner,
       repo: repo.name,
@@ -359,9 +439,9 @@ export class GithubService {
   /**
    * List open Pull Requests.
    */
-  async getPullRequests(bandId: string, state: 'open' | 'closed' | 'all' = 'open') {
+  async getPullRequests(bandId: string, state: 'open' | 'closed' | 'all' = 'open', userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.pulls.list({
       owner: repo.owner,
       repo: repo.name,
@@ -375,9 +455,9 @@ export class GithubService {
   /**
    * Get single pull request details with file diffs.
    */
-  async getPullRequestDetail(bandId: string, prNumber: number) {
+  async getPullRequestDetail(bandId: string, prNumber: number, userToken?: string) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const [prRes, filesRes] = await Promise.all([
       octokit.pulls.get({
         owner: repo.owner,
@@ -428,9 +508,10 @@ export class GithubService {
     body: string,
     head: string,
     base: string,
+    userToken?: string,
   ) {
     const repo = await this.getRepoBand(bandId);
-    const octokit = await this.getRepoOctokit(repo);
+    const octokit = await this.getRepoOctokit(repo, userToken);
     const response = await octokit.pulls.create({
       owner: repo.owner,
       repo: repo.name,

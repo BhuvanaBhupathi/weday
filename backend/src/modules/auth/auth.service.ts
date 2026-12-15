@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
 import { UsersService } from '../users/users.service';
@@ -103,22 +103,24 @@ export class AuthService {
             Accept: 'application/vnd.github.v3+json',
           },
         });
-        if (ghRes.ok) {
-          const ghUser: any = await ghRes.json();
-          githubProfile = {
-            id: String(ghUser.id),
-            username: ghUser.login || cleanUser,
-            displayName: ghUser.name || ghUser.login || cleanUser,
-            emails: ghUser.email
-              ? [{ value: ghUser.email }]
-              : [{ value: `${ghUser.login || cleanUser}@users.noreply.github.com` }],
-            photos: ghUser.avatar_url
-              ? [{ value: ghUser.avatar_url }]
-              : [{ value: `https://github.com/${cleanUser}.png` }],
-            accessToken: token.trim(),
-          };
+        if (!ghRes.ok) {
+          throw new BadRequestException('Invalid GitHub Personal Access Token');
         }
+        const ghUser: any = await ghRes.json();
+        githubProfile = {
+          id: String(ghUser.id),
+          username: ghUser.login || cleanUser,
+          displayName: ghUser.name || ghUser.login || cleanUser,
+          emails: ghUser.email
+            ? [{ value: ghUser.email }]
+            : [{ value: `${ghUser.login || cleanUser}@users.noreply.github.com` }],
+          photos: ghUser.avatar_url
+            ? [{ value: ghUser.avatar_url }]
+            : [{ value: `https://github.com/${cleanUser}.png` }],
+          accessToken: token.trim(),
+        };
       } catch (err: any) {
+        if (err instanceof BadRequestException) throw err;
         this.logger.warn(`GitHub token verification failed: ${err.message}`);
       }
     } else {
@@ -130,6 +132,9 @@ export class AuthService {
             Accept: 'application/vnd.github.v3+json',
           },
         });
+        if (ghRes.status === 404) {
+          throw new BadRequestException(`GitHub account "${cleanUser}" was not found`);
+        }
         if (ghRes.ok) {
           const ghUser: any = await ghRes.json();
           githubProfile = {
@@ -146,6 +151,7 @@ export class AuthService {
           };
         }
       } catch (err: any) {
+        if (err instanceof BadRequestException) throw err;
         this.logger.warn(`Public GitHub fetch failed: ${err.message}`);
       }
     }

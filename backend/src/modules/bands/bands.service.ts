@@ -370,8 +370,13 @@ export class BandsService {
       throw new NotFoundException('Band not found');
     }
 
-    if (band.slug === 'friday-core' || band.name.toLowerCase() === 'friday core') {
-      throw new ForbiddenException('Friday Core workspace is protected and cannot be deleted');
+    if (
+      band.slug === 'friday-core' ||
+      band.slug === 'weday-core' ||
+      band.name.toLowerCase() === 'friday core' ||
+      band.name.toLowerCase() === 'weday core'
+    ) {
+      throw new ForbiddenException('WEday Core workspace is protected and cannot be deleted');
     }
 
     await this.requireAdmin(bandId, requestingUserId);

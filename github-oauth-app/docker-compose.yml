@@ -1,0 +1,58 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gitpulse_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gitpulse
+      POSTGRES_PASSWORD: gitpulse_dev_password
+      POSTGRES_DB: github_oauth_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - gitpulse_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gitpulse -d github_oauth_dev']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: gitpulse_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      FRONTEND_URL: http://localhost:5173
+      BACKEND_URL: http://localhost:5000
+      DATABASE_URL: postgresql://gitpulse:gitpulse_dev_password@postgres:5432/github_oauth_dev?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:-replace_with_a_cryptographically_random_64_char_secret_string_here}
+      COOKIE_NAME: gh_oauth_sid
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-your_github_oauth_client_id}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-your_github_oauth_client_secret}
+      GITHUB_CALLBACK_URL: http://localhost:5000/auth/github/callback
+      GITHUB_OAUTH_SCOPE: read:user user:email
+    ports:
+      - '5000:5000'
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5000
+    container_name: gitpulse_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '5173:80'
+
+volumes:
+  gitpulse_pg_data:

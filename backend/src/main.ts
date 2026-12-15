@@ -25,9 +25,13 @@ async function bootstrap() {
   }));
   app.use(cookieParser());
 
-  // CORS — restrict to frontend origin in production
+  const isDev = configService.get<string>('NODE_ENV') !== 'production';
+
+  // CORS — allow local frontend ports in dev, restrict to frontend origin in production
   app.enableCors({
-    origin: frontendUrl,
+    origin: isDev
+      ? [frontendUrl, 'http://localhost:3000', 'http://localhost:3001']
+      : frontendUrl,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
@@ -66,7 +70,7 @@ async function bootstrap() {
   }
 
   await app.listen(port);
-  console.log(`🚀 Friday backend running on http://localhost:${port}`);
+  console.log(`🚀 WEday backend running on http://localhost:${port}`);
   console.log(`📚 Swagger docs: http://localhost:${port}/api/docs`);
 }
 

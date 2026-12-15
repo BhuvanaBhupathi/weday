@@ -157,6 +157,9 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
   React.useEffect(() => {
     if (!activeBand) return;
     loadRepoData();
+    const handleRepoUpdated = () => loadRepoData();
+    window.addEventListener('weday:repo-updated', handleRepoUpdated);
+    return () => window.removeEventListener('weday:repo-updated', handleRepoUpdated);
   }, [activeBand]);
 
   async function fetchTree(branchName?: string) {

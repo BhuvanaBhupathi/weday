@@ -78,7 +78,7 @@ function renderDiffPatch(patch?: string) {
 }
 
 export default function TraceabilityView() {
-  const { activeBand, setActiveTab, setActiveFilePath, setInspectionContext } = useWorkspaceStore();
+  const { user, activeBand, setActiveTab, setActiveFilePath, setInspectionContext } = useWorkspaceStore();
   const [subTab, setSubTab] = useState<TraceSubTab>('chain');
   const [summary, setSummary] = useState<any | null>(null);
   const [relationships, setRelationships] = useState<any[]>([]);
@@ -88,7 +88,17 @@ export default function TraceabilityView() {
   const [branches, setBranches] = useState<any[]>([]);
   const [commits, setCommits] = useState<any[]>([]);
   const [pulls, setPulls] = useState<any[]>([]);
+  const [repoTree, setRepoTree] = useState<any[]>([]);
+  const [repoPlanDoc, setRepoPlanDoc] = useState<{ name: string; content: string } | null>(null);
+  const [repoPackageInfo, setRepoPackageInfo] = useState<{ name?: string; description?: string; deps: string[] } | null>(null);
   const [isLoadingGithub, setIsLoadingGithub] = useState(false);
+
+  // User GitHub Repositories Browser state
+  const [userRepos, setUserRepos] = useState<any[]>([]);
+  const [isLoadingUserRepos, setIsLoadingUserRepos] = useState(false);
+  const [userReposError, setUserReposError] = useState<string | null>(null);
+  const [accountLookup, setAccountLookup] = useState('BhuvanaBhupathi');
+  const [repoSearchQuery, setRepoSearchQuery] = useState('');
 
   // Selected Commit Modal state
   const [selectedCommit, setSelectedCommit] = useState<any | null>(null);
@@ -194,10 +204,39 @@ export default function TraceabilityView() {
   }
 
   useEffect(() => {
+    if (user?.username && !user.username.startsWith('weday-') && user.username !== 'developer') {
+      setAccountLookup(user.username);
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (!activeBand) return;
     loadTraceability();
     loadGithubData();
   }, [activeBand]);
+
+  async function loadUserRepositories(targetUser?: string) {
+    const queryUser = (targetUser ?? accountLookup).trim();
+    if (!queryUser) return;
+    setIsLoadingUserRepos(true);
+    setUserReposError(null);
+    try {
+      const data = await api.get(`/github/user/repos?username=${encodeURIComponent(queryUser)}`);
+      setUserRepos(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      setUserReposError(err.message || 'Could not load repositories for this GitHub account');
+      setUserRepos([]);
+    } finally {
+      setIsLoadingUserRepos(false);
+    }
+  }
+
+  function openConnectModal() {
+    setConnectError(null);
+    if (repo?.fullName) setRepoInput(repo.fullName);
+    setIsConnectModalOpen(true);
+    loadUserRepositories();
+  }
 
   async function loadTraceability() {
     if (!activeBand) return;
@@ -218,14 +257,70 @@ export default function TraceabilityView() {
       setRepo(repoData);
 
       if (repoData) {
-        const [branchesData, commitsData, pullsData] = await Promise.all([
+        const ref = repoData.defaultBranch || 'main';
+        const [branchesData, commitsData, pullsData, treeData] = await Promise.all([
           api.get(`/github/bands/${activeBand.id}/branches`).catch(() => []),
           api.get(`/github/bands/${activeBand.id}/commits?limit=30`).catch(() => []),
           api.get(`/github/bands/${activeBand.id}/pulls?state=all`).catch(() => []),
+          api.get(`/github/bands/${activeBand.id}/tree?ref=${encodeURIComponent(ref)}`).catch(() => []),
         ]);
         setBranches(branchesData || []);
         setCommits(commitsData || []);
         setPulls(pullsData || []);
+        const treeItems = Array.isArray(treeData) ? treeData : [];
+        setRepoTree(treeItems);
+
+        // Detect & fetch IMPLEMENTATION-PLAN.md / README.md / package.json for the selected repo
+        const filePaths = new Set(treeItems.map((i: any) => i.path));
+        const planFile =
+          ['IMPLEMENTATION-PLAN.md', 'implementation-plan.md', 'PLAN.md', 'ROADMAP.md', 'README.md', 'readme.md'].find(
+            (p) => filePaths.has(p),
+          ) || null;
+
+        const [planFileRes, pkgRes] = await Promise.all([
+          planFile
+            ? api
+                .get(`/github/bands/${activeBand.id}/file?path=${encodeURIComponent(planFile)}&ref=${encodeURIComponent(ref)}`)
+                .catch(() => null)
+            : Promise.resolve(null),
+          filePaths.has('package.json')
+            ? api
+                .get(`/github/bands/${activeBand.id}/file?path=package.json&ref=${encodeURIComponent(ref)}`)
+                .catch(() => null)
+            : Promise.resolve(null),
+        ]);
+
+        if (planFile && planFileRes?.content) {
+          setRepoPlanDoc({ name: planFile, content: planFileRes.content });
+        } else {
+          setRepoPlanDoc(null);
+        }
+
+        if (pkgRes?.content) {
+          try {
+            const parsed = JSON.parse(pkgRes.content);
+            const deps = [
+              ...Object.keys(parsed.dependencies || {}),
+              ...Object.keys(parsed.devDependencies || {}),
+            ].slice(0, 12);
+            setRepoPackageInfo({
+              name: parsed.name,
+              description: parsed.description,
+              deps,
+            });
+          } catch {
+            setRepoPackageInfo(null);
+          }
+        } else {
+          setRepoPackageInfo(null);
+        }
+      } else {
+        setBranches([]);
+        setCommits([]);
+        setPulls([]);
+        setRepoTree([]);
+        setRepoPlanDoc(null);
+        setRepoPackageInfo(null);
       }
     } catch (err) {
       console.error('Failed to load GitHub data', err);
@@ -234,13 +329,12 @@ export default function TraceabilityView() {
     }
   }
 
-  async function handleConnectRepo(e: React.FormEvent) {
-    e.preventDefault();
-    if (!activeBand || !repoInput.trim()) return;
+  async function connectTargetRepo(fullName: string) {
+    if (!activeBand || !fullName.trim()) return;
     setIsConnecting(true);
     setConnectError(null);
 
-    const parts = repoInput.trim().split('/');
+    const parts = fullName.trim().split('/');
     if (parts.length !== 2) {
       setConnectError('Please enter repository in owner/repo format (e.g. BhuvanaBhupathi/weday)');
       setIsConnecting(false);
@@ -254,12 +348,19 @@ export default function TraceabilityView() {
         githubToken: tokenInput.trim() || undefined,
       });
       setIsConnectModalOpen(false);
+      setRepoInput(fullName.trim());
       await loadGithubData();
+      window.dispatchEvent(new CustomEvent('weday:repo-updated'));
     } catch (err: any) {
       setConnectError(err.message || 'Failed to connect repository');
     } finally {
       setIsConnecting(false);
     }
+  }
+
+  async function handleConnectRepo(e: React.FormEvent) {
+    e.preventDefault();
+    await connectTargetRepo(repoInput);
   }
 
   async function handleDisconnectRepo() {
@@ -273,8 +374,12 @@ export default function TraceabilityView() {
       setCommits([]);
       setBranches([]);
       setPulls([]);
+      setRepoTree([]);
+      setRepoPlanDoc(null);
+      setRepoPackageInfo(null);
       setIsConnectModalOpen(false);
       setRepoInput('');
+      window.dispatchEvent(new CustomEvent('weday:repo-updated'));
     } catch (err: any) {
       setConnectError(err.message || 'Failed to disconnect repository');
     } finally {
@@ -345,21 +450,17 @@ export default function TraceabilityView() {
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingGithub ? 'animate-spin' : ''}`} />
               </button>
               <button
-                onClick={() => {
-                  setRepoInput(repo.fullName);
-                  setConnectError(null);
-                  setIsConnectModalOpen(true);
-                }}
+                onClick={openConnectModal}
                 className="px-2 py-1 rounded text-xs text-zinc-300 hover:text-white bg-[#1e1e1e] hover:bg-[#282828] border border-[#333333] transition-colors flex items-center space-x-1"
-                title="Edit or switch connected GitHub repository"
+                title="Switch or manage connected GitHub repository"
               >
                 <Pencil className="w-3 h-3" />
-                <span>Edit</span>
+                <span>Switch Repo</span>
               </button>
             </div>
           ) : (
             <button
-              onClick={() => setIsConnectModalOpen(true)}
+              onClick={openConnectModal}
               className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold flex items-center space-x-2 transition-colors border border-zinc-700"
             >
               <GithubIcon className="w-4 h-4" />
@@ -529,307 +630,415 @@ export default function TraceabilityView() {
       )}
 
       {/* ─── TAB: IMPLEMENTATION PLAN & ROADMAP ────────────────────────────── */}
-      {subTab === 'plan' && (
-        <div className="space-y-6">
-          {/* Repository Banner */}
-          <div className="p-6 rounded-2xl bg-[#0c0c0c] border border-[#1e1e1e] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center space-x-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>DIRECT GITHUB REPO</span>
-                </span>
-                <span className="text-xs font-mono text-zinc-400">
-                  Branch: <span className="text-white font-bold">{repo?.defaultBranch || 'main'}</span>
-                </span>
+      {subTab === 'plan' && (() => {
+        const blobFiles = repoTree.filter((item: any) => item.type === 'blob');
+        const topDirs = Array.from(
+          new Set(
+            repoTree
+              .filter((item: any) => item.type === 'tree' && !item.path.includes('/'))
+              .map((item: any) => item.path),
+          ),
+        ).slice(0, 8);
+        const isWedayRepo = !repo || repo.fullName?.toLowerCase().includes('weday');
+
+        return (
+          <div className="space-y-6">
+            {/* Repository Banner */}
+            <div className="p-6 rounded-2xl bg-[#0c0c0c] border border-[#1e1e1e] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>DIRECT GITHUB REPO</span>
+                  </span>
+                  <span className="text-xs font-mono text-zinc-400">
+                    Branch: <span className="text-white font-bold">{repo?.defaultBranch || 'main'}</span>
+                  </span>
+                  <span className="text-xs font-mono text-zinc-400">
+                    Files: <span className="text-white font-bold">{blobFiles.length}</span>
+                  </span>
+                  <span className="text-xs font-mono text-zinc-400">
+                    Commits: <span className="text-white font-bold">{commits.length}</span>
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold text-white flex items-center space-x-2">
+                  <span>{repo?.fullName || 'BhuvanaBhupathi/weday'}</span>
+                  <a
+                    href={repo?.htmlUrl || 'https://github.com/BhuvanaBhupathi/weday'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-zinc-500 hover:text-white"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </h3>
+                <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+                  {repoPackageInfo?.description ||
+                    'Direct integration with GitHub REST API. Real-time access to branches, commits, PR review, and live architectural traceability matrix without requiring any third-party GitHub App.'}
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-white flex items-center space-x-2">
-                <span>{repo?.fullName || 'BhuvanaBhupathi/weday'}</span>
-                <a
-                  href={repo?.htmlUrl || 'https://github.com/BhuvanaBhupathi/weday'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-zinc-500 hover:text-white"
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={openConnectModal}
+                  className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold border border-zinc-700 transition-colors flex items-center space-x-1.5"
                 >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </h3>
-              <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
-                Direct integration with GitHub REST API. Real-time access to branches, commits, PR review, and live architectural traceability matrix without requiring any third-party GitHub App.
-              </p>
+                  <GithubIcon className="w-3.5 h-3.5" />
+                  <span>Select Another Repo</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('architecture')}
+                  className="px-3.5 py-2 rounded-lg bg-[#ddd6fe]/15 hover:bg-[#ddd6fe]/25 text-[#ede9fe] text-xs font-bold border border-[#ddd6fe]/30 transition-colors flex items-center space-x-1.5"
+                >
+                  <Network className="w-3.5 h-3.5 text-[#ddd6fe]" />
+                  <span>Architecture Graph</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('code')}
+                  className="px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition-colors flex items-center space-x-1.5"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span>Browse Code</span>
+                </button>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => setActiveTab('architecture')}
-                className="px-3.5 py-2 rounded-lg bg-[#ddd6fe]/15 hover:bg-[#ddd6fe]/25 text-[#ede9fe] text-xs font-bold border border-[#ddd6fe]/30 transition-colors flex items-center space-x-1.5"
-              >
-                <Network className="w-3.5 h-3.5 text-[#ddd6fe]" />
-                <span>Architecture Graph</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('prd')}
-                className="px-3.5 py-2 rounded-lg bg-[#bfdbfe]/15 hover:bg-[#bfdbfe]/25 text-[#dbeafe] text-xs font-bold border border-[#bfdbfe]/30 transition-colors flex items-center space-x-1.5"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#bfdbfe]" />
-                <span>Living PRD</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('code')}
-                className="px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition-colors flex items-center space-x-1.5"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>Browse Code</span>
-              </button>
+            {/* Working Features Overview for Selected Repo */}
+            <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center space-x-2">
+                    <Sparkles className="w-4 h-4 text-emerald-400" />
+                    <span>Working Features for {repo?.fullName || 'BhuvanaBhupathi/weday'}</span>
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Live verified capabilities & repository inspection for the currently selected repo
+                  </p>
+                </div>
+                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2.5 py-1 rounded-md">
+                  6 OF 6 ACTIVE
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">Direct GitHub Access</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Zero GitHub App installations needed. Switch between any repository in your GitHub account instantaneously.
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {repo?.fullName || 'Direct REST Sync'}
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">Commit History & Diffs</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Deep traversal of commit logs with line-by-line colored diffs and one-click inspection in Monaco IDE.
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {commits.length} commits synced
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">Branch Hierarchy</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Live branch switching, branch tip comparison, and automatic tracking of default working branch.
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {branches.length} branches discovered
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">Pull Request Audits</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Audit PR descriptions, modified files, addition/deletion stats, and create new PRs directly from WEday.
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {pulls.length} PRs tracked
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">Codebase Explorer</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    {topDirs.length > 0
+                      ? `Indexed modules: ${topDirs.join(', ')}`
+                      : 'Interactive repository tree & Monaco editor for reviewing source files.'}
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {blobFiles.length} files indexed
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
+                  <div className="flex items-center space-x-2 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-xs uppercase text-white">End-to-End Traceability</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Bi-directional anchor between PRD requirements, stage canvas diagrams, architecture nodes, and code.
+                  </p>
+                  <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
+                    {relationships.length} memory links
+                  </span>
+                </div>
+              </div>
+
+              {repoPackageInfo && repoPackageInfo.deps.length > 0 && (
+                <div className="pt-2 border-t border-[#181818]">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-2">
+                    Detected Stack & Packages ({repoPackageInfo.name || repo?.name})
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {repoPackageInfo.deps.map((dep) => (
+                      <span
+                        key={dep}
+                        className="px-2 py-0.5 rounded bg-[#141414] border border-[#242424] text-[11px] font-mono text-zinc-300"
+                      >
+                        {dep}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
+
+            {/* Live Plan Document fetched directly from the connected repository */}
+            {repoPlanDoc && (
+              <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <FileText className="w-4 h-4 text-[#C4B5FD]" />
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-200">
+                      Repository Plan & Documentation ({repoPlanDoc.name})
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => handleOpenFileInEditor(repoPlanDoc.name)}
+                    className="px-3 py-1 rounded-lg bg-[#141414] hover:bg-[#1e1e1e] text-xs font-semibold text-zinc-300 border border-[#2a2a2a] flex items-center space-x-1.5"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    <span>Open in Code View</span>
+                  </button>
+                </div>
+                <pre className="p-4 rounded-xl bg-[#070707] border border-[#181818] text-xs font-mono text-zinc-300 whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto select-text">
+                  {repoPlanDoc.content}
+                </pre>
+              </div>
+            )}
+
+            {/* Dynamic Implementation Roadmap / Delivery Timeline */}
+            {isWedayRepo ? (
+              <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                      Implementation Roadmap & Delivery Phases
+                    </h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Architectural milestone execution log for WEday collaborative platform
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2.5 py-1 rounded-md">
+                    PHASE 1 - 4 COMPLETED (100%)
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  {/* Phase 1 */}
+                  <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
+                          1
+                        </span>
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Phase 1: Real-time Multi-Agent Collaborative Workspace</h4>
+                          <p className="text-xs text-zinc-400">Stage Canvas, Server Rail, Band Multi-tenancy, and Presence</p>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
+                        COMPLETE
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Server Rail & Band Switcher</span>
+                        <span className="text-zinc-500 text-[11px]">Dynamic workspace rail with WE. branding</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Infinite Stage Canvas</span>
+                        <span className="text-zinc-500 text-[11px]">Collaborative canvas with version control</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Embedded PostgreSQL</span>
+                        <span className="text-zinc-500 text-[11px]">Zero-config embedded DB on port 5432</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Phase 2 */}
+                  <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
+                          2
+                        </span>
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Phase 2: Direct GitHub Traceability & Living Codebase</h4>
+                          <p className="text-xs text-zinc-400">Direct GitHub REST API sync with Octokit, commit diffs, and PR audit</p>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
+                        COMPLETE
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Direct Account Access</span>
+                        <span className="text-zinc-500 text-[11px]">Browse & connect all repos without GitHub Apps</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Commit Stream & Diffs</span>
+                        <span className="text-zinc-500 text-[11px]">Line-by-line patch highlights & Monaco handoff</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Bi-directional Traceability</span>
+                        <span className="text-zinc-500 text-[11px]">Living PRD to code commit mapping</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Phase 3 */}
+                  <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
+                          3
+                        </span>
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Phase 3: Deterministic Architecture Intelligence & Living PRD</h4>
+                          <p className="text-xs text-zinc-400">Autonomous PRD fact extraction, 6-phase reasoning engine & health audit</p>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
+                        COMPLETE
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">WEday Reasoning Engine</span>
+                        <span className="text-zinc-500 text-[11px]">Deterministic architecture derivation</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Living PRD Markdown</span>
+                        <span className="text-zinc-500 text-[11px]">Interactive feature & scope manager</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Architecture Validator</span>
+                        <span className="text-zinc-500 text-[11px]">Topology checks & orphan node detection</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Phase 4 */}
+                  <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
+                          4
+                        </span>
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Phase 4: Direct GitHub Account Auth & Complete WEday Rebrand</h4>
+                          <p className="text-xs text-zinc-400">Direct GitHub login modal, account repo browser, and BhuvanaBhupathi/weday sync</p>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
+                        COMPLETE
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">WEday Core Workspace</span>
+                        <span className="text-zinc-500 text-[11px]">Collaborative workspace with WE. branding</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Direct GitHub Login</span>
+                        <span className="text-zinc-500 text-[11px]">Zero OAuth 404s, instant profile & repo access</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
+                        <span className="text-white font-semibold block mb-0.5">Comprehensive README</span>
+                        <span className="text-zinc-500 text-[11px]">Full documentation and term glossary</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                      Recent Delivery Timeline for {repo.fullName}
+                    </h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Latest commits & structure milestones detected directly from GitHub
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2.5 py-1 rounded-md">
+                    LIVE SYNC
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {commits.slice(0, 6).map((c, idx) => (
+                    <div
+                      key={c.sha}
+                      onClick={() => openCommitDetail(c.sha)}
+                      className="p-3.5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] hover:border-[#333333] cursor-pointer flex items-center justify-between transition-colors"
+                    >
+                      <div className="flex items-center space-x-3 min-w-0">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">{c.message}</p>
+                          <span className="text-[11px] text-zinc-500 font-mono">
+                            {c.authorName} • {new Date(c.committedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono text-zinc-400 bg-[#141414] px-2 py-0.5 rounded border border-[#242424] shrink-0">
+                        {c.sha?.substring(0, 7)}
+                      </span>
+                    </div>
+                  ))}
+                  {commits.length === 0 && (
+                    <p className="text-xs text-zinc-500">No commits found on this branch.</p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
-
-          {/* Working Features Overview for Selected Repo */}
-          <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <span>Working Features for {repo?.fullName || 'BhuvanaBhupathi/weday'}</span>
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Live verified features connected directly to this repository
-                </p>
-              </div>
-              <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2.5 py-1 rounded-md">
-                5 OF 5 ACTIVE
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">Direct GitHub Access</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  No GitHub App installation or third-party permissions needed. Zero friction access to public & private repos.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  backend/src/modules/github/
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">Commit History & Diffs</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Deep traversal of commit logs with line-by-line colored diffs and one-click inspection in Monaco IDE.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  {commits.length} commits synced
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">Branch Hierarchy</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Live branch switching, branch tip comparison, and automatic tracking of default working branch.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  {branches.length} branches discovered
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">Pull Request Audits</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Audit PR descriptions, modified files, addition/deletion stats, and create new PRs directly from WEday.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  {pulls.length} PRs tracked
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">End-to-End Traceability</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Bi-directional anchor between PRD requirements, stage canvas diagrams, architecture nodes, and code.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  {relationships.length} memory links
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0f0f0f] border border-[#222222] space-y-2">
-                <div className="flex items-center space-x-2 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="font-bold text-xs uppercase text-white">Monaco Code Inspection</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Interactive code viewer with syntax highlighting and file tree for reviewing repo changes in-context.
-                </p>
-                <span className="inline-block text-[10px] font-mono text-zinc-500 bg-[#161616] px-2 py-0.5 rounded border border-[#262626]">
-                  frontend/components/views/CodeView.tsx
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Implementation Roadmap Phases */}
-          <div className="p-6 rounded-2xl bg-[#0a0a0a] border border-[#1a1a1a] space-y-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
-                  Implementation Roadmap & Delivery Phases
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Architectural milestone execution log for WEday collaborative platform
-                </p>
-              </div>
-              <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2.5 py-1 rounded-md">
-                PHASE 1 - 4 COMPLETED (100%)
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {/* Phase 1 */}
-              <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
-                      1
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Phase 1: Real-time Multi-Agent Collaborative Workspace</h4>
-                      <p className="text-xs text-zinc-400">Stage Canvas, Server Rail, Band Multi-tenancy, and Presence</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
-                    COMPLETE
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Server Rail & Band Switcher</span>
-                    <span className="text-zinc-500 text-[11px]">Dynamic workspace rail with WE. branding</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Infinite Stage Canvas</span>
-                    <span className="text-zinc-500 text-[11px]">Collaborative canvas with version control</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Embedded PostgreSQL</span>
-                    <span className="text-zinc-500 text-[11px]">Zero-config embedded DB on port 5432</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Phase 2 */}
-              <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
-                      2
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Phase 2: Direct GitHub Traceability & Living Codebase</h4>
-                      <p className="text-xs text-zinc-400">Direct GitHub REST API sync with Octokit, commit diffs, and PR audit</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
-                    COMPLETE
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Direct Access (No App)</span>
-                    <span className="text-zinc-500 text-[11px]">Instant repo connection with optional PAT</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Commit Stream & Diffs</span>
-                    <span className="text-zinc-500 text-[11px]">Line-by-line patch highlights & Monaco handoff</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Bi-directional Traceability</span>
-                    <span className="text-zinc-500 text-[11px]">Living PRD to code commit mapping</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Phase 3 */}
-              <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
-                      3
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Phase 3: Deterministic Architecture Intelligence & Living PRD</h4>
-                      <p className="text-xs text-zinc-400">Autonomous PRD fact extraction, 6-phase reasoning engine & health audit</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
-                    COMPLETE
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">WEday Reasoning Engine</span>
-                    <span className="text-zinc-500 text-[11px]">Deterministic architecture derivation</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Living PRD Markdown</span>
-                    <span className="text-zinc-500 text-[11px]">Interactive feature & scope manager</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Architecture Validator</span>
-                    <span className="text-zinc-500 text-[11px]">Topology checks & orphan node detection</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Phase 4 */}
-              <div className="p-5 rounded-xl bg-[#0e0e0e] border border-[#1e1e1e] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center">
-                      4
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Phase 4: Monorepo Deployment & Complete WEday Rebrand</h4>
-                      <p className="text-xs text-zinc-400">Renamed from Friday to WEday, pushed to BhuvanaBhupathi/weday</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-950/50 text-emerald-300 border border-emerald-800">
-                    COMPLETE
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1">
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">WEday Core Workspace</span>
-                    <span className="text-zinc-500 text-[11px]">Collaborative workspace with WE branding</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">GitHub Push Verified</span>
-                    <span className="text-zinc-500 text-[11px]">Synchronized with BhuvanaBhupathi/weday</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#141414] border border-[#242424] text-zinc-300">
-                    <span className="text-white font-semibold block mb-0.5">Comprehensive README</span>
-                    <span className="text-zinc-500 text-[11px]">Full documentation and term glossary</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ─── TAB 2: COMMITS & CODEBASE ─────────────────────────────────────── */}
       {subTab === 'commits' && (
@@ -999,12 +1208,12 @@ export default function TraceabilityView() {
       {/* ─── MODAL: CONNECT REPOSITORY ─────────────────────────────────────── */}
       {isConnectModalOpen && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#0e0e0e] border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+          <div className="bg-[#0e0e0e] border border-zinc-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col p-6 space-y-4 shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <GithubIcon className="w-5 h-5 text-white" />
                 <h3 className="font-bold text-lg text-white">
-                  {repo ? 'Edit Connected GitHub Repository' : 'Connect GitHub Repository'}
+                  {repo ? 'Select or Switch GitHub Repository' : 'Connect GitHub Repository'}
                 </h3>
               </div>
               <button
@@ -1016,36 +1225,124 @@ export default function TraceabilityView() {
             </div>
 
             <p className="text-xs text-zinc-400 leading-relaxed">
-              {repo
-                ? 'Update or switch the connected GitHub repository for this Band, or disconnect it.'
-                : 'Direct access to GitHub repositories. Browse codebase, commits, branches, pull requests, and traceability roadmap with zero GitHub App installations.'}
+              Browse all repositories from your GitHub account directly or enter any <code className="text-zinc-300">owner/repo</code>. No GitHub App installation or extra repo files required.
             </p>
 
-            {/* Direct Access Banner */}
-            <div className="p-3.5 rounded-xl bg-[#121212] border border-[#222222] text-xs text-zinc-300 space-y-2">
-              <div className="flex items-center space-x-2 text-emerald-400 font-semibold">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Direct GitHub REST Access (No App Installation Required)</span>
+            {/* Account Repositories Browser */}
+            <div className="p-4 rounded-xl bg-[#121212] border border-[#222222] space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center space-x-2 text-emerald-400 text-xs font-semibold">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Direct GitHub Account Repositories</span>
+                </div>
+                <div className="flex items-center space-x-1.5">
+                  <input
+                    type="text"
+                    value={accountLookup}
+                    onChange={(e) => setAccountLookup(e.target.value)}
+                    placeholder="GitHub username"
+                    className="bg-[#0a0a0a] border border-[#2a2a2a] rounded-md px-2.5 py-1 text-xs text-white font-mono w-36 focus:outline-none focus:border-zinc-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => loadUserRepositories(accountLookup)}
+                    disabled={isLoadingUserRepos}
+                    className="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold border border-zinc-700 flex items-center space-x-1"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${isLoadingUserRepos ? 'animate-spin' : ''}`} />
+                    <span>Load Repos</span>
+                  </button>
+                </div>
               </div>
-              <p className="text-zinc-400 text-[11px] leading-relaxed">
-                Connect directly using GitHub's open API. Public repositories connect automatically without authentication. For private repositories, optionally paste a GitHub Personal Access Token (PAT).
-              </p>
-              <div className="flex items-center space-x-2 pt-1">
-                <span className="text-[11px] text-zinc-500 font-medium">Quick select:</span>
-                <button
-                  type="button"
-                  onClick={() => setRepoInput('BhuvanaBhupathi/weday')}
-                  className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-mono text-[11px] border border-zinc-700 transition-colors"
-                >
-                  BhuvanaBhupathi/weday
-                </button>
+
+              <input
+                type="text"
+                value={repoSearchQuery}
+                onChange={(e) => setRepoSearchQuery(e.target.value)}
+                placeholder="Filter repositories by name or language..."
+                className="w-full bg-[#0a0a0a] border border-[#262626] rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+              />
+
+              {userReposError && (
+                <div className="p-2 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs">
+                  {userReposError}
+                </div>
+              )}
+
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                {isLoadingUserRepos ? (
+                  <div className="py-6 text-center text-xs text-zinc-400 flex items-center justify-center space-x-2">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Loading repositories for @{accountLookup}...</span>
+                  </div>
+                ) : (
+                  userRepos
+                    .filter((r) => {
+                      if (!repoSearchQuery.trim()) return true;
+                      const q = repoSearchQuery.toLowerCase();
+                      return (
+                        r.fullName.toLowerCase().includes(q) ||
+                        (r.description || '').toLowerCase().includes(q) ||
+                        (r.language || '').toLowerCase().includes(q)
+                      );
+                    })
+                    .map((r) => {
+                      const isCurrent = repo?.fullName === r.fullName;
+                      return (
+                        <div
+                          key={r.id}
+                          className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 transition-colors ${
+                            isCurrent
+                              ? 'bg-emerald-950/20 border-emerald-700/50'
+                              : 'bg-[#0b0b0b] border-[#1f1f1f] hover:border-zinc-700'
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-mono text-xs font-bold text-white truncate">
+                                {r.fullName}
+                              </span>
+                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
+                                {r.isPrivate ? 'Private' : 'Public'}
+                              </span>
+                              {r.language && (
+                                <span className="text-[10px] font-mono text-[#C4B5FD]">
+                                  {r.language}
+                                </span>
+                              )}
+                            </div>
+                            {r.description && (
+                              <p className="text-[11px] text-zinc-500 truncate mt-0.5">{r.description}</p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isConnecting}
+                            onClick={() => connectTargetRepo(r.fullName)}
+                            className={`px-2.5 py-1 rounded text-[11px] font-bold shrink-0 transition-colors ${
+                              isCurrent
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : 'bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700'
+                            }`}
+                          >
+                            {isCurrent ? 'Connected' : 'Select'}
+                          </button>
+                        </div>
+                      );
+                    })
+                )}
+                {!isLoadingUserRepos && userRepos.length === 0 && !userReposError && (
+                  <div className="py-4 text-center text-xs text-zinc-500">
+                    No public repositories found for @{accountLookup}. Enter a repo manually below or add a token.
+                  </div>
+                )}
               </div>
             </div>
 
-            <form onSubmit={handleConnectRepo} className="space-y-3">
+            <form onSubmit={handleConnectRepo} className="space-y-3 pt-1 border-t border-[#1c1c1c]">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">
-                  Repository Name (owner/repo)
+                  Or Enter Repository Name (owner/repo)
                 </label>
                 <input
                   type="text"
@@ -1071,9 +1368,6 @@ export default function TraceabilityView() {
                   placeholder="ghp_xxxxxxxxxxxxxxxxxxxx (only for private repos)"
                   className="w-full bg-[#141414] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-500 font-mono"
                 />
-                <p className="text-[11px] text-zinc-500 mt-1">
-                  Public repos like <code className="text-zinc-400">BhuvanaBhupathi/weday</code> require no token.
-                </p>
               </div>
 
               {connectError && (

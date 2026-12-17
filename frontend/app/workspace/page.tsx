@@ -7,6 +7,7 @@ import IdeFileTree from '../../components/layout/IdeFileTree';
 import CrewPanel from '../../components/layout/CrewPanel';
 import HomeView from '../../components/views/HomeView';
 import OverviewView from '../../components/views/OverviewView';
+import IntelligenceView from '../../components/views/IntelligenceView';
 import PrdView from '../../components/views/PrdView';
 import StageView from '../../components/views/StageView';
 import ArchitectureView from '../../components/views/ArchitectureView';
@@ -42,9 +43,9 @@ export default function WorkspacePage() {
 
   const [loading, setLoading] = useState(true);
 
-  // Opening (or switching) a Band always lands on the Canvas workspace
+  // Opening (or switching) a Band lands on Overview unless already browsing a specific tab
   useEffect(() => {
-    if (activeBand) setActiveTab('canvas');
+    if (activeBand) setActiveTab('overview');
   }, [activeBand?.id]);
 
   // Column Resizing States for Band Workspace
@@ -158,45 +159,43 @@ export default function WorkspacePage() {
 
 
   return (
-    <div className="flex h-screen w-screen bg-[#000000] text-zinc-200 overflow-hidden select-none">
-      {/* ─── SECTION 1: PINNED SERVER RAIL (Pinned across website) ───────────── */}
+    <div className="flex h-screen w-screen bg-[#0B0D14] text-[#EEF0F5] overflow-hidden select-none">
+      {/* ─── SECTION 1: PINNED WORKSPACE RAIL ───────────── */}
       <ServerRail />
 
       {/* ─── MAIN PLATFORM BODY ─────────────────────────────────────────────── */}
       {isHomeView ? (
-        /* HOME PAGE: 4-SECTION DISCORD + IDE VIEW WITH DRAG RESIZING */
+        /* HOME PAGE: 4-SECTION VIEW WITH DRAG RESIZING */
         <HomeView />
       ) : (
-        /* BAND PAGE: IDE EXPLORER + PLAYGROUND + CREW PANEL */
+        /* BAND PAGE: IDE EXPLORER + WORKSPACE + CREW PANEL */
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-          {/* Top IDE Bar */}
+          {/* Top Bar */}
           <BandTopBar />
 
-          {/* Band Workspace Body */}
+          {/* Workspace Body */}
           <div className="flex-1 flex overflow-hidden">
-            {/* Left IDE File Tree & Pinned Artifacts */}
+            {/* Left File Tree & Pinned Artifacts */}
             {isLeftExplorerOpen && (
               <>
                 <IdeFileTree width={leftExplorerWidth} />
-                {/* Drag Handle between Left Explorer and Playground */}
                 <div
                   onMouseDown={startLeftResize}
-                  className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+                  className="w-1 bg-[rgba(238,240,245,0.06)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors duration-150 shrink-0 z-10"
                   title="Drag to resize explorer"
                 />
               </>
             )}
 
-            {/* Center Playground Area */}
-            <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#000000]">
-
-              {/* Active Playground Canvas/Viewport */}
+            {/* Center Viewport */}
+            <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#0B0D14]">
               <div
                 key={activeTab}
-                className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#000000] animate-fade-in"
+                className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#0B0D14] animate-fade-in"
               >
                 {activeTab === 'canvas' && <CanvasView />}
                 {activeTab === 'overview' && <OverviewView />}
+                {activeTab === 'intelligence' && <IntelligenceView />}
                 {activeTab === 'prd' && <PrdView />}
                 {activeTab === 'stage' && <StageView />}
                 {activeTab === 'architecture' && <ArchitectureView />}
@@ -210,10 +209,9 @@ export default function WorkspacePage() {
             {/* Rightmost Crew Members Panel (Canvas has its own VC panel) */}
             {isRightPanelOpen && activeTab !== 'canvas' && (
               <>
-                {/* Drag Handle between Playground and Crew Panel */}
                 <div
                   onMouseDown={startRightResize}
-                  className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+                  className="w-1 bg-[rgba(238,240,245,0.06)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors duration-150 shrink-0 z-10"
                   title="Drag to resize crew panel"
                 />
                 <CrewPanel width={rightPanelWidth} />

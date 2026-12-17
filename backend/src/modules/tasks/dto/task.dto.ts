@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsDateString, MaxLength } from 'class-validator';
-import { Priority, TaskStatus, ArtifactType } from '@prisma/client';
+import { Priority, TaskCategory, TaskStatus, ArtifactType } from '@prisma/client';
 
 export class CreateTaskDto {
   @IsString()
@@ -33,6 +33,18 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   milestoneId?: string;
+
+  @IsOptional()
+  @IsEnum(TaskCategory)
+  category?: TaskCategory;
+
+  @IsOptional()
+  @IsString()
+  estimatedEffort?: string;
+
+  @IsOptional()
+  @IsDateString()
+  dueDate?: string;
 }
 
 export class UpdateTaskDto {
@@ -72,4 +84,16 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   milestoneId?: string;
+
+  @IsOptional()
+  @IsEnum(TaskCategory)
+  category?: TaskCategory;
+
+  @IsOptional()
+  @IsString()
+  estimatedEffort?: string;
+
+  @IsOptional()
+  @IsDateString()
+  dueDate?: string;
 }

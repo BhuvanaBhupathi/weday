@@ -17,7 +17,7 @@ const envSchema = z.object({
   REDIS_PASSWORD: z.string().optional(),
   REDIS_URL: z.string().optional(),
 
-  // GitHub App
+  // GitHub App & OAuth
   GITHUB_APP_ID: z.string().optional(),
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
@@ -25,9 +25,18 @@ const envSchema = z.object({
   GITHUB_WEBHOOK_SECRET: z.string().optional(),
   GITHUB_APP_NAME: z.string().optional(),
 
-  // OpenAI
+  // Google OAuth
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_CALLBACK_URL: z.string().optional(),
+
+  // AI Providers
+  GEMINI_API: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
+
+  // Encryption
+  TOKEN_ENCRYPTION_KEY: z.string().optional(),
 
   // Object Storage (S3-compatible)
   S3_ENDPOINT: z.string().optional(),
@@ -58,5 +67,18 @@ export function envValidation(config: Record<string, unknown>): Env {
     });
     throw new Error('Invalid environment configuration. Check your .env file.');
   }
-  return result.data;
+  const env = result.data;
+  if (env.NODE_ENV === 'production') {
+    const blockedDefaults = new Set([
+      'friday_dev_jwt_secret_change_in_production_32chars',
+      'weday_development_fallback_encryption_key_min_32',
+    ]);
+    if (blockedDefaults.has(env.JWT_SECRET)) {
+      throw new Error('❌ JWT_SECRET must not use a development default in production.');
+    }
+    if (!env.TOKEN_ENCRYPTION_KEY || env.TOKEN_ENCRYPTION_KEY.length < 32 || blockedDefaults.has(env.TOKEN_ENCRYPTION_KEY)) {
+      throw new Error('❌ TOKEN_ENCRYPTION_KEY (>= 32 chars) is required and must be unique in production.');
+    }
+  }
+  return env;
 }

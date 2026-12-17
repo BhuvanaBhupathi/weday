@@ -18,13 +18,14 @@
 ## 📖 Table of Contents
 
 1. [Key Features](#-key-features)
-2. [Domain Terms & Concepts Explained](#-domain-terms--concepts-explained)
-3. [Architecture & Tech Stack](#-architecture--tech-stack)
-4. [Monorepo Structure](#-monorepo-structure)
-5. [Getting Started](#-getting-started)
-6. [API & Documentation](#-api--documentation)
-7. [Contributing](#-contributing)
-8. [License](#-license)
+2. [Implementation Progress & Remaining Tasks](#-implementation-progress--remaining-tasks)
+3. [Domain Terms & Concepts Explained](#-domain-terms--concepts-explained)
+4. [Architecture & Tech Stack](#-architecture--tech-stack)
+5. [Monorepo Structure](#-monorepo-structure)
+6. [Getting Started](#-getting-started)
+7. [API & Documentation](#-api--documentation)
+8. [Contributing](#-contributing)
+9. [License](#-license)
 
 ---
 
@@ -35,10 +36,54 @@
 * **Implementation Plan & Roadmap Explorer**: Dedicated traceability tab displaying live working features, detected stack dependencies, file trees, and synced `IMPLEMENTATION-PLAN.md` / `README.md` documentation for the selected repository.
 * **Direct GitHub Account & Repo Access**: Sign in directly with your GitHub account (`POST /api/auth/github-direct`), browse all repositories in your account (`GET /api/github/user/repos`), and connect any public or PAT-authorized repo with zero external GitHub App installations.
 * **Live Code Inspection**: Monaco Editor integration with code fingerprinting (SHA-256) for precise, line-anchored discussions, commit diffs, and PR creation (`POST /api/github/bands/:bandId/pulls`).
-* **Multi-Mode Authentication**: GitHub OAuth 2.0, Direct GitHub Account Authorization, and instant local Dev Login (`weday-admin`).
+* **Multi-Mode Authentication**: Google OAuth 2.0 (`/api/auth/google` + `/api/auth/google-local`), GitHub OAuth & Direct Authorization, AES-256-GCM encrypted `ConnectedAccount` token storage, and instant local Dev Login (`weday-admin`).
+* **8-Agent AI Engineering Intelligence Hub (`AI Hub`)**:
+  * **Project Analyst & Code Intelligence Agents**: Deterministic repository metrics (languages, frameworks, TODO markers, test/CI presence) + LLM semantic synthesis with prompt-injection sanitization (`prompt-sanitizer.ts`) and explicit `inspectedFiles` vs `totalRepoFiles` scope disclosure.
+  * **Task Planner & Coordinator Agents**: Breaks analysis gaps & open GitHub issues into categorized `BACKLOG` tasks + subtasks with effort estimates—strictly awaiting human approval before activation or assignment.
+  * **Testing Analyst Agent**: Syncs GitHub Actions workflows and ingests structured test runs while separating test `passRate` from measured `coveragePercent`.
+  * **Risk Assessment Agent**: Distinguishes `Confirmed Evidence` risks (CI failures, overdue/blocked tasks, aging PRs, security issues) from `AI Observation` hypotheses.
+  * **Reporting & Weekly Planning Agents**: Automated Daily, Weekly, and Project Analysis reports with CSV export & printable PDF view, plus editable Draft Next-Week Plans requiring manager approval before publish.
 * **Realtime Mesh**: Socket.IO collaborative presence, multi-user cursor tracking, and instant state synchronization across team members.
 * **Client Presentation Portal**: Secure, immutable milestone snapshots allowing external clients to review progress and submit change requests without accessing internal developer discussions.
+* **Calibrated Ink-Slate Workspace UI (`unslop`)**: Redesigned landing hero (`hero-scene.jpg` + requirement-to-commit verification ledger), `Inter` + `IBM Plex Mono` (`tabular-nums`), horizontal `ScrollableHeader` slide bars across all toolbars, and sticky `X` close controls on every view, drawer, and modal.
 * **Standalone GitHub OAuth 2.0 Module (`github-oauth-app/`)**: Included production-ready React + Vite + Express + PostgreSQL + Prisma OAuth 2.0 reference app ([documentation](github-oauth-app/README.md)).
+
+---
+
+## 📊 Implementation Progress & Remaining Tasks
+
+> Full module-by-module engineering breakdown lives in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+
+### Overall Completion Summary
+
+| Area | Status | Details |
+|---|---|---|
+| **Database & Core Workspace API** | Complete | PostgreSQL 18 + Prisma 6 schema synced (`ConnectedAccount`, `CodeAnalysis`, `TestRun`, `TestCase`, `RiskAssessment`, `Report`, `WeeklyPlan`, `AgentExecution`, `AuditLog`). |
+| **Authentication & Security** | Complete | Google OAuth 2.0 + local Google login, GitHub OAuth & Direct Auth, AES-256-GCM encrypted token storage, prompt-injection sanitization, audit logging. |
+| **GitHub Integration Engine** | Complete | Selective repo links, branches, commits, PRs, issues, contributors, GitHub Actions workflows, zero-rate-limit public fallbacks. |
+| **8-Agent AI Orchestration** | Complete | Deterministic metrics + optional Gemini summaries, human-gated backlog tasks, CI failure diagnostics, confirmed vs heuristic risks, CSV/print reports, editable draft weekly plans. |
+| **Frontend Workspace UI/UX** | Complete | Unified Ink-Slate system across all workspace views, SVG trajectory charts, `ScrollableHeader` slide bars, and `X` close buttons on all views/drawers/modals. |
+| **Automated Backend Tests & Builds** | Complete | Backend `nest build` passing, Vitest unit suite passing (**14 suites / 91 tests**), Frontend `next build` + TypeScript passing cleanly. |
+| **External Cloud Secrets & E2E Tests** | Pending | Production `.env` keys (`GOOGLE_CLIENT_ID`, `GEMINI_API`, etc.) and Playwright E2E browser automation remain manual/pending. |
+
+### ✅ Completed Tasks
+- [x] Synced Prisma database schema (`friday_dev`) with authentication, intelligence, testing, risk, reporting, planning, and audit models.
+- [x] Implemented Google OAuth (`GET /api/auth/google`, `/callback`, `POST /api/auth/google-local`), GitHub Direct login, and `GET/DELETE /api/auth/accounts` with AES-256-GCM token encryption.
+- [x] Built `IntelligenceOrchestrator` coordinating all 8 AI agents with execution logs, role checks, prompt sanitizer, notifications, and audit trails.
+- [x] Built `OverviewView`, `IntelligenceView`, `TasksView` approval queue, and calibrated SVG pass-rate charts fed by live PostgreSQL data.
+- [x] Unified all workspace views (`Canvas`, `Stage`, `PRD`, `Architecture`, `Decisions`, `Code`, `Tasks`, `Traceability`, `Home`) onto Ink-Slate tokens with `ScrollableHeader` horizontal slide bars and close (`X`) controls.
+- [x] Verified backend unit tests (`91/91` passing) and Next.js / NestJS production builds (`exit 0`).
+
+### 🟡 Partially Completed (Works Locally; Optional Cloud Credentials)
+- **Live Google Cloud OAuth Redirect:** Backend callback and signed `oauth_state` verification are implemented; local Google workspace sign-in (`POST /api/auth/google-local`) works offline, while live Google Cloud redirects await real `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`.
+- **LLM Narrative Code Analysis:** Deterministic code metrics and heuristics run out of the box; optional Gemini summaries activate automatically when `GEMINI_API` is provided.
+- **Email Alerts & Direct Binary PDF:** In-app notifications and CSV exports (`GET /reports/:id/csv`) are active server-side; PDF uses print-to-PDF and email delivery awaits an `EMAIL_API_KEY`.
+
+### ⬜ Remaining Tasks
+- [ ] Configure real external OAuth/AI production keys (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API`, `EMAIL_API_KEY`) and replace development fallback secrets (`JWT_SECRET`, `TOKEN_ENCRYPTION_KEY`) before public deployment.
+- [ ] Add an automated Playwright E2E browser test suite covering full click-through flows in CI.
+- [ ] Wire optional recurring `@Cron` schedules for automated daily/weekly digest generation in `ScheduleModule`.
+- [ ] Optional isolated container runner (Docker/Firecracker) if running untrusted third-party repository test suites directly instead of syncing GitHub Actions / structured CI reports.
 
 ---
 
@@ -222,9 +267,9 @@ You can run the embedded database without needing external Docker setup:
 # Start embedded PostgreSQL server
 node scripts/start-db.js
 
-# In another terminal, push Prisma schema:
+# In another terminal, apply Prisma migrations (or db push in dev):
 cd backend
-npx prisma db push
+npx prisma migrate deploy
 
 # Optional: Seed initial demo data (WEday Core band, tasks, PRD):
 pnpm db:seed
@@ -241,18 +286,26 @@ pnpm dev
 ```
 
 Or run them individually:
-* **Frontend**: `cd frontend && pnpm dev` (Runs on [http://localhost:3000](http://localhost:3000))
+* **Frontend**: `cd frontend && pnpm exec next dev -p 3001` (Runs on [http://localhost:3001](http://localhost:3001) when port `3000` is occupied; or `pnpm dev` for default port `3000`)
 * **Backend**: `cd backend && node dist/main.js` (Runs on [http://localhost:4000](http://localhost:4000))
+
+---
+
+See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for the live platform implementation audit, test coverage summary, security notes, and pending operational setup items.
 
 ---
 
 ## 📚 API & Documentation
 
 ### WEday Workspace
-* **Web UI**: [http://localhost:3000](http://localhost:3000) (or `http://localhost:3001` when configured)
-* **Workspace**: [http://localhost:3000/workspace](http://localhost:3000/workspace)
+* **Web UI**: [http://localhost:3001](http://localhost:3001) (or `http://localhost:3000` when free)
+* **Workspace**: [http://localhost:3001/workspace](http://localhost:3001/workspace)
 * **Interactive Swagger API Docs**: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
 * **Backend Health Endpoint**: [http://localhost:4000/health](http://localhost:4000/health)
+* **Playwright E2E Tests**: `pnpm test:e2e`
+* **Security Architecture & Isolated Execution Policy**: [SECURITY.md](SECURITY.md)
+* **Production Deployment & Docker Guide**: [DEPLOYMENT.md](DEPLOYMENT.md)
+* **Implementation & Verification Audit**: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)
 
 ### Standalone GitHub OAuth 2.0 App (`github-oauth-app/`)
 * **Setup & Run Guide**: [github-oauth-app/README.md](github-oauth-app/README.md)

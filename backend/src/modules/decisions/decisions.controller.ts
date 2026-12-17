@@ -6,11 +6,13 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { DecisionStatus } from '@prisma/client';
 import { DecisionsService } from './decisions.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import {
   CreateDecisionDto,
   UpdateDecisionDto,
@@ -24,6 +26,7 @@ import {
 } from './dto/decision.dto';
 
 @Controller('bands/:bandId')
+@UseGuards(BandMemberGuard)
 export class DecisionsController {
   constructor(private readonly decisionsService: DecisionsService) {}
 

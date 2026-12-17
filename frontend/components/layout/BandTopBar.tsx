@@ -8,6 +8,7 @@ import {
   PanelRightOpen,
   ChevronDown,
   Code2,
+  Cpu,
   PenTool,
   Layers,
   FileText,
@@ -23,14 +24,15 @@ import { useWorkspaceStore } from '../../lib/store';
 import { useCanvasStore } from '../../lib/canvas-store';
 
 const VIEWS: Array<{ id: any; label: string; icon: (cls: string) => React.ReactNode }> = [
-  { id: 'overview', label: 'Product Overview', icon: (cls) => <Layers className={cls} /> },
-  { id: 'prd', label: 'Product Requirements', icon: (cls) => <FileText className={cls} /> },
-  { id: 'stage', label: 'Stage (whiteboard)', icon: (cls) => <Paintbrush className={cls} /> },
-  { id: 'architecture', label: 'Architecture', icon: (cls) => <Network className={cls} /> },
-  { id: 'decisions', label: 'Decision Logs', icon: (cls) => <Scale className={cls} /> },
-  { id: 'code', label: 'Code View', icon: (cls) => <Code2 className={cls} /> },
-  { id: 'tasks', label: 'Tasklist', icon: (cls) => <CheckSquare className={cls} /> },
-  { id: 'traceability', label: 'Git & Traceability', icon: (cls) => <GitBranch className={cls} /> },
+  { id: 'overview', label: 'Product overview', icon: (cls) => <Layers className={cls} strokeWidth={1.5} /> },
+  { id: 'intelligence', label: 'Intelligence hub', icon: (cls) => <Cpu className={cls} strokeWidth={1.5} /> },
+  { id: 'prd', label: 'Product requirements', icon: (cls) => <FileText className={cls} strokeWidth={1.5} /> },
+  { id: 'stage', label: 'Stage whiteboard', icon: (cls) => <Paintbrush className={cls} strokeWidth={1.5} /> },
+  { id: 'architecture', label: 'Architecture', icon: (cls) => <Network className={cls} strokeWidth={1.5} /> },
+  { id: 'decisions', label: 'Decision logs', icon: (cls) => <Scale className={cls} strokeWidth={1.5} /> },
+  { id: 'code', label: 'Code viewer', icon: (cls) => <Code2 className={cls} strokeWidth={1.5} /> },
+  { id: 'tasks', label: 'Tasks', icon: (cls) => <CheckSquare className={cls} strokeWidth={1.5} /> },
+  { id: 'traceability', label: 'Git and traceability', icon: (cls) => <GitBranch className={cls} strokeWidth={1.5} /> },
 ];
 
 export default function BandTopBar() {
@@ -105,37 +107,41 @@ export default function BandTopBar() {
   }
 
   return (
-    <header className="h-11 border-b border-[#1a1a1a] bg-[#000000] px-3.5 flex items-center justify-between select-none z-20 shrink-0">
+    <header className="h-14 border-b border-[rgba(238,240,245,0.08)] bg-[#07080D] px-4 flex items-center justify-between select-none z-20 shrink-0">
       {/* Left: explorer toggle + band identity */}
-      <div className="flex items-center space-x-2.5 min-w-0">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={toggleLeftExplorer}
-          title={isLeftExplorerOpen ? 'Hide File Explorer' : 'Show File Explorer'}
-          className="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-[#181818] transition-colors shrink-0"
+          title={isLeftExplorerOpen ? 'Hide file explorer' : 'Show file explorer'}
+          className="p-2 rounded-lg text-[#7A8296] hover:text-[#EEF0F5] hover:bg-[#1A1E28] transition-colors duration-150 shrink-0"
         >
-          {isLeftExplorerOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+          {isLeftExplorerOpen ? (
+            <PanelLeftClose className="w-4 h-4" strokeWidth={1.5} />
+          ) : (
+            <PanelLeftOpen className="w-4 h-4" strokeWidth={1.5} />
+          )}
         </button>
 
-        <div className="flex items-center space-x-2 min-w-0">
-          <div className="w-6 h-6 rounded-md bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
-            <PenTool className="w-3.5 h-3.5 text-[#C4B5FD]" />
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-md bg-[#11141C] border border-[rgba(238,240,245,0.1)] flex items-center justify-center shrink-0">
+            <PenTool className="w-3.5 h-3.5 text-[#A3A9B8]" strokeWidth={1.5} />
           </div>
-          <span className="text-sm font-semibold text-white truncate">
+          <span className="text-sm font-medium text-[#EEF0F5] truncate">
             {activeBand?.name || 'Workspace'}
           </span>
           {dirty && (
             <span
-              className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+              className="w-1.5 h-1.5 rounded-full bg-[#D99B26] shrink-0"
               title="Unsaved canvas changes"
             />
           )}
         </div>
       </div>
 
-      {/* Center: canvas page tabs (pinned pages) or current view badge */}
-      <div className="flex items-center space-x-2 min-w-0">
+      {/* Center: canvas page tabs or current view label */}
+      <div className="flex items-center gap-2 min-w-0">
         {inCanvas ? (
-          <div className="flex items-center space-x-1 overflow-x-auto max-w-[52vw] no-scrollbar">
+          <div className="flex items-center gap-1 overflow-x-auto max-w-[52vw] no-scrollbar">
             {pages.map((p) => {
               const isActive = p.id === activePageId;
               return (
@@ -143,51 +149,50 @@ export default function BandTopBar() {
                   key={p.id}
                   onClick={() => selectPage(p.id)}
                   title={p.description || p.name}
-                  className={`px-3 py-1 rounded-md text-xs font-medium flex items-center space-x-1.5 transition-all shrink-0 ${
+                  className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-2 transition-[background-color,color,border-color] duration-150 shrink-0 border ${
                     isActive
-                      ? 'bg-[#fbcfe8]/15 text-[#fce7f3] border border-[#fbcfe8]/40'
-                      : 'text-zinc-400 hover:text-white hover:bg-[#141414] border border-transparent'
+                      ? 'bg-[#1A1E28] text-[#EEF0F5] border-[rgba(238,240,245,0.16)]'
+                      : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#11141C] border-transparent'
                   }`}
                 >
-                  <PenTool className={`w-3 h-3 ${isActive ? 'text-[#fbcfe8]' : 'text-zinc-500'}`} />
-                  <span className="max-w-[120px] truncate">{p.name}</span>
+                  <PenTool className="w-3.5 h-3.5 text-[#7A8296]" strokeWidth={1.5} />
+                  <span className="max-w-[128px] truncate">{p.name}</span>
                 </button>
               );
             })}
             <button
               onClick={() => setPageModalOpen(true)}
               title="New canvas page"
-              className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-[#141414] transition-colors shrink-0"
+              className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#EEF0F5] hover:bg-[#11141C] transition-colors duration-150 shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         ) : (
-          <span className="text-xs px-2 py-0.5 rounded-md font-semibold border bg-[#ddd6fe]/10 text-[#ddd6fe] border-[#ddd6fe]/30">
+          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-[#11141C] text-[#A3A9B8] border-[rgba(238,240,245,0.08)]">
             {activeTab === 'code' && activeFilePath
               ? activeFilePath.split('/').pop()
-              : (VIEWS.find((v) => v.id === activeTab)?.label?.toUpperCase() || activeTab.toUpperCase())}
+              : (VIEWS.find((v) => v.id === activeTab)?.label || activeTab)}
           </span>
         )}
       </div>
 
-      {/* Right: views menu, code view, live sync, client link, crew toggle */}
-      <div className="flex items-center space-x-2 shrink-0">
-        {/* Views dropdown (the pinned artifacts, now at the top) */}
+      {/* Right: views menu, intelligence hub, code view, crew toggle */}
+      <div className="flex items-center gap-2 shrink-0">
         <div className="relative" ref={viewsRef}>
           <button
             onClick={() => setViewsOpen((v) => !v)}
-            className={`h-7 px-2.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition-colors border ${
+            className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 border ${
               viewsOpen
-                ? 'bg-[#181818] text-white border-zinc-500'
-                : 'bg-[#101010] text-zinc-300 hover:text-white border-[#262626]'
+                ? 'bg-[#1A1E28] text-[#EEF0F5] border-[rgba(238,240,245,0.2)]'
+                : 'bg-[#11141C] text-[#A3A9B8] hover:text-[#EEF0F5] border-[rgba(238,240,245,0.08)]'
             }`}
           >
             <span>Views</span>
-            <ChevronDown className="w-3 h-3" />
+            <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
           {viewsOpen && (
-            <div className="absolute right-0 top-9 w-52 rounded-xl bg-[#101010] border border-[#2c2c2c] shadow-2xl overflow-hidden z-50 animate-fade-in">
+            <div className="absolute right-0 top-10 w-56 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.1)] shadow-xl overflow-hidden z-50 animate-fade-in">
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
@@ -195,46 +200,59 @@ export default function BandTopBar() {
                     setActiveTab(v.id);
                     setViewsOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2 flex items-center space-x-2.5 text-xs transition-colors border-b border-[#161616] last:border-b-0 ${
+                  className={`w-full text-left px-3 py-2 flex items-center gap-2.5 text-xs transition-colors duration-150 border-b border-[rgba(238,240,245,0.05)] last:border-b-0 ${
                     activeTab === v.id
-                      ? 'bg-[#181818] text-white font-semibold'
-                      : 'text-zinc-300 hover:text-white hover:bg-[#161616]'
+                      ? 'bg-[#1A1E28] text-[#EEF0F5] font-medium'
+                      : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
                   }`}
                 >
-                  {v.icon('w-4 h-4 text-zinc-400')}
-                  {v.label}
+                  {v.icon('w-4 h-4 text-[#7A8296]')}
+                  <span>{v.label}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Code View shortcut */}
+        {/* Intelligence Hub shortcut */}
         <button
-          onClick={() => setActiveTab('code')}
-          title="Open Code View (GitHub)"
-          className={`h-7 px-2.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition-colors border ${
-            activeTab === 'code'
-              ? 'bg-[#cbd5e1]/15 text-[#e2e8f0] border-[#cbd5e1]/40'
-              : 'bg-[#101010] text-zinc-300 hover:text-white border-[#262626]'
+          onClick={() => setActiveTab('intelligence')}
+          title="Open Intelligence hub"
+          className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 border ${
+            activeTab === 'intelligence'
+              ? 'bg-[#3B82F6] text-white border-[#3B82F6]'
+              : 'bg-[#11141C] text-[#A3A9B8] hover:text-[#EEF0F5] border-[rgba(238,240,245,0.08)]'
           }`}
         >
-          <Code2 className="w-3.5 h-3.5" />
-          <span className="hidden lg:inline">Code View</span>
+          <Cpu className={`w-4 h-4 ${activeTab === 'intelligence' ? 'text-white' : 'text-[#7A8296]'}`} strokeWidth={1.5} />
+          <span className="hidden lg:inline">Intelligence</span>
         </button>
 
+        {/* Code viewer shortcut */}
+        <button
+          onClick={() => setActiveTab('code')}
+          title="Open code viewer"
+          className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 border ${
+            activeTab === 'code'
+              ? 'bg-[#1A1E28] text-[#EEF0F5] border-[rgba(238,240,245,0.2)]'
+              : 'bg-[#11141C] text-[#A3A9B8] hover:text-[#EEF0F5] border-[rgba(238,240,245,0.08)]'
+          }`}
+        >
+          <Code2 className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+          <span className="hidden lg:inline">Code</span>
+        </button>
 
-        {/* Toggle Right Crew Panel (Canvas uses the VC panel instead) */}
+        {/* Toggle Right Crew Panel */}
         {!inCanvas && (
           <button
             onClick={toggleRightPanel}
-            title={isRightPanelOpen ? 'Hide Crew' : 'Show Crew'}
-            className="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-[#181818] transition-colors"
+            title={isRightPanelOpen ? 'Hide crew panel' : 'Show crew panel'}
+            className="p-2 rounded-lg text-[#7A8296] hover:text-[#EEF0F5] hover:bg-[#1A1E28] transition-colors duration-150"
           >
             {isRightPanelOpen ? (
-              <PanelRightClose className="w-4 h-4" />
+              <PanelRightClose className="w-4 h-4" strokeWidth={1.5} />
             ) : (
-              <PanelRightOpen className="w-4 h-4" />
+              <PanelRightOpen className="w-4 h-4" strokeWidth={1.5} />
             )}
           </button>
         )}
@@ -242,46 +260,46 @@ export default function BandTopBar() {
 
       {/* New page modal */}
       {pageModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-fade-in">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">New canvas page</h3>
-              <button onClick={() => setPageModalOpen(false)} className="text-zinc-500 hover:text-white">
-                <X className="w-4 h-4" />
+              <h3 className="text-sm font-medium text-[#EEF0F5]">New canvas page</h3>
+              <button onClick={() => setPageModalOpen(false)} className="text-[#7A8296] hover:text-[#EEF0F5]">
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Pages are separate infinite canvases inside this Band, shown as pinned tabs above.
+            <p className="text-xs text-[#A3A9B8] leading-relaxed">
+              Pages are separate canvases inside this workspace, listed as tabs in the top bar.
             </p>
             <form onSubmit={handleCreatePage} className="space-y-3">
               <input
                 value={newPageName}
                 onChange={(e) => setNewPageName(e.target.value)}
-                placeholder="e.g. Dashboard, Authentication, Mobile App"
+                placeholder="Page name"
                 autoFocus
                 required
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-zinc-400"
+                className="w-full bg-[#0B0D14] border border-[rgba(238,240,245,0.1)] rounded-lg px-3 py-2 text-xs text-[#EEF0F5] outline-none focus:border-[#3B82F6]"
               />
               <input
                 value={newPageDesc}
                 onChange={(e) => setNewPageDesc(e.target.value)}
                 placeholder="Description (optional)"
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-zinc-400"
+                className="w-full bg-[#0B0D14] border border-[rgba(238,240,245,0.1)] rounded-lg px-3 py-2 text-xs text-[#EEF0F5] outline-none focus:border-[#3B82F6]"
               />
-              <div className="flex items-center justify-end space-x-2 pt-1">
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setPageModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-300 hover:text-white border border-[#222222] hover:bg-[#181818] transition-colors"
+                  className="h-8 px-3 rounded-lg text-xs text-[#A3A9B8] hover:text-[#EEF0F5] border border-[rgba(238,240,245,0.08)] hover:bg-[#1A1E28] transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!newPageName.trim() || creatingPage}
-                  className="px-4 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold disabled:opacity-50"
+                  className="h-8 px-4 rounded-lg bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium disabled:opacity-50"
                 >
-                  {creatingPage ? 'Creating…' : 'Create page'}
+                  {creatingPage ? 'Creating...' : 'Create page'}
                 </button>
               </div>
             </form>

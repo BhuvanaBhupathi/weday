@@ -31,6 +31,9 @@ export class TasksService {
         milestone: {
           select: { id: true, title: true, status: true, targetDate: true },
         },
+        subtasks: {
+          orderBy: { createdAt: 'asc' },
+        },
       },
       orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
     });
@@ -60,11 +63,13 @@ export class TasksService {
         title: dto.title,
         description: dto.description,
         priority: dto.priority,
-        deadline: dto.deadline ? new Date(dto.deadline) : null,
         assigneeId: dto.assigneeId,
         relatedArtifactType: dto.relatedArtifactType,
         relatedArtifactId: dto.relatedArtifactId,
         milestoneId: dto.milestoneId,
+        category: dto.category,
+        estimatedEffort: dto.estimatedEffort,
+        deadline: dto.deadline ? new Date(dto.deadline) : dto.dueDate ? new Date(dto.dueDate) : null,
       },
       include: {
         creator: {
@@ -101,11 +106,13 @@ export class TasksService {
         description: dto.description,
         status: dto.status,
         priority: dto.priority,
-        deadline: dto.deadline ? new Date(dto.deadline) : undefined,
+        deadline: dto.deadline ? new Date(dto.deadline) : dto.dueDate ? new Date(dto.dueDate) : undefined,
         assigneeId: dto.assigneeId,
         relatedArtifactType: dto.relatedArtifactType,
         relatedArtifactId: dto.relatedArtifactId,
         milestoneId: dto.milestoneId,
+        category: dto.category,
+        estimatedEffort: dto.estimatedEffort,
         completedAt,
       },
       include: {

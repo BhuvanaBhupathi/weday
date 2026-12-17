@@ -30,8 +30,8 @@ interface ShellProps {
 function Card({ selected, accent = 'border-violet-400/70', children, style }: ShellProps) {
   return (
     <div
-      className={`rounded-lg border bg-[#101010] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-colors ${
-        selected ? accent : 'border-[#2a2a2a]'
+      className={`rounded-lg border bg-[#11141C] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-colors ${
+        selected ? accent : 'border-[rgba(238,240,245,0.12)]'
       }`}
       style={{ width: 'var(--node-width, 280px)', ...style }}
     >
@@ -62,7 +62,7 @@ function NodeHeader({
   label,
   title,
   onTitleChange,
-  accentText = 'text-zinc-400',
+  accentText = 'text-[#A3A9B8]',
 }: {
   icon: React.ReactNode;
   label: string;
@@ -73,7 +73,7 @@ function NodeHeader({
   return (
     <div className="flex items-center gap-2 px-3 pt-2.5 pb-1">
       <span className={`shrink-0 ${accentText}`}>{icon}</span>
-      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-600 shrink-0">
+      <span className="text-xs font-mono uppercase  text-[#7A8296] shrink-0">
         {label}
       </span>
       <input
@@ -81,7 +81,7 @@ function NodeHeader({
         onChange={(e) => onTitleChange(e.target.value)}
         onPointerDown={(e) => e.stopPropagation()}
         placeholder="Untitled"
-        className="flex-1 min-w-0 bg-transparent text-[13px] font-semibold text-zinc-100 outline-none placeholder:text-zinc-600"
+        className="flex-1 min-w-0 bg-transparent text-[13px] font-semibold text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
       />
     </div>
   );
@@ -103,7 +103,7 @@ export const TextCanvasNode = memo(({ id, data, selected }: NodeProps) => {
         title={(data.title as string) || ''}
         onTitleChange={(v) => updateNodeData(id, { title: v })}
       />
-      <div className="px-3 pb-3 text-xs leading-relaxed text-zinc-300 min-h-[28px]">
+      <div className="px-3 pb-3 text-xs leading-relaxed text-[#A3A9B8] min-h-[28px]">
         {editing || !body ? (
           <textarea
             autoFocus={!body ? false : true}
@@ -112,7 +112,7 @@ export const TextCanvasNode = memo(({ id, data, selected }: NodeProps) => {
             onPointerDown={(e) => e.stopPropagation()}
             placeholder={'Type text…\n- bullets with "- "\n**bold** supported'}
             rows={Math.max(3, body.split('\n').length)}
-            className="w-full resize-none bg-transparent outline-none placeholder:text-zinc-600 text-xs leading-relaxed text-zinc-300"
+            className="w-full resize-none bg-transparent outline-none placeholder:text-[#7A8296] text-xs leading-relaxed text-[#A3A9B8]"
           />
         ) : (
           <div
@@ -168,9 +168,9 @@ export const ChecklistCanvasNode = memo(({ id, data, selected }: NodeProps) => {
       />
       <div className="px-3 pb-3 space-y-0.5">
         {items.length > 0 && (
-          <div className="h-1 rounded-full bg-[#1e1e1e] mb-2 overflow-hidden">
+          <div className="h-1 rounded-full bg-[#1A1E28] mb-2 overflow-hidden">
             <div
-              className="h-full bg-amber-400/80 transition-all"
+              className="h-full bg-amber-400/80 transition-colors duration-150"
               style={{ width: `${(done / items.length) * 100}%` }}
             />
           </div>
@@ -187,12 +187,12 @@ export const ChecklistCanvasNode = memo(({ id, data, selected }: NodeProps) => {
               {item.done ? (
                 <SquareCheckBig className="w-3.5 h-3.5 text-amber-300" />
               ) : (
-                <Square className="w-3.5 h-3.5 text-zinc-600 hover:text-zinc-400" />
+                <Square className="w-3.5 h-3.5 text-[#7A8296] hover:text-[#A3A9B8]" />
               )}
             </button>
             <span
               className={`flex-1 text-xs ${
-                item.done ? 'text-zinc-500 line-through' : 'text-zinc-200'
+                item.done ? 'text-[#7A8296] line-through' : 'text-[#EEF0F5]'
               }`}
             >
               {item.text}
@@ -200,14 +200,14 @@ export const ChecklistCanvasNode = memo(({ id, data, selected }: NodeProps) => {
             <button
               onClick={() => patchItems(items.filter((i) => i.id !== item.id))}
               onPointerDown={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-rose-400 transition-all"
+              className="opacity-0 group-hover:opacity-100 text-[#7A8296] hover:text-rose-400 transition-colors duration-150"
             >
               <X className="w-3 h-3" />
             </button>
           </div>
         ))}
         <div className="flex items-center gap-1.5 pt-1">
-          <Plus className="w-3 h-3 text-zinc-600" />
+          <Plus className="w-3 h-3 text-[#7A8296]" />
           <input
             value={newItem}
             onChange={(e) => setNewItem(e.target.value)}
@@ -216,11 +216,11 @@ export const ChecklistCanvasNode = memo(({ id, data, selected }: NodeProps) => {
             }}
             onPointerDown={(e) => e.stopPropagation()}
             placeholder="Add task…"
-            className="flex-1 min-w-0 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-zinc-600"
+            className="flex-1 min-w-0 bg-transparent text-xs text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
           />
         </div>
         {items.length > 0 && (
-          <div className="text-[10px] font-mono text-zinc-600 pt-1">
+          <div className="text-xs font-mono text-[#7A8296] pt-1">
             {done}/{items.length} done
           </div>
         )}
@@ -256,28 +256,28 @@ export const ImageCanvasNode = memo(({ id, data, selected }: NodeProps) => {
         <>
           <img src={src} alt={caption || 'Canvas media'} className="rounded-t-lg max-h-72 w-full object-cover" />
           {caption && (
-            <div className="px-3 py-1.5 text-[11px] text-zinc-400 border-t border-[#1e1e1e]">{caption}</div>
+            <div className="px-3 py-1.5 text-xs text-[#A3A9B8] border-t border-[rgba(238,240,245,0.08)]">{caption}</div>
           )}
         </>
       ) : (
         <button
           onClick={() => inputRef.current?.click()}
           onPointerDown={(e) => e.stopPropagation()}
-          className="w-full h-40 flex flex-col items-center justify-center gap-2 text-zinc-500 hover:text-zinc-300 border-b border-[#1e1e1e]"
+          className="w-full h-40 flex flex-col items-center justify-center gap-2 text-[#7A8296] hover:text-[#A3A9B8] border-b border-[rgba(238,240,245,0.08)]"
         >
           <Upload className="w-5 h-5" />
           <span className="text-xs">Upload image or screenshot</span>
         </button>
       )}
       <div className="flex items-center justify-between px-3 py-1.5">
-        <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-600">
+        <span className="flex items-center gap-1.5 text-xs font-mono uppercase  text-[#7A8296]">
           <ImageIcon className="w-3 h-3" /> Media
         </span>
         {src && (
           <button
             onClick={() => inputRef.current?.click()}
             onPointerDown={(e) => e.stopPropagation()}
-            className="text-[10px] text-zinc-500 hover:text-white flex items-center gap-1"
+            className="text-xs text-[#7A8296] hover:text-white flex items-center gap-1"
             title="Replace image"
           >
             <Trash2 className="w-3 h-3" /> Replace
@@ -314,9 +314,9 @@ export const PageLinkCanvasNode = memo(({ id, data, selected }: NodeProps) => {
             value={targetName}
             onChange={(e) => updateNodeData(id, { targetPageName: e.target.value })}
             onPointerDown={(e) => e.stopPropagation()}
-            className="w-full bg-transparent text-[13px] font-semibold text-zinc-100 outline-none"
+            className="w-full bg-transparent text-[13px] font-semibold text-[#EEF0F5] outline-none"
           />
-          <div className="text-[11px] text-emerald-300/90 font-mono">Open page →</div>
+          <div className="text-xs text-emerald-300/90 font-mono">Open page →</div>
         </div>
       </div>
     </Card>
@@ -341,13 +341,13 @@ export const FlowCanvasNode = memo(({ id, data, selected }: NodeProps) => {
     <Card selected={selected} accent="border-sky-400/70" style={{ width: 'var(--node-width, 220px)' }}>
       <Handles />
       <div className={`rounded-lg border px-3 py-2 ${s.cls}`}>
-        <div className="text-[9px] font-mono uppercase tracking-wider opacity-70 mb-0.5">{s.label}</div>
+        <div className="text-xs font-mono uppercase  opacity-70 mb-0.5">{s.label}</div>
         <input
           value={(data.title as string) || ''}
           onChange={(e) => updateNodeData(id, { title: e.target.value })}
           onPointerDown={(e) => e.stopPropagation()}
           placeholder={s.label === 'Decision' ? 'Condition?' : 'Step'}
-          className="w-full bg-transparent text-xs font-semibold text-zinc-100 outline-none placeholder:text-zinc-500"
+          className="w-full bg-transparent text-xs font-semibold text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
         />
       </div>
     </Card>
@@ -365,22 +365,22 @@ export const ArchitectureCanvasNode = memo(({ id, data, selected }: NodeProps) =
       <Handles />
       <div className="px-3 py-2.5 space-y-1.5">
         <div className="flex items-center gap-2">
-          <Box className="w-3.5 h-3.5 text-violet-300 shrink-0" />
+          <Box className="w-3.5 h-3.5 text-[#93C5FD] shrink-0" />
           <input
             value={(data.title as string) || ''}
             readOnly
             onPointerDown={(e) => e.stopPropagation()}
-            className="flex-1 min-w-0 bg-transparent text-[13px] font-semibold text-zinc-100 outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[13px] font-semibold text-[#EEF0F5] outline-none"
           />
         </div>
         {technology && (
-          <div className="text-[10px] font-mono text-violet-300/90 bg-violet-500/10 border border-violet-500/20 rounded px-1.5 py-0.5 inline-block max-w-full truncate">
+          <div className="text-xs font-mono text-[#93C5FD]/90 bg-[#3B82F6]/10 border border-[#3B82F6]/40 rounded px-1.5 py-0.5 inline-block max-w-full truncate">
             {technology}
           </div>
         )}
-        {description && <div className="text-[11px] text-zinc-400 leading-relaxed">{description}</div>}
+        {description && <div className="text-xs text-[#A3A9B8] leading-relaxed">{description}</div>}
         {data.source ? (
-          <div className="text-[9px] font-mono text-zinc-600 pt-0.5">
+          <div className="text-xs font-mono text-[#7A8296] pt-0.5">
             Generated from {String((data.source as any)?.type || 'PRD')}
           </div>
         ) : null}

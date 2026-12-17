@@ -9,14 +9,17 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { DiscussionStatus } from '@prisma/client';
 import { DiscussionsService } from './discussions.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import { CreateDiscussionDto, AddReplyDto, UpdateDiscussionStatusDto } from './dto/discussion.dto';
 
 @Controller('bands/:bandId/discussions')
+@UseGuards(BandMemberGuard)
 export class DiscussionsController {
   constructor(private readonly discussionsService: DiscussionsService) {}
 

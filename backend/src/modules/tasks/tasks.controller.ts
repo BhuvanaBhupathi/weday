@@ -7,15 +7,18 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { TaskStatus } from '@prisma/client';
 import { TasksService } from './tasks.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
 import { CreateMilestoneDto, UpdateMilestoneDto } from './dto/milestone.dto';
 
 @Controller()
+@UseGuards(BandMemberGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 

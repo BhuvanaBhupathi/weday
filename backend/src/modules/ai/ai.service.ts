@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { Priority, RequirementStatus, ChangeState } from '@prisma/client';
 import type { ArchitectureValidationReport } from '@friday/types';
 
-import { ArchitectureService } from '../architecture/architecture.service';
+import { ArchitectureService, sanitizeForDbEncoding } from '../architecture/architecture.service';
 import { PrdInterpreter } from '../architecture/engine/prd-interpreter';
 import { ReasoningEngine } from '../architecture/engine/reasoning-engine';
 import { ValidationEngine } from '../architecture/engine/validation-engine';
@@ -154,10 +154,6 @@ export class AiService {
       selectedNode?: { title?: string; type?: string; body?: string };
     },
   ) {
-    if (!this.geminiApiKey && !this.openai) {
-      throw new Error('AI is not configured for this Band (no GEMINI_API or OPENAI_API_KEY set)');
-    }
-
     const band = await this.prisma.band.findUnique({
       where: { id: bandId },
       include: {
@@ -171,14 +167,15 @@ export class AiService {
 
     const prdText =
       context?.prdContent || band.prd?.versions?.[0]?.content || '(no PRD yet)';
+    const archNodes = band.architecture?.versions?.[0]?.nodes || [];
     const archText =
       context?.architectureSummary ||
-      band.architecture?.versions?.[0]?.nodes
-        ?.map((n) => `${n.label} (${n.type}${n.technology ? ', ' + n.technology : ''})`)
-        .join(' → ') ||
+      archNodes
+        .map((n) => `${n.label} (${n.type}${n.technology ? ', ' + n.technology : ''})`)
+        .join(' -> ') ||
       '(no architecture yet)';
 
-    const prompt = `You are the senior software engineer embedded in Friday, a collaborative software planning workspace. Answer the user's question about the product below. Be concrete, practical and concise (under ~250 words). Prefer recommendations over essays. If a decision depends on missing information, say which one.
+    const prompt = `You are the senior software engineer embedded in WEday, a collaborative software planning workspace. Answer the user's question about the product below. Be concrete, practical and concise (under ~250 words). Prefer recommendations over essays. If a decision depends on missing information, say which one.
 
 BAND: ${context?.bandName || band.name}
 CURRENT PAGE: ${context?.pageName || 'Canvas'}
@@ -223,7 +220,35 @@ ${question}`;
       }
     }
 
-    throw new Error('AI providers are unavailable right now. Please try again later.');
+    // Deterministic workspace-aware fallback when external AI keys are not configured
+    const focus = context?.selectedNode?.title
+      ? `**Focus Node:** ${context.selectedNode.title} (${context.selectedNode.type || 'component'})`
+      : `**Workspace:** ${context?.bandName || band.name} (${context?.pageName || 'Canvas'})`;
+    const nodeSummary =
+      archNodes.length > 0
+        ? `Current architecture includes ${archNodes.length} components: ${archNodes
+            .slice(0, 6)
+            .map((n) => n.label)
+            .join(', ')}.`
+        : 'No saved architecture nodes yet — generate one from the PRD in the Architecture tab.';
+    const prdLines = prdText
+      .split(/\r?\n/)
+      .filter((l) => l.trim().length > 0 && !l.startsWith('#'))
+      .slice(0, 3)
+      .join(' ');
+
+    return {
+      answer: [
+        `${focus}`,
+        `**Question:** ${question}`,
+        `**Architecture Context:** ${nodeSummary}`,
+        prdLines ? `**PRD Summary:** ${prdLines.slice(0, 240)}` : '',
+        `**Recommendation:** Align this item directly with an explicit PRD requirement, verify data-flow boundaries in the Architecture Graph, and link the implementing GitHub commit in Traceability. *(Add GEMINI_API or OPENAI_API_KEY in backend/.env for live generative LLM replies.)*`,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+      provider: 'weday-deterministic',
+    };
   }
 
   /**
@@ -526,8 +551,9 @@ Synthesize this strictly following the Friday AI Planning Engine principles. Ret
   private async persistProjectSpec(
     bandId: string,
     userId: string,
-    spec: ProjectSketchResult,
+    rawSpec: ProjectSketchResult,
   ) {
+    const spec = sanitizeForDbEncoding(rawSpec);
     await this.prisma.$transaction(async (tx) => {
       // 1. PRD & PRDVersion
       let prd = await tx.pRD.findUnique({ where: { bandId } });
@@ -695,10 +721,11 @@ Synthesize this strictly following the Friday AI Planning Engine principles. Ret
     };
   }
 
-  private generateFallbackProject(bandName: string, sketch: string): ProjectSketchResult {
+  private generateFallbackProject(bandName: string, rawSketch: string): ProjectSketchResult {
+    const sketch = (rawSketch || `Collaborative engineering workspace for ${bandName}`).trim();
     return {
       prd: {
-        title: `${bandName} — Product Requirements Document`,
+        title: `${bandName} - Product Requirements Document`,
         problem: `Users need a simple, direct solution for: ${sketch.substring(0, 100)}.`,
         targetUsers: 'Primary users and team members looking for a streamlined workflow.',
         coreCapabilities: 'Intuitive interface, fast API endpoints, and dependable storage.',

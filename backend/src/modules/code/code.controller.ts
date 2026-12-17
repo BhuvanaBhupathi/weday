@@ -7,13 +7,16 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { SuggestedEditStatus } from '@prisma/client';
 import { CodeService, type AssignOwnershipInput, type CreateSuggestedEditInput } from './code.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('bands/:bandId/code')
+@UseGuards(BandMemberGuard)
 export class CodeController {
   constructor(private readonly codeService: CodeService) {}
 

@@ -25,7 +25,10 @@ export interface BandMemberInfo {
 
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? process.env.FRONTEND_URL || false
+        : [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:3000', 'http://localhost:3001'],
     credentials: true,
   },
   namespace: '/',
@@ -303,6 +306,52 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       locks.delete(data.nodeId);
     }
     this.emitNodeLocks(data.bandId);
+  }
+
+  /**
+   * Synchronize collaborative workspace updates (architecture, discussions, tasks, canvas)
+   * within a verified Band room. Rejects non-members silently and stamps server timestamp
+   * + verified sender identity to help clients resolve concurrent edit conflicts deterministically.
+   */
+  @SubscribeMessage('workspace:sync')
+  handleWorkspaceSync(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: {
+      bandId?: string;
+      channel?: 'architecture' | 'discussion' | 'task' | 'canvas';
+      action?: string;
+      payload?: unknown;
+      revision?: number;
+    },
+  ) {
+    const userId = client.data.userId;
+    if (!userId || !data?.bandId || !data?.channel) {
+      return { status: 'error', message: 'Missing bandId or channel' };
+    }
+    const member = this.bandSockets.get(data.bandId)?.get(userId);
+    if (!member) {
+      return { status: 'error', message: 'You are not joined to this Band room' };
+    }
+
+    const envelope = {
+      bandId: data.bandId,
+      channel: data.channel,
+      action: data.action || 'updated',
+      revision: typeof data.revision === 'number' ? data.revision : Date.now(),
+      serverTimestamp: new Date().toISOString(),
+      sender: {
+        userId: member.userId,
+        displayName: member.displayName,
+        color: member.color,
+      },
+      payload: data.payload ?? null,
+    };
+
+    client.to?.(`band:${data.bandId}`)?.emit('workspace:sync', envelope) ??
+      this.server?.to(`band:${data.bandId}`).emit('workspace:sync', envelope);
+
+    return { status: 'synced', revision: envelope.revision };
   }
 
   private emitNodeLocks(bandId: string) {

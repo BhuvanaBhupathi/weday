@@ -20,6 +20,7 @@ import {
   Code2,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
+import ScrollableHeader from '../ui/scrollable-header';
 import { api } from '../../lib/api';
 import { signatureColorFor } from '../../lib/signature-colors';
 
@@ -255,9 +256,10 @@ export default function CodeView() {
   const [startLine, setStartLine] = useState(1);
   const [endLine, setEndLine] = useState(5);
 
-  // AI Code Explanation
+  // AI Code Explanation & Discussions drawer toggle
   const [aiExplanation, setAiExplanation] = useState<string | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
+  const [isDiscussionsOpen, setIsDiscussionsOpen] = useState(true);
 
   useEffect(() => {
     if (!activeBand) return;
@@ -401,9 +403,9 @@ export default function CodeView() {
 function renderUnifiedDiff(patch: string) {
   const lines = patch.split('\n');
   return (
-    <div className="font-mono text-xs overflow-auto h-full p-4 select-text bg-[#030303] text-zinc-300">
+    <div className="font-mono text-xs overflow-auto h-full p-4 select-text bg-[#030303] text-[#A3A9B8]">
       {lines.map((line, idx) => {
-        let lineClass = 'text-zinc-400 hover:bg-[#0c0c0c]';
+        let lineClass = 'text-[#A3A9B8] hover:bg-[#11141C]';
         let gutter = ' ';
         if (line.startsWith('+') && !line.startsWith('+++')) {
           lineClass = 'bg-emerald-950/40 text-emerald-300 border-l-2 border-emerald-500';
@@ -412,13 +414,13 @@ function renderUnifiedDiff(patch: string) {
           lineClass = 'bg-red-950/40 text-red-300 border-l-2 border-red-500';
           gutter = '-';
         } else if (line.startsWith('@@')) {
-          lineClass = 'bg-purple-950/30 text-purple-300 py-1 my-1 border-y border-purple-900/30 font-bold';
+          lineClass = 'bg-[#1A1E28] text-[#A3A9B8] py-1 my-1 border-y border-[rgba(238,240,245,0.1)] font-medium';
           gutter = '@';
         }
         return (
           <div key={idx} className={`flex items-start px-2 py-0.5 font-mono leading-relaxed ${lineClass}`}>
-            <span className="w-9 text-zinc-600 text-right pr-3 select-none text-[11px] shrink-0">{idx + 1}</span>
-            <span className="w-4 select-none font-bold text-center shrink-0">{gutter}</span>
+            <span className="w-9 text-[#7A8296] text-right pr-3 select-none text-xs shrink-0">{idx + 1}</span>
+            <span className="w-4 select-none font-medium text-center shrink-0">{gutter}</span>
             <span className="whitespace-pre flex-1">{line.slice(1) || ' '}</span>
           </div>
         );
@@ -431,20 +433,20 @@ function renderUnifiedDiff(patch: string) {
   // empty state instead of fabricated content (Code is VIEW-ONLY).
   if (repoChecked && !repo && !inspectionContext) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center h-full bg-[#000000] p-6 select-none">
-        <div className="p-8 rounded-2xl bg-[#0c0c0c] border border-[#262626] max-w-md text-center space-y-4 shadow-2xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#cbd5e1]/10 border border-[#cbd5e1]/30 text-zinc-300 flex items-center justify-center mx-auto">
+      <div className="flex-1 flex flex-col items-center justify-center h-full bg-[#0B0D14] p-6 select-none">
+        <div className="p-8 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] max-w-md text-center space-y-4 shadow-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-[#cbd5e1]/10 border border-[#cbd5e1]/30 text-[#A3A9B8] flex items-center justify-center mx-auto">
             <Code2 className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-base font-bold text-white mb-1">Code unavailable</h4>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <h4 className="text-base font-medium text-white mb-1">Code unavailable</h4>
+            <p className="text-xs text-[#A3A9B8] leading-relaxed">
               Connect or configure a GitHub repository to view the project's codebase here.
             </p>
           </div>
           <button
             onClick={() => setActiveTab('traceability')}
-            className="px-4 py-2 rounded-lg bg-[#161616] hover:bg-[#1e1e1e] text-xs font-semibold text-zinc-200 border border-[#262626] transition-colors"
+            className="px-4 py-2 rounded-lg bg-[#1A1E28] hover:bg-[#1A1E28] text-xs font-semibold text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] transition-colors"
           >
             Connect a repository →
           </button>
@@ -454,37 +456,37 @@ function renderUnifiedDiff(patch: string) {
   }
 
   return (
-    <div className="flex-1 flex h-full bg-[#000000] overflow-hidden select-none">
+    <div className="flex-1 flex h-full bg-[#0B0D14] overflow-hidden select-none">
       {/* Monaco Editor Container */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#000000]">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#0B0D14]">
         {/* Inspection Banner (if inspecting commit or PR) */}
         {inspectionContext && (
-          <div className="border-b border-[#222222] bg-[#0c0c0c] px-4 py-2 flex items-center justify-between shrink-0">
+          <div className="border-b border-[rgba(238,240,245,0.12)] bg-[#11141C] px-4 py-2 flex items-center justify-between shrink-0">
             <div className="flex items-center space-x-3 min-w-0 flex-1 pr-4">
               <div className="flex items-center space-x-2 shrink-0">
                 {inspectionContext.type === 'commit' ? (
                   <GitCommit className="w-4 h-4 text-emerald-400" />
                 ) : (
-                  <GitPullRequest className="w-4 h-4 text-purple-400" />
+                  <GitPullRequest className="w-4 h-4 text-[#A3A9B8]" />
                 )}
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                <span className="text-xs font-medium text-white uppercase ">
                   Inspecting {inspectionContext.type === 'commit' ? 'Commit' : 'Pull Request'} [{inspectionContext.id.substring(0, 7)}]
                 </span>
               </div>
-              <span className="text-xs text-zinc-400 truncate max-w-sm">"{inspectionContext.title}"</span>
+              <span className="text-xs text-[#A3A9B8] truncate max-w-sm">"{inspectionContext.title}"</span>
 
               {/* Files in this commit/PR pill strip */}
               {inspectionContext.files && inspectionContext.files.length > 1 && (
                 <div className="flex items-center space-x-1.5 overflow-x-auto shrink-0 pl-2">
-                  <span className="text-[10px] text-zinc-500 uppercase font-mono">Files:</span>
+                  <span className="text-xs text-[#7A8296] uppercase font-mono">Files:</span>
                   {inspectionContext.files.map((f) => (
                     <button
                       key={f.filename}
                       onClick={() => setActiveFilePath(f.filename)}
-                      className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                      className={`px-2 py-0.5 rounded text-xs font-mono transition-colors ${
                         selectedFile === f.filename
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-[#161616] text-zinc-400 hover:text-white border border-[#262626]'
+                          : 'bg-[#1A1E28] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)]'
                       }`}
                       title={f.filename}
                     >
@@ -497,11 +499,11 @@ function renderUnifiedDiff(patch: string) {
 
             <div className="flex items-center space-x-2 shrink-0">
               {activeFileDiff && (
-                <div className="flex items-center bg-[#161616] rounded-md border border-[#2a2a2a] p-0.5 text-xs font-mono">
+                <div className="flex items-center bg-[#1A1E28] rounded-md border border-[rgba(238,240,245,0.12)] p-0.5 text-xs font-mono">
                   <button
                     onClick={() => setViewMode('diff')}
                     className={`px-2.5 py-1 rounded transition-colors ${
-                      viewMode === 'diff' ? 'bg-[#262626] text-white font-bold' : 'text-zinc-400 hover:text-white'
+                      viewMode === 'diff' ? 'bg-[#232836] text-white font-medium' : 'text-[#A3A9B8] hover:text-white'
                     }`}
                   >
                     Diff Highlights
@@ -509,7 +511,7 @@ function renderUnifiedDiff(patch: string) {
                   <button
                     onClick={() => setViewMode('code')}
                     className={`px-2.5 py-1 rounded transition-colors ${
-                      viewMode === 'code' ? 'bg-[#262626] text-white font-bold' : 'text-zinc-400 hover:text-white'
+                      viewMode === 'code' ? 'bg-[#232836] text-white font-medium' : 'text-[#A3A9B8] hover:text-white'
                     }`}
                   >
                     Full File
@@ -519,7 +521,7 @@ function renderUnifiedDiff(patch: string) {
 
               <button
                 onClick={() => setInspectionContext(null)}
-                className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold transition-colors flex items-center space-x-1 border border-zinc-700"
+                className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium transition-colors flex items-center space-x-1 border border-zinc-700"
                 title="Exit inspection and return to live codebase"
               >
                 <X className="w-3.5 h-3.5" />
@@ -529,56 +531,67 @@ function renderUnifiedDiff(patch: string) {
           </div>
         )}
 
-        {/* Editor Tab bar */}
-        <div className="h-11 border-b border-[#1a1a1a] px-4 flex items-center justify-between bg-[#0a0a0a] shrink-0">
-          <div className="flex items-center space-x-2.5">
-            <span className="text-sm font-mono text-zinc-200">{selectedFile || 'No file selected'}</span>
+        {/* Editor Tab bar (Horizontal Slide Bar + Close) */}
+        <ScrollableHeader
+          heightClass="h-11"
+          onClose={() => setActiveTab('overview')}
+          closeLabel="Close code viewer"
+        >
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="text-xs font-mono text-[#EEF0F5]">{selectedFile || 'No file selected'}</span>
             {selectedFile && (
-              <span className="text-xs text-zinc-500 font-mono">
+              <span className="text-xs text-[#7A8296] font-mono">
                 ({detectLanguage(selectedFile)})
               </span>
             )}
-            {isLoadingFile && <RefreshCw className="w-3 h-3 text-zinc-500 animate-spin" />}
+            {isLoadingFile && <RefreshCw className="w-3.5 h-3.5 text-[#7A8296] animate-spin" />}
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={openDiscussionModal}
-              className="px-3 py-1 rounded-md bg-[#bfdbfe]/10 hover:bg-[#bfdbfe]/20 border border-[#bfdbfe]/30 text-xs font-semibold text-[#bfdbfe] flex items-center space-x-1.5 transition-colors"
-              title="Anchor a discussion on the selected lines (select code first, or lines 1–10 by default)"
+              className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] text-xs font-medium text-[#EEF0F5] flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
             >
-              <MessageSquarePlus className="w-3.5 h-3.5 text-[#bfdbfe]" />
-              <span>Discuss Code</span>
+              <MessageSquarePlus className="w-3.5 h-3.5 text-[#7A8296]" strokeWidth={1.5} />
+              <span>Discuss code</span>
             </button>
 
             <button
               onClick={handleExplainCode}
               disabled={isExplaining}
-              className="px-3 py-1 rounded-md bg-[#ddd6fe]/10 hover:bg-[#ddd6fe]/20 border border-[#ddd6fe]/30 text-xs font-semibold text-[#ddd6fe] flex items-center space-x-1.5 transition-colors"
+              className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] text-xs font-medium text-[#EEF0F5] flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#ddd6fe]" />
-              <span>{isExplaining ? 'Thinking...' : 'AI Explain'}</span>
+              <Sparkles className="w-3.5 h-3.5 text-[#7A8296]" strokeWidth={1.5} />
+              <span>{isExplaining ? 'Thinking...' : 'AI explain'}</span>
+            </button>
+
+            <button
+              onClick={() => setIsDiscussionsOpen((v) => !v)}
+              className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] text-xs font-medium text-[#A3A9B8] hover:text-white flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
+            >
+              <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>{isDiscussionsOpen ? 'Hide discussions' : `Discussions (${discussions.length})`}</span>
             </button>
           </div>
-        </div>
+        </ScrollableHeader>
 
         {/* Editor or Diff View */}
-        <div className="flex-1 relative bg-[#000000] overflow-hidden font-editor">
+        <div className="flex-1 relative bg-[#0B0D14] overflow-hidden font-editor">
           {inspectionContext && viewMode === 'diff' && activeFileDiff ? (
             renderUnifiedDiff(activeFileDiff)
           ) : fileError ? (
             <div className="h-full flex flex-col items-center justify-center gap-3 p-6">
               <AlertTriangle className="w-6 h-6 text-rose-400" />
-              <p className="text-sm text-zinc-300">{fileError}</p>
-              <p className="text-xs text-zinc-500 max-w-sm text-center">
+              <p className="text-sm text-[#A3A9B8]">{fileError}</p>
+              <p className="text-xs text-[#7A8296] max-w-sm text-center">
                 The file may not exist on the connected branch, or the repository connection needs
                 to be refreshed in Git &amp; Traceability.
               </p>
             </div>
           ) : !selectedFile ? (
             <div className="h-full flex flex-col items-center justify-center gap-2 p-6">
-              <FileCode className="w-6 h-6 text-zinc-600" />
-              <p className="text-sm text-zinc-400">Select a file from the repository tree to view it.</p>
+              <FileCode className="w-6 h-6 text-[#7A8296]" />
+              <p className="text-sm text-[#A3A9B8]">Select a file from the repository tree to view it.</p>
             </div>
           ) : (
             <Editor
@@ -603,20 +616,20 @@ function renderUnifiedDiff(patch: string) {
 
         {/* AI Explanation Drawer (if active) */}
         {aiExplanation && (
-          <div className="h-40 border-t border-[#1a1a1a] bg-[#0c0c0c] p-3.5 overflow-y-auto shrink-0 select-text">
+          <div className="h-40 border-t border-[rgba(238,240,245,0.08)] bg-[#11141C] p-3.5 overflow-y-auto shrink-0 select-text">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-zinc-300 flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
+              <span className="text-xs font-medium text-[#A3A9B8] flex items-center space-x-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#A3A9B8]" />
                 <span>AI Code Analysis</span>
               </span>
               <button
                 onClick={() => setAiExplanation(null)}
-                className="text-zinc-500 hover:text-zinc-300 text-xs"
+                className="text-[#7A8296] hover:text-[#A3A9B8] text-xs"
               >
                 ✕
               </button>
             </div>
-            <p className="text-xs text-zinc-300 leading-relaxed font-mono whitespace-pre-wrap">
+            <p className="text-xs text-[#A3A9B8] leading-relaxed font-mono whitespace-pre-wrap">
               {aiExplanation}
             </p>
           </div>
@@ -624,38 +637,52 @@ function renderUnifiedDiff(patch: string) {
       </div>
 
       {/* Drag Resizer Handle for Discussions Panel */}
-      <div
-        onMouseDown={startDiscussionsResize}
-        className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
-        title="Drag to resize discussions"
-      />
+      {isDiscussionsOpen && (
+        <>
+          <div
+            onMouseDown={startDiscussionsResize}
+            className="w-1 bg-[rgba(238,240,245,0.08)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors shrink-0 z-10"
+            title="Drag to resize discussions"
+          />
 
-      {/* Right Column: Code-Anchored Discussions */}
-      <div
-        style={{ width: `${discussionsWidth}px` }}
-        className="border-l border-[#1a1a1a] bg-[#080808] flex flex-col shrink-0 select-none"
-      >
-        <div className="p-3 border-b border-[#1a1a1a] bg-[#0e0e0e] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Anchored Discussions ({discussions.length})
-            </span>
-            <span className="text-[10px] text-zinc-500 font-mono">{(selectedFile || '').split('/').pop()}</span>
-          </div>
+          {/* Right Column: Code-Anchored Discussions */}
+          <div
+            style={{ width: `${discussionsWidth}px` }}
+            className="border-l border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
+          >
+            <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#EEF0F5] tabular-nums">
+                  Anchored discussions ({discussions.length})
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-[#7A8296] font-mono truncate max-w-[90px]">
+                    {(selectedFile || '').split('/').pop()}
+                  </span>
+                  <button
+                    onClick={() => setIsDiscussionsOpen(false)}
+                    title="Close discussions panel"
+                    aria-label="Close discussions panel"
+                    className="p-1 rounded text-[#7A8296] hover:text-[#EEF0F5] hover:bg-[#1A1E28]"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                </div>
+              </div>
           {/* Chat search: matches discussion text and replies */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#7A8296] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search discussions & chat…"
-              className="w-full bg-[#141414] border border-[#262626] rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+              className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
             />
             {searchInput && (
               <button
                 onClick={() => handleSearchChange('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7A8296] hover:text-[#A3A9B8]"
                 title="Clear search"
               >
                 <X className="w-3 h-3" />
@@ -671,19 +698,19 @@ function renderUnifiedDiff(patch: string) {
             <div
               key={d.id}
               onClick={() => openThread(d)}
-              className="p-3.5 rounded-lg bg-[#121212] border border-[#222222] space-y-2 select-text cursor-pointer hover:bg-[#161616] transition-colors"
+              className="p-3.5 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.12)] space-y-2 select-text cursor-pointer hover:bg-[#1A1E28] transition-colors"
               style={{ borderLeft: `3px solid ${authorColor}` }}
               title="Open discussion chat"
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-zinc-100 truncate pr-2">{d.title}</span>
+                <span className="text-sm font-medium text-[#EEF0F5] truncate pr-2">{d.title}</span>
                 <span className="flex items-center shrink-0">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       if (d.startLine && d.endLine) jumpToLines(d.startLine, d.endLine);
                     }}
-                    className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1c1c1c] text-[#bfdbfe] border border-[#2c2c2c] hover:bg-[#252525] hover:border-[#3a3a3a]"
+                    className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] hover:bg-[#252525] hover:border-[#3a3a3a]"
                     title="Jump to anchored lines in editor"
                   >
                     L{d.startLine}-{d.endLine}
@@ -694,7 +721,7 @@ function renderUnifiedDiff(patch: string) {
                         e.stopPropagation();
                         handleDeleteDiscussion(d);
                       }}
-                      className="ml-1 p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      className="ml-1 p-1 rounded text-[#7A8296] hover:text-red-400 hover:bg-red-500/10 transition-colors"
                       title="Delete discussion (creator / crew lead)"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -703,14 +730,14 @@ function renderUnifiedDiff(patch: string) {
                 </span>
               </div>
               {d.codeContext && (
-                <pre className="text-xs font-mono p-2 rounded bg-[#090909] text-zinc-300 overflow-x-auto border border-[#1f1f1f] max-h-28">
+                <pre className="text-xs font-mono p-2 rounded bg-[#090909] text-[#A3A9B8] overflow-x-auto border border-[rgba(238,240,245,0.08)] max-h-28">
                   {d.codeContext}
                 </pre>
               )}
               {d.description && (
-                <p className="text-xs text-zinc-400 line-clamp-2">{d.description}</p>
+                <p className="text-xs text-[#A3A9B8] line-clamp-2">{d.description}</p>
               )}
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+              <div className="flex items-center justify-between text-xs text-[#A3A9B8]">
                 <span className="flex items-center space-x-1.5">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
@@ -721,7 +748,7 @@ function renderUnifiedDiff(patch: string) {
                   </span>
                 </span>
                 <span className="flex items-center space-x-2">
-                  <span className="flex items-center space-x-1 text-zinc-400">
+                  <span className="flex items-center space-x-1 text-[#A3A9B8]">
                     <MessageSquare className="w-3 h-3" />
                     <span>{d._count?.replies ?? 0}</span>
                   </span>
@@ -735,37 +762,48 @@ function renderUnifiedDiff(patch: string) {
             );
           })}
 
-          {discussions.length === 0 && (
-            <div className="h-44 flex flex-col items-center justify-center text-center text-zinc-500 p-4">
-              <p className="text-sm">
-                {activeSearch
-                  ? `No discussions match “${activeSearch}”`
-                  : 'No discussions anchored on this file'}
-              </p>
-              {!activeSearch && (
-                <button
-                  onClick={openDiscussionModal}
-                  className="mt-2 text-xs text-zinc-400 hover:text-white underline"
-                >
-                  Start a discussion
-                </button>
-              )}
-            </div>
-          )}
+            {discussions.length === 0 && (
+              <div className="h-44 flex flex-col items-center justify-center text-center text-[#7A8296] p-4">
+                <p className="text-sm">
+                  {activeSearch
+                    ? `No discussions match "${activeSearch}"`
+                    : 'No discussions anchored on this file'}
+                </p>
+                {!activeSearch && (
+                  <button
+                    onClick={openDiscussionModal}
+                    className="mt-2 text-xs text-[#A3A9B8] hover:text-white underline"
+                  >
+                    Start a discussion
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+        </>
+      )}
 
       {/* Create Discussion Modal */}
       {isDiscussionModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#262626] w-full max-w-md p-5 rounded-xl shadow-2xl">
-            <h3 className="text-sm font-bold text-white mb-1">Anchor Code Discussion</h3>
-            <p className="text-xs text-zinc-400 mb-3">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] w-full max-w-md p-5 rounded-xl shadow-2xl">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-sm font-medium text-white">Anchor code discussion</h3>
+              <button
+                onClick={() => setIsDiscussionModalOpen(false)}
+                className="p-1 rounded text-[#7A8296] hover:text-white"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8] mb-3">
               Anchor this discussion to lines {startLine}-{endLine} of {selectedFile}.
             </p>
             <form onSubmit={handleCreateDiscussion} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                   Discussion Topic
                 </label>
                 <input
@@ -773,14 +811,14 @@ function renderUnifiedDiff(patch: string) {
                   value={discussionTitle}
                   onChange={(e) => setDiscussionTitle(e.target.value)}
                   placeholder="e.g. Ensure TLS support for cloud redis pool"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                   required
                 />
               </div>
 
               <div className="flex items-end space-x-2">
                 <div className="flex-1">
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     Start Line
                   </label>
                   <input
@@ -788,11 +826,11 @@ function renderUnifiedDiff(patch: string) {
                     min={1}
                     value={startLine}
                     onChange={(e) => setStartLine(Number(e.target.value))}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-zinc-400"
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     End Line
                   </label>
                   <input
@@ -800,19 +838,19 @@ function renderUnifiedDiff(patch: string) {
                     min={1}
                     value={endLine}
                     onChange={(e) => setEndLine(Number(e.target.value))}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-zinc-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                   Anchored Code Snippet
                 </label>
                 <textarea
                   value={discussionSnippet}
                   onChange={(e) => setDiscussionSnippet(e.target.value)}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg p-2.5 text-xs font-mono text-zinc-300 focus:outline-none focus:border-zinc-400 h-24 resize-none"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg p-2.5 text-xs font-mono text-[#A3A9B8] focus:outline-none focus:border-zinc-400 h-24 resize-none"
                 />
               </div>
 
@@ -820,7 +858,7 @@ function renderUnifiedDiff(patch: string) {
                 <button
                   type="button"
                   onClick={() => setIsDiscussionModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white"
                 >
                   Cancel
                 </button>
@@ -839,23 +877,23 @@ function renderUnifiedDiff(patch: string) {
       {/* Discussion Chat Window */}
       {activeThreadId && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#262626] w-full max-w-lg h-[70vh] flex flex-col rounded-xl shadow-2xl overflow-hidden">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] w-full max-w-lg h-[70vh] flex flex-col rounded-xl shadow-2xl overflow-hidden">
             {/* Thread header */}
-            <div className="p-3.5 border-b border-[#222222] bg-[#0c0c0c] flex items-start justify-between shrink-0">
+            <div className="p-3.5 border-b border-[rgba(238,240,245,0.12)] bg-[#11141C] flex items-start justify-between shrink-0">
               <div className="min-w-0 flex-1 pr-3">
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm font-bold text-white truncate">{thread?.title}</span>
+                  <span className="text-sm font-medium text-white truncate">{thread?.title}</span>
                   {thread?.startLine && thread?.endLine && (
                     <button
                       onClick={() => jumpToLines(thread.startLine, thread.endLine)}
-                      className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#1c1c1c] text-[#bfdbfe] border border-[#2c2c2c] hover:bg-[#252525] shrink-0"
+                      className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] hover:bg-[#252525] shrink-0"
                       title="Jump to anchored lines in editor"
                     >
                       L{thread.startLine}-{thread.endLine}
                     </button>
                   )}
                 </div>
-                <div className="flex items-center space-x-2 mt-1 text-xs text-zinc-400">
+                <div className="flex items-center space-x-2 mt-1 text-xs text-[#A3A9B8]">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: signatureColorFor(thread?.author) }}
@@ -863,9 +901,9 @@ function renderUnifiedDiff(patch: string) {
                   <span className="font-semibold" style={{ color: signatureColorFor(thread?.author) }}>
                     {thread?.author?.displayName || 'User'}
                   </span>
-                  <span className="font-mono text-zinc-500">{selectedFile}</span>
+                  <span className="font-mono text-[#7A8296]">{selectedFile}</span>
                   <span
-                    className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                    className={`ml-auto text-xs font-medium px-1.5 py-0.5 rounded border ${
                       thread?.status === 'RESOLVED'
                         ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
                         : 'text-amber-400 border-amber-500/40 bg-amber-500/10'
@@ -877,7 +915,7 @@ function renderUnifiedDiff(patch: string) {
               </div>
               <button
                 onClick={closeThread}
-                className="text-zinc-500 hover:text-white p-1 rounded transition-colors shrink-0"
+                className="text-[#7A8296] hover:text-white p-1 rounded transition-colors shrink-0"
                 title="Close chat"
               >
                 <X className="w-4 h-4" />
@@ -888,7 +926,7 @@ function renderUnifiedDiff(patch: string) {
             <div ref={threadScrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 select-text">
               {threadLoading && !thread?.replies?.length ? (
                 <div className="h-full flex items-center justify-center">
-                  <RefreshCw className="w-4 h-4 text-zinc-500 animate-spin" />
+                  <RefreshCw className="w-4 h-4 text-[#7A8296] animate-spin" />
                 </div>
               ) : (
                 <>
@@ -905,12 +943,12 @@ function renderUnifiedDiff(patch: string) {
                         style={{ borderColor: signatureColorFor(thread?.author) }}
                       />
                       <span
-                        className="text-xs font-bold"
+                        className="text-xs font-medium"
                         style={{ color: signatureColorFor(thread?.author) }}
                       >
                         {thread?.author?.displayName || 'User'}
                       </span>
-                      <span className="text-[10px] text-zinc-500 font-mono">
+                      <span className="text-xs text-[#7A8296] font-mono">
                         {thread?.createdAt
                           ? new Date(thread.createdAt).toLocaleString([], {
                               month: 'short',
@@ -922,12 +960,12 @@ function renderUnifiedDiff(patch: string) {
                       </span>
                     </div>
                     {thread?.codeContext && (
-                      <pre className="text-xs font-mono p-2.5 rounded-lg bg-[#090909] text-zinc-300 overflow-x-auto border border-[#1f1f1f]">
+                      <pre className="text-xs font-mono p-2.5 rounded-lg bg-[#090909] text-[#A3A9B8] overflow-x-auto border border-[rgba(238,240,245,0.08)]">
                         {thread.codeContext}
                       </pre>
                     )}
                     {thread?.description && (
-                      <p className="text-sm text-zinc-300 leading-relaxed">{thread.description}</p>
+                      <p className="text-sm text-[#A3A9B8] leading-relaxed">{thread.description}</p>
                     )}
                   </div>
 
@@ -946,26 +984,26 @@ function renderUnifiedDiff(patch: string) {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline space-x-2">
                             <span
-                              className="text-xs font-bold"
+                              className="text-xs font-medium"
                               style={{ color: signatureColorFor(r.author) }}
                             >
                               {r.author?.displayName || 'User'}
                             </span>
-                            <span className="text-[10px] text-zinc-500 font-mono">
+                            <span className="text-xs text-[#7A8296] font-mono">
                               {new Date(r.createdAt).toLocaleTimeString([], {
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}
                             </span>
                           </div>
-                          <p className="text-sm text-zinc-300 leading-relaxed break-words mt-0.5 bg-[#141414] border border-[#222222] rounded-lg p-2.5">
+                          <p className="text-sm text-[#A3A9B8] leading-relaxed break-words mt-0.5 bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg p-2.5">
                             {r.content}
                           </p>
                         </div>
                       </div>
                     ))
                   ) : (
-                    <p className="text-center text-xs text-zinc-500 italic py-4">
+                    <p className="text-center text-xs text-[#7A8296] italic py-4">
                       No replies yet — start the conversation.
                     </p>
                   )}
@@ -974,7 +1012,7 @@ function renderUnifiedDiff(patch: string) {
             </div>
 
             {/* Composer */}
-            <form onSubmit={handleSendReply} className="p-2.5 border-t border-[#222222] bg-[#0c0c0c] shrink-0">
+            <form onSubmit={handleSendReply} className="p-2.5 border-t border-[rgba(238,240,245,0.12)] bg-[#11141C] shrink-0">
               <div className="flex items-end space-x-2">
                 <textarea
                   value={replyInput}
@@ -987,7 +1025,7 @@ function renderUnifiedDiff(patch: string) {
                   }}
                   placeholder="Reply to this discussion… (Enter to send, Shift+Enter for a new line)"
                   rows={2}
-                  className="flex-1 bg-[#141414] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400 resize-none"
+                  className="flex-1 bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400 resize-none"
                 />
                 <button
                   type="submit"

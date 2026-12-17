@@ -341,4 +341,42 @@ describe('EventsGateway', () => {
       locks: [],
     });
   });
+
+  // ─── workspace:sync (architecture / discussion / task / canvas) ───────────
+
+  it('rejects workspace:sync from non-members', async () => {
+    const res = gateway.handleWorkspaceSync(makeSocket('outsider'), {
+      bandId: 'band-1',
+      channel: 'architecture',
+      action: 'node_moved',
+    });
+    expect(res.status).toBe('error');
+    expect(mockServer.to).not.toHaveBeenCalled();
+  });
+
+  it('broadcasts verified workspace:sync updates to the band room with sender stamp and revision', async () => {
+    await joinBoth();
+    const client = makeSocket('u1');
+    const res = gateway.handleWorkspaceSync(client, {
+      bandId: 'band-1',
+      channel: 'task',
+      action: 'status_changed',
+      revision: 42,
+      payload: { taskId: 't-1', status: 'DONE' },
+    });
+
+    expect(res).toEqual({ status: 'synced', revision: 42 });
+    const { room, emit } = lastBandEmit();
+    expect(room).toBe('band:band-1');
+    expect(emit).toHaveBeenCalledWith(
+      'workspace:sync',
+      expect.objectContaining({
+        bandId: 'band-1',
+        channel: 'task',
+        action: 'status_changed',
+        revision: 42,
+        sender: expect.objectContaining({ userId: 'u1' }),
+      }),
+    );
+  });
 });

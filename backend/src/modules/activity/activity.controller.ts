@@ -1,8 +1,10 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ActivityService } from './activity.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('bands/:bandId/activity')
+@UseGuards(BandMemberGuard)
 export class ActivityController {
   constructor(private readonly activityService: ActivityService) {}
 

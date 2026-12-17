@@ -5,12 +5,15 @@ import {
   Patch,
   Body,
   Param,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { StageService } from './stage.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('bands/:bandId/stage')
+@UseGuards(BandMemberGuard)
 export class StageController {
   constructor(private readonly stageService: StageService) {}
 

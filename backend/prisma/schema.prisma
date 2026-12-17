@@ -59,6 +59,10 @@ model User {
   changeRequestsAuthored ChangeRequest[]            @relation("CRAuthor")
   changeRequestsReviewed ChangeRequest[]            @relation("CRReviewer")
   publicationsCreated    ClientPublicationVersion[] @relation("PublicationAuthor")
+  connectedAccounts      ConnectedAccount[]
+  repositoryPermissions  RepositoryPermission[]
+  subtasksAssigned       Subtask[]                  @relation("SubtaskAssignee")
+  auditLogs              AuditLog[]
 
   @@map("users")
 }
@@ -124,6 +128,17 @@ model Band {
   canvasEdges    CanvasEdge[]    @relation("CanvasEdges")
   canvasVersions CanvasVersion[] @relation("CanvasVersions")
 
+  // Intelligence, Testing, Risk, Reporting & Planning
+  issues          GitIssue[]
+  testRuns        TestRun[]
+  codeAnalyses    CodeAnalysis[]
+  risks           RiskAssessment[]
+  reports         Report[]
+  weeklyPlans     WeeklyPlan[]
+  agentExecutions AgentExecution[]
+  auditLogs       AuditLog[]
+  reportSchedule  ReportSchedule?
+
   @@map("bands")
 }
 
@@ -157,17 +172,24 @@ model GitRepository {
   defaultBranch  String    @default("main") @map("default_branch")
   isPrivate      Boolean   @default(true) @map("is_private")
   htmlUrl        String    @map("html_url")
-  installationId Int?      @map("installation_id") // GitHub App installation
-  webhookSecret  String?   @map("webhook_secret")
-  syncedAt       DateTime? @map("synced_at")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  installationId   Int?      @map("installation_id") // GitHub App installation
+  webhookSecret    String?   @map("webhook_secret")
+  syncedAt         DateTime? @map("synced_at")
+  lastAiAnalyzedAt DateTime? @map("last_ai_analyzed_at")
+  aiAnalysisStatus String?   @default("IDLE") @map("ai_analysis_status")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  band         Band          @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  band         Band                   @relation(fields: [bandId], references: [id], onDelete: Cascade)
   branches     GitBranch[]
   commits      GitCommit[]
   pullRequests PullRequest[]
   discussions  Discussion[]
+  permissions  RepositoryPermission[]
+  issues       GitIssue[]
+  testRuns     TestRun[]
+  codeAnalyses CodeAnalysis[]
+  risks        RiskAssessment[]
 
   @@map("git_repositories")
 }
@@ -694,31 +716,60 @@ model CodeOwnership {
 // ─── Tasks ────────────────────────────────────────────────────────────────────
 
 model Task {
-  id                  String        @id @default(cuid())
-  bandId              String        @map("band_id")
-  title               String
-  description         String?
-  status              TaskStatus    @default(TODO)
-  priority            Priority      @default(MEDIUM)
-  deadline            DateTime?
-  creatorId           String        @map("creator_id")
-  assigneeId          String?       @map("assignee_id")
-  relatedArtifactType ArtifactType? @map("related_artifact_type")
-  relatedArtifactId   String?       @map("related_artifact_id")
-  milestoneId         String?       @map("milestone_id")
-  completedAt         DateTime?     @map("completed_at")
-  createdAt           DateTime      @default(now()) @map("created_at")
-  updatedAt           DateTime      @updatedAt @map("updated_at")
+  id                    String        @id @default(cuid())
+  bandId                String        @map("band_id")
+  title                 String
+  description           String?
+  status                TaskStatus    @default(TODO)
+  priority              Priority      @default(MEDIUM)
+  category              TaskCategory  @default(BACKEND_DEVELOPMENT)
+  estimatedEffort       String?       @map("estimated_effort")
+  dependencies          String[]      @default([])
+  isAiRecommended       Boolean       @default(false) @map("is_ai_recommended")
+  recommendedAssigneeId String?       @map("recommended_assignee_id")
+  approvedAt            DateTime?     @map("approved_at")
+  approvedById          String?       @map("approved_by_id")
+  repoRef               String?       @map("repo_ref")
+  relatedIssueNumber    Int?          @map("related_issue_number")
+  relatedPrNumber       Int?          @map("related_pr_number")
+  aiRecommendation      String?       @map("ai_recommendation")
+  deadline              DateTime?
+  creatorId             String        @map("creator_id")
+  assigneeId            String?       @map("assignee_id")
+  relatedArtifactType   ArtifactType? @map("related_artifact_type")
+  relatedArtifactId     String?       @map("related_artifact_id")
+  milestoneId           String?       @map("milestone_id")
+  completedAt           DateTime?     @map("completed_at")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
 
   band      Band       @relation(fields: [bandId], references: [id], onDelete: Cascade)
   creator   User       @relation("TaskCreator", fields: [creatorId], references: [id])
   assignee  User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
   milestone Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  subtasks  Subtask[]
 
   @@index([bandId])
   @@index([assigneeId])
   @@index([milestoneId])
   @@map("tasks")
+}
+
+model Subtask {
+  id          String     @id @default(cuid())
+  taskId      String     @map("task_id")
+  title       String
+  status      TaskStatus @default(TODO)
+  assigneeId  String?    @map("assignee_id")
+  completedAt DateTime?  @map("completed_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  task     Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  assignee User? @relation("SubtaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+  @@map("subtasks")
 }
 
 // ─── Requirements ────────────────────────────────────────────────────────────
@@ -1116,10 +1167,51 @@ enum SuggestedEditStatus {
 }
 
 enum TaskStatus {
+  BACKLOG
   TODO
   IN_PROGRESS
+  IN_REVIEW
+  TESTING
   DONE
+  BLOCKED
   CANCELLED
+}
+
+enum TaskCategory {
+  FRONTEND_DEVELOPMENT
+  BACKEND_DEVELOPMENT
+  API_INTEGRATION
+  DATABASE_DEVELOPMENT
+  AI_ML_DEVELOPMENT
+  TESTING
+  BUG_FIXING
+  SECURITY
+  DOCUMENTATION
+  DEPLOYMENT
+}
+
+enum OAuthProvider {
+  GITHUB
+  GOOGLE
+}
+
+enum RiskSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum ReportType {
+  DAILY
+  WEEKLY
+  PROJECT_ANALYSIS
+}
+
+enum WeeklyPlanStatus {
+  DRAFT
+  APPROVED
+  PUBLISHED
 }
 
 enum OwnershipType {
@@ -1154,6 +1246,12 @@ enum NotificationType {
   ARCHITECTURE_WARNING
   PERMISSION_CHANGE
   BAND_ANNOUNCEMENT
+  RISK_CRITICAL
+  TEST_FAILED
+  TASK_OVERDUE
+  ANALYSIS_COMPLETED
+  REPORT_READY
+  WEEKLY_PLAN_READY
 }
 
 enum ActivityType {
@@ -1284,4 +1382,289 @@ enum MilestoneStatus {
   IN_PROGRESS
   COMPLETED
   DELAYED
+}
+
+// ─── OAuth Connected Accounts & Repository Permissions ───────────────────────
+
+model ConnectedAccount {
+  id              String        @id @default(cuid())
+  userId          String        @map("user_id")
+  provider        OAuthProvider
+  providerUserId  String        @map("provider_user_id")
+  username        String?
+  email           String?
+  accessTokenEnc  String?       @map("access_token_enc")
+  refreshTokenEnc String?       @map("refresh_token_enc")
+  scope           String?
+  expiresAt       DateTime?     @map("expires_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("connected_accounts")
+}
+
+model RepositoryPermission {
+  id         String   @id @default(cuid())
+  repoId     String   @map("repo_id")
+  userId     String   @map("user_id")
+  canRead    Boolean  @default(true) @map("can_read")
+  canAnalyze Boolean  @default(true) @map("can_analyze")
+  canManage  Boolean  @default(false) @map("can_manage")
+  grantedAt  DateTime @default(now()) @map("granted_at")
+
+  repository GitRepository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([repoId, userId])
+  @@index([userId])
+  @@map("repository_permissions")
+}
+
+// ─── Synced GitHub Issues ─────────────────────────────────────────────────────
+
+model GitIssue {
+  id            String    @id @default(cuid())
+  bandId        String    @map("band_id")
+  repoId        String    @map("repo_id")
+  githubIssueId Int       @map("github_issue_id")
+  number        Int
+  title         String
+  body          String?
+  state         String    @default("open")
+  labels        String[]  @default([])
+  authorLogin   String?   @map("author_login")
+  assigneeLogin String?   @map("assignee_login")
+  htmlUrl       String    @map("html_url")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  band       Band          @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  repository GitRepository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@unique([repoId, number])
+  @@index([bandId])
+  @@map("git_issues")
+}
+
+// ─── Code Analysis Snapshots ──────────────────────────────────────────────────
+
+model CodeAnalysis {
+  id                  String   @id @default(cuid())
+  bandId              String   @map("band_id")
+  repoId              String?  @map("repo_id")
+  repoFullName        String   @map("repo_full_name")
+  branch              String   @default("main")
+  projectOverview     String   @map("project_overview")
+  techStack           Json     @map("tech_stack")
+  architectureSummary String   @map("architecture_summary")
+  moduleClassification Json    @map("module_classification")
+  codeQualityNotes    Json     @map("code_quality_notes")
+  potentialBugs       Json     @map("potential_bugs")
+  missingComponents   Json     @map("missing_components")
+  technicalDebt       Json     @map("technical_debt")
+  testingStatus       Json     @map("testing_status")
+  recommendations     Json
+  metrics             Json
+  inspectedFiles      String[] @default([]) @map("inspected_files")
+  totalRepoFiles      Int      @default(0) @map("total_repo_files")
+  usedLlm             Boolean  @default(false) @map("used_llm")
+  createdById         String?  @map("created_by_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  band       Band           @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  repository GitRepository? @relation(fields: [repoId], references: [id], onDelete: SetNull)
+
+  @@index([bandId, createdAt(sort: Desc)])
+  @@map("code_analyses")
+}
+
+// ─── Automated Test Runs & Cases ──────────────────────────────────────────────
+
+model TestRun {
+  id              String   @id @default(cuid())
+  bandId          String   @map("band_id")
+  repoId          String?  @map("repo_id")
+  source          String   @default("manual") // 'github_actions' | 'junit' | 'vitest' | 'manual'
+  workflowName    String   @map("workflow_name")
+  branch          String   @default("main")
+  commitSha       String?  @map("commit_sha")
+  buildStatus     String   @default("completed") @map("build_status") // 'success' | 'failure' | 'cancelled' | 'in_progress'
+  framework       String   @default("unknown")
+  totalTests      Int      @default(0) @map("total_tests")
+  passedTests     Int      @default(0) @map("passed_tests")
+  failedTests     Int      @default(0) @map("failed_tests")
+  skippedTests    Int      @default(0) @map("skipped_tests")
+  passRate        Float    @default(0) @map("pass_rate")
+  coveragePercent Float?   @map("coverage_percent") // Strictly separate from passRate; null if unavailable
+  failureAnalysis String?  @map("failure_analysis")
+  affectedModules String[] @default([]) @map("affected_modules")
+  htmlUrl         String?  @map("html_url")
+  executedAt      DateTime @default(now()) @map("executed_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  band       Band           @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  repository GitRepository? @relation(fields: [repoId], references: [id], onDelete: SetNull)
+  cases      TestCase[]
+
+  @@index([bandId, executedAt(sort: Desc)])
+  @@map("test_runs")
+}
+
+model TestCase {
+  id             String  @id @default(cuid())
+  testRunId      String  @map("test_run_id")
+  name           String
+  suite          String?
+  filePath       String? @map("file_path")
+  status         String  // 'passed' | 'failed' | 'skipped'
+  durationMs     Int?    @map("duration_ms")
+  errorMessage   String? @map("error_message")
+  stackTrace     String? @map("stack_trace")
+  aiExplanation  String? @map("ai_explanation")
+  suggestedSteps Json?   @map("suggested_steps")
+
+  testRun TestRun @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+
+  @@index([testRunId])
+  @@map("test_cases")
+}
+
+// ─── AI Risk Assessments ──────────────────────────────────────────────────────
+
+model RiskAssessment {
+  id                  String       @id @default(cuid())
+  bandId              String       @map("band_id")
+  repoId              String?      @map("repo_id")
+  title               String
+  description         String
+  severity            RiskSeverity @default(MEDIUM)
+  affectedComponent   String       @map("affected_component")
+  evidence            String
+  isConfirmed         Boolean      @default(false) @map("is_confirmed")
+  potentialImpact     String       @map("potential_impact")
+  recommendedSolution String       @map("recommended_solution")
+  relatedTaskId       String?      @map("related_task_id")
+  relatedIssueNumber  Int?         @map("related_issue_number")
+  status              String       @default("OPEN") // 'OPEN' | 'MITIGATED' | 'ACCEPTED'
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  band       Band           @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  repository GitRepository? @relation(fields: [repoId], references: [id], onDelete: SetNull)
+
+  @@index([bandId, severity])
+  @@map("risk_assessments")
+}
+
+// ─── Automated Reports & Weekly Plans ─────────────────────────────────────────
+
+model Report {
+  id          String     @id @default(cuid())
+  bandId      String     @map("band_id")
+  type        ReportType
+  title       String
+  summary     String
+  content     Json
+  dataSources String[]   @default([]) @map("data_sources")
+  sharedWith  String[]   @default([]) @map("shared_with")
+  createdById String?    @map("created_by_id")
+  generatedAt DateTime   @default(now()) @map("generated_at")
+
+  band Band @relation(fields: [bandId], references: [id], onDelete: Cascade)
+
+  @@index([bandId, generatedAt(sort: Desc)])
+  @@map("reports")
+}
+
+model WeeklyPlan {
+  id                    String           @id @default(cuid())
+  bandId                String           @map("band_id")
+  weekStart             DateTime         @map("week_start")
+  weekEnd               DateTime         @map("week_end")
+  title                 String
+  summary               String
+  priorityTasks         Json             @map("priority_tasks")
+  recommendedOwners     Json             @map("recommended_owners")
+  criticalBugFixes      Json             @map("critical_bug_fixes")
+  testingRequirements   Json             @map("testing_requirements")
+  technicalImprovements Json             @map("technical_improvements")
+  dependencies          Json
+  status                WeeklyPlanStatus @default(DRAFT)
+  approvedById          String?          @map("approved_by_id")
+  publishedAt           DateTime?        @map("published_at")
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
+
+  band Band @relation(fields: [bandId], references: [id], onDelete: Cascade)
+
+  @@index([bandId, createdAt(sort: Desc)])
+  @@map("weekly_plans")
+}
+
+// ─── AI Orchestrator Execution Log & Security Audit Log ───────────────────────
+
+model AgentExecution {
+  id            String   @id @default(cuid())
+  bandId        String   @map("band_id")
+  agentName     String   @map("agent_name")
+  status        String   @default("COMPLETED") // 'RUNNING' | 'COMPLETED' | 'FAILED'
+  inputSummary  String   @map("input_summary")
+  outputSummary String?  @map("output_summary")
+  durationMs    Int      @default(0) @map("duration_ms")
+  usedLlm       Boolean  @default(false) @map("used_llm")
+  errorMessage  String?  @map("error_message")
+  triggeredById String?  @map("triggered_by_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  band Band @relation(fields: [bandId], references: [id], onDelete: Cascade)
+
+  @@index([bandId, createdAt(sort: Desc)])
+  @@map("agent_executions")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?  @map("actor_id")
+  bandId       String?  @map("band_id")
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  metadata     Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  band  Band? @relation(fields: [bandId], references: [id], onDelete: Cascade)
+
+  @@index([bandId, createdAt(sort: Desc)])
+  @@index([actorId])
+  @@map("audit_logs")
+}
+
+model ReportSchedule {
+  id              String    @id @default(cuid())
+  bandId          String    @unique @map("band_id")
+  enabled         Boolean   @default(false)
+  dailyEnabled    Boolean   @default(false) @map("daily_enabled")
+  weeklyEnabled   Boolean   @default(true) @map("weekly_enabled")
+  planEnabled     Boolean   @default(true) @map("plan_enabled")
+  dailyHour       Int       @default(9) @map("daily_hour")
+  weeklyDay       Int       @default(5) @map("weekly_day")
+  weeklyHour      Int       @default(16) @map("weekly_hour")
+  timezone        String    @default("UTC")
+  lastDailyRunAt  DateTime? @map("last_daily_run_at")
+  lastWeeklyRunAt DateTime? @map("last_weekly_run_at")
+  lastPlanRunAt   DateTime? @map("last_plan_run_at")
+  lastError       String?   @map("last_error")
+  updatedById     String?   @map("updated_by_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  band Band @relation(fields: [bandId], references: [id], onDelete: Cascade)
+
+  @@map("report_schedules")
 }

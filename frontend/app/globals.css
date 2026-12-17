@@ -1,32 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  /* Professional Dark Theme: Pure Black & Dark Greys */
-  --background: #000000;
-  --foreground: #ededed;
-  --surface: #0a0a0a;
-  --surface-raised: #121212;
-  --surface-card: #161616;
-  --border: #222222;
-  --border-subtle: #181818;
-  --border-focus: #383838;
-  --primary: #c4b5fd;
-  --primary-glow: rgba(196, 181, 253, 0.15);
-  --accent: #a78bfa;
+  /* Ink-Slate Ramp — Calibrated Engineering Workstation (Dark) */
+  --surface-rail: #07080d;
+  --background: #0b0d14;
+  --surface: #0b0d14;
+  --surface-card: #11141c;
+  --surface-raised: #1a1e28;
+  --foreground: #eef0f5;
+  --foreground-secondary: #a3a9b8;
+  --foreground-muted: #7a8296;
+  --border: rgba(238, 240, 245, 0.08);
+  --border-subtle: rgba(238, 240, 245, 0.05);
+  --border-focus: rgba(238, 240, 245, 0.2);
+
+  /* Single Accent & Semantic Roles */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --semantic-positive: #4cc38a;
+  --semantic-warning: #d99b26;
+  --semantic-negative: #e5484d;
+
+  /* Motion */
+  --ease-calibrated: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme='light'] {
-  --background: #ffffff;
-  --foreground: #111111;
-  --surface: #f7f7f7;
-  --surface-raised: #efefef;
-  --surface-card: #e5e5e5;
-  --border: #d4d4d4;
-  --border-subtle: #e5e5e5;
-  --border-focus: #737373;
-  --primary: #7c3aed;
-  --primary-glow: rgba(124, 58, 237, 0.15);
-  --accent: #8b5cf6;
+  --surface-rail: #eceff4;
+  --background: #f5f7fa;
+  --surface: #f5f7fa;
+  --surface-card: #ffffff;
+  --surface-raised: #eceff4;
+  --foreground: #111827;
+  --foreground-secondary: #4b5565;
+  --foreground-muted: #6b7487;
+  --border: rgba(17, 24, 39, 0.08);
+  --border-subtle: rgba(17, 24, 39, 0.05);
+  --border-focus: rgba(17, 24, 39, 0.22);
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --semantic-positive: #16a34a;
+  --semantic-warning: #ca8a04;
+  --semantic-negative: #dc2626;
 }
 
 body {
@@ -36,7 +52,7 @@ body {
   font-weight: 400;
   font-size: 14px;
   line-height: 1.5;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 180ms var(--ease-calibrated), color 180ms var(--ease-calibrated);
 }
 
 .font-sans,
@@ -44,16 +60,28 @@ body {
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
+.font-mono,
 .font-inconsolata,
-.font-editor,
-.font-mono {
-  font-family: var(--font-inconsolata), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+.font-editor {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Custom scrollbars */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom scrollbars — Ink ramp hairline */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -61,97 +89,40 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #242424;
+  background: rgba(238, 240, 245, 0.12);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #383838;
+  background: rgba(238, 240, 245, 0.22);
 }
 
 :root[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background: #ddd6fe;
+  background: rgba(17, 24, 39, 0.14);
 }
 
 :root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background: #c4b5fd;
+  background: rgba(17, 24, 39, 0.24);
 }
 
-/* Glassmorphism helpers */
-.glass-panel {
-  background: rgba(10, 8, 20, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(196, 181, 253, 0.12);
-}
-
-:root[data-theme='light'] .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(124, 58, 237, 0.15);
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.08);
-}
-
-.glass-card {
-  background: rgba(18, 15, 36, 0.65);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(196, 181, 253, 0.08);
-}
-
-:root[data-theme='light'] .glass-card {
-  background: rgba(245, 243, 255, 0.8);
-  border: 1px solid rgba(124, 58, 237, 0.12);
-}
-
-.glow-hover:hover {
-  box-shadow: 0 0 25px var(--primary-glow);
-  border-color: rgba(196, 181, 253, 0.4);
-}
-
-:root[data-theme='light'] .glow-hover:hover {
-  box-shadow: 0 0 25px rgba(124, 58, 237, 0.25);
-  border-color: rgba(124, 58, 237, 0.4);
-}
-
-.animate-pulse-subtle {
-  animation: pulseSubtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes pulseSubtle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-
-/* Discord Style Server Pill & Icon */
+/* Server Rail indicator & icon transitions (no catch-all transition-all, no hue glows) */
 .server-pill {
   position: absolute;
   left: 0;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background-color: #ffffff;
-  transition: all 0.2s ease-in-out;
+  background-color: var(--foreground);
+  transition: height 160ms var(--ease-calibrated), opacity 160ms var(--ease-calibrated);
 }
 
 .server-icon {
-  transition: border-radius 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
-}
-
-.server-icon:hover {
-  border-radius: 16px;
-  background-color: #7c3aed;
-  color: #ffffff;
-}
-
-.server-icon.active {
-  border-radius: 16px;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(167, 139, 250, 0.4);
+  transition: border-radius 160ms var(--ease-calibrated), background-color 160ms var(--ease-calibrated), color 160ms var(--ease-calibrated);
 }
 
 @keyframes viewFadeIn {
   from {
-    opacity: 0.88;
-    transform: translateY(1px);
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -160,8 +131,5 @@ body {
 }
 
 .animate-fade-in {
-  animation: viewFadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
+  animation: viewFadeIn 260ms var(--ease-calibrated) forwards;
 }
-
-

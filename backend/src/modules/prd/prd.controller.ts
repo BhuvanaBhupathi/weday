@@ -5,14 +5,17 @@ import {
   Body,
   Param,
   Logger,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { PrdService } from './prd.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import { CreatePrdDto } from './dto/create-prd.dto';
 import { UpdatePrdDto } from './dto/update-prd.dto';
 
 @Controller('bands/:bandId/prd')
+@UseGuards(BandMemberGuard)
 export class PrdController {
   private readonly logger = new Logger(PrdController.name);
 

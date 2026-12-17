@@ -22,6 +22,32 @@ import type {
   ArchitectureViewMode,
 } from '@friday/types';
 
+export function sanitizeForDbEncoding<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value
+      .replace(/[\u2192\u2794\u27A1]/g, '->')
+      .replace(/\u2190/g, '<-')
+      .replace(/\u2194/g, '<->')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2022/g, '*')
+      .replace(/\u2026/g, '...')
+      .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '') as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeForDbEncoding(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = sanitizeForDbEncoding(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 export interface ArchitectureGraphInput {
   changeSummary?: string;
   isAiGenerated?: boolean;
@@ -321,6 +347,8 @@ export class ArchitectureService {
   async saveVersion(bandId: string, userId: string, input: ArchitectureGraphInput) {
     await this.verifyMembership(bandId, userId);
 
+    const safeInput = sanitizeForDbEncoding(input);
+
     let arch = await this.prisma.architecture.findUnique({ where: { bandId } });
     if (!arch) {
       arch = await this.prisma.architecture.create({ data: { bandId } });
@@ -336,11 +364,11 @@ export class ArchitectureService {
       data: {
         architectureId: arch.id,
         versionNumber,
-        changeSummary: input.changeSummary || 'Architecture snapshot',
-        isAiGenerated: input.isAiGenerated ?? false,
+        changeSummary: safeInput.changeSummary || 'Architecture snapshot',
+        isAiGenerated: safeInput.isAiGenerated ?? false,
         createdById: userId,
         nodes: {
-          create: input.nodes.map((n) => ({
+          create: safeInput.nodes.map((n) => ({
             nodeId: n.nodeId,
             label: n.label,
             type: n.type || 'default',
@@ -352,7 +380,7 @@ export class ArchitectureService {
           })),
         },
         edges: {
-          create: input.edges.map((e) => ({
+          create: safeInput.edges.map((e) => ({
             edgeId: e.edgeId,
             source: e.source,
             target: e.target,

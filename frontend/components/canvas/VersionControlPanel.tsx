@@ -136,24 +136,25 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
 
   // ── Expanded panel ────────────────────────────────────────────────────────
   return (
-    <aside className="w-[300px] shrink-0 border-l border-[#1a1a1a] bg-[#080808] flex flex-col select-none animate-fade-in">
+    <aside className="w-[300px] shrink-0 border-l border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col select-none animate-fade-in">
       {/* Header */}
-      <div className="h-11 border-b border-[#1a1a1a] px-3.5 flex items-center justify-between shrink-0">
+      <div className="h-11 border-b border-[rgba(238,240,245,0.08)] px-3.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <History className="w-4 h-4 text-zinc-400" />
-          <span className="text-xs font-bold text-white tracking-wide">VERSION CONTROL</span>
+          <History className="w-4 h-4 text-[#A3A9B8]" />
+          <span className="text-xs font-medium text-white">Version control</span>
         </div>
         <button
           onClick={() => setVcOpen(false)}
-          title="Collapse panel"
-          className="p-1 rounded text-zinc-500 hover:text-white hover:bg-[#161616]"
+          title="Close version control panel"
+          aria-label="Close version control panel"
+          className="p-1 rounded text-[#7A8296] hover:text-white hover:bg-[#1A1E28]"
         >
-          <ChevronRight className="w-4 h-4" />
+          <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
 
       {/* Current draft state */}
-      <div className="px-3.5 py-3 border-b border-[#1a1a1a] space-y-2 shrink-0">
+      <div className="px-3.5 py-3 border-b border-[rgba(238,240,245,0.08)] space-y-2 shrink-0">
         <div className="flex items-center gap-2">
           {dirty ? (
             <>
@@ -168,30 +169,30 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
               </span>
             </>
           )}
-          <span className="text-[10px] text-zinc-600 font-mono ml-auto">DRAFT</span>
+          <span className="text-xs text-[#7A8296] font-mono ml-auto">DRAFT</span>
         </div>
         <button
           onClick={() => setSaveOpen(true)}
           disabled={role === 'VIEWER' || role === 'CLIENT'}
-          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 disabled:opacity-40 text-violet-200 text-xs font-semibold border border-violet-500/30 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 disabled:opacity-40 text-[#93C5FD] text-xs font-semibold border border-[#3B82F6]/40 transition-colors"
         >
           <Save className="w-3.5 h-3.5" />
           Save version
         </button>
-        <p className="text-[10px] text-zinc-600 leading-relaxed">
+        <p className="text-xs text-[#7A8296] leading-relaxed">
           Autosaves keep your draft safe. Versions are immutable historical snapshots.
         </p>
       </div>
 
       {/* Search */}
-      <div className="px-3.5 py-2.5 border-b border-[#1a1a1a] shrink-0">
-        <div className="flex items-center gap-2 h-8 rounded-lg bg-[#101010] border border-[#222222] px-2.5 focus-within:border-zinc-500">
-          <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+      <div className="px-3.5 py-2.5 border-b border-[rgba(238,240,245,0.08)] shrink-0">
+        <div className="flex items-center gap-2 h-8 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.12)] px-2.5 focus-within:border-zinc-500">
+          <Search className="w-3.5 h-3.5 text-[#7A8296] shrink-0" />
           <input
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search versions…"
-            className="flex-1 min-w-0 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-zinc-600"
+            className="flex-1 min-w-0 bg-transparent text-xs text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
           />
         </div>
       </div>
@@ -200,57 +201,57 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
       <div className="flex-1 overflow-y-auto py-2">
         {versionsLoading ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
+            <Loader2 className="w-4 h-4 text-[#7A8296] animate-spin" />
           </div>
         ) : versions.length === 0 ? (
           <div className="px-4 py-8 text-center space-y-1.5">
             <History className="w-6 h-6 text-zinc-700 mx-auto" />
-            <p className="text-xs text-zinc-500">No versions yet</p>
-            <p className="text-[10px] text-zinc-600">
+            <p className="text-xs text-[#7A8296]">No versions yet</p>
+            <p className="text-xs text-[#7A8296]">
               Save your first version to start the planning history.
             </p>
           </div>
         ) : (
           <div className="relative">
-            <div className="absolute left-[22px] top-2 bottom-2 w-px bg-[#1e1e1e]" />
+            <div className="absolute left-[22px] top-2 bottom-2 w-px bg-[#1A1E28]" />
             {versions.map((v) => {
               const counts = v._count?.changes ?? 0;
               return (
                 <button
                   key={v.id}
                   onClick={() => openDetail(v)}
-                  className={`relative w-full text-left pl-8 pr-3 py-2.5 hover:bg-[#101010] transition-colors group ${
-                    detail?.id === v.id ? 'bg-[#101010]' : ''
+                  className={`relative w-full text-left pl-8 pr-3 py-2.5 hover:bg-[#11141C] transition-colors group ${
+                    detail?.id === v.id ? 'bg-[#11141C]' : ''
                   }`}
                 >
                   <span
-                    className={`absolute left-[18px] top-3.5 w-2.5 h-2.5 rounded-full border-2 border-[#080808] ${
-                      detail?.id === v.id ? 'bg-violet-400' : 'bg-zinc-600 group-hover:bg-zinc-400'
+                    className={`absolute left-[18px] top-3.5 w-2.5 h-2.5 rounded-full border-2 border-[#07080D] ${
+                      detail?.id === v.id ? 'bg-[#3B82F6]' : 'bg-[#7A8296] group-hover:bg-[#A3A9B8]'
                     }`}
                   />
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-zinc-100 truncate flex-1">
+                    <span className="text-xs font-semibold text-[#EEF0F5] truncate flex-1">
                       v{v.versionNumber} · {v.name}
                     </span>
                     {counts > 0 && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#161616] border border-[#262626] text-zinc-500 shrink-0">
+                      <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] text-[#7A8296] shrink-0">
                         {counts}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-zinc-500">
+                  <div className="flex items-center gap-1.5 mt-0.5 text-xs text-[#7A8296]">
                     <span>{v.creator?.displayName || 'Crew'}</span>
                     <span className="text-zinc-700">·</span>
                     <span>{relativeTime(v.createdAt)}</span>
                     {v.gitBranch && (
-                      <span className="flex items-center gap-0.5 text-zinc-600 font-mono ml-auto">
+                      <span className="flex items-center gap-0.5 text-[#7A8296] font-mono ml-auto">
                         <GitBranch className="w-2.5 h-2.5" />
                         {v.gitBranch}
                       </span>
                     )}
                   </div>
                   {v.changeSummary && (
-                    <div className="text-[10px] text-zinc-600 truncate mt-0.5">{v.changeSummary}</div>
+                    <div className="text-xs text-[#7A8296] truncate mt-0.5">{v.changeSummary}</div>
                   )}
                 </button>
               );
@@ -261,25 +262,25 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
 
       {/* Version detail drawer */}
       {detail && (
-        <div className="border-t border-[#1a1a1a] bg-[#0a0a0a] max-h-[46%] overflow-y-auto shrink-0 animate-fade-in">
+        <div className="border-t border-[rgba(238,240,245,0.08)] bg-[#07080D] max-h-[46%] overflow-y-auto shrink-0 animate-fade-in">
           <div className="px-3.5 py-3 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xs font-bold text-white truncate">
+                <div className="text-xs font-medium text-white truncate">
                   Version {detail.versionNumber}
                 </div>
-                <div className="text-xs text-zinc-300 truncate">{detail.name}</div>
+                <div className="text-xs text-[#A3A9B8] truncate">{detail.name}</div>
               </div>
-              <button onClick={() => setDetail(null)} className="text-zinc-500 hover:text-white shrink-0">
+              <button onClick={() => setDetail(null)} className="text-[#7A8296] hover:text-white shrink-0">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {detail.description && (
-              <p className="text-[11px] text-zinc-400 leading-relaxed">{detail.description}</p>
+              <p className="text-xs text-[#A3A9B8] leading-relaxed">{detail.description}</p>
             )}
 
-            <div className="text-[10px] text-zinc-500 space-y-0.5">
+            <div className="text-xs text-[#7A8296] space-y-0.5">
               <div>Created by {detail.creator?.displayName || 'Crew'}</div>
               <div>{new Date(detail.createdAt).toLocaleString()}</div>
               {detail.gitBranch && (
@@ -296,36 +297,36 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
 
             {/* Changes */}
             {detail.changes?.length > 0 ? (
-              <div className="space-y-1 max-h-44 overflow-y-auto rounded-lg border border-[#1e1e1e] bg-[#0c0c0c] p-2">
+              <div className="space-y-1 max-h-44 overflow-y-auto rounded-lg border border-[rgba(238,240,245,0.08)] bg-[#11141C] p-2">
                 {detail.changes.map((c, i) => {
                   const meta = CHANGE_META[c.changeType] || CHANGE_META.MODIFIED;
                   return (
-                    <div key={i} className="flex items-start gap-1.5 text-[11px]">
+                    <div key={i} className="flex items-start gap-1.5 text-xs">
                       <span className={`shrink-0 mt-0.5 ${meta.cls}`}>{meta.icon}</span>
-                      <span className={`shrink-0 mt-0.5 ${meta.cls} w-14 text-[10px] font-mono uppercase`}>
+                      <span className={`shrink-0 mt-0.5 ${meta.cls} w-14 text-xs font-mono uppercase`}>
                         {meta.label}
                       </span>
-                      <span className="text-zinc-300 truncate">{c.targetLabel}</span>
+                      <span className="text-[#A3A9B8] truncate">{c.targetLabel}</span>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="text-[11px] text-zinc-600">No recorded changes (initial snapshot).</div>
+              <div className="text-xs text-[#7A8296]">No recorded changes (initial snapshot).</div>
             )}
 
             {/* Actions */}
             <div className="flex items-center gap-1.5 pt-1">
               <button
                 onClick={() => onCompare(detail.id)}
-                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#161616] hover:bg-[#1e1e1e] text-zinc-200 text-[11px] font-medium border border-[#262626] transition-colors"
+                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#1A1E28] hover:bg-[#1A1E28] text-[#EEF0F5] text-xs font-medium border border-[rgba(238,240,245,0.12)] transition-colors"
               >
                 <Eye className="w-3.5 h-3.5" /> Compare
               </button>
               <button
                 onClick={() => setRestoreOpen(true)}
                 disabled={role === 'VIEWER' || role === 'CLIENT'}
-                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 text-amber-200 text-[11px] font-semibold border border-amber-500/30 transition-colors"
+                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 text-amber-200 text-xs font-semibold border border-amber-500/30 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Restore
               </button>
@@ -333,7 +334,7 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
                 <button
                   onClick={() => setRenaming(detail)}
                   title="Rename version"
-                  className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-[#161616] border border-[#262626]"
+                  className="p-1.5 rounded-md text-[#A3A9B8] hover:text-white hover:bg-[#1A1E28] border border-[rgba(238,240,245,0.12)]"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -342,7 +343,7 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
                 <button
                   onClick={() => handleDelete(detail)}
                   title="Delete version permanently"
-                  className="p-1.5 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-950/20 border border-[#262626]"
+                  className="p-1.5 rounded-md text-[#A3A9B8] hover:text-rose-400 hover:bg-rose-950/20 border border-[rgba(238,240,245,0.12)]"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -370,23 +371,23 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
       {/* Restore confirmation */}
       {restoreOpen && detail && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl animate-fade-in">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 shrink-0">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Restore Version {detail.versionNumber}?</h3>
-                <p className="text-[11px] text-zinc-500">“{detail.name}”</p>
+                <h3 className="text-sm font-medium text-white">Restore Version {detail.versionNumber}?</h3>
+                <p className="text-xs text-[#7A8296]">“{detail.name}”</p>
               </div>
             </div>
-            <p className="text-xs text-zinc-300 leading-relaxed">
+            <p className="text-xs text-[#A3A9B8] leading-relaxed">
               This will replace the current draft state with Version {detail.versionNumber}. Your
               current draft will be <strong className="text-white">preserved automatically</strong> as
               a pre-restore checkpoint and can be recovered from version history.
             </p>
             {otherMembers.length > 0 && (
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/40 text-[11px] text-amber-200">
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/40 text-xs text-amber-200">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
                   This Band has active edits from other Crew members ({otherMembers
@@ -398,13 +399,13 @@ export default function VersionControlPanel({ bandId, role, onCompare, onRestore
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={() => setRestoreOpen(false)}
-                className="px-3.5 py-1.5 rounded-lg text-xs text-zinc-300 hover:text-white border border-[#222222] hover:bg-[#181818] transition-colors"
+                className="px-3.5 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] hover:bg-[#1A1E28] transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRestore}
-                className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-colors"
+                className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-medium transition-colors"
               >
                 Restore
               </button>
@@ -492,40 +493,40 @@ function SaveVersionModal({
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+      <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl animate-fade-in">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Save className="w-4 h-4 text-violet-300" /> Save new version
+          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+            <Save className="w-4 h-4 text-[#93C5FD]" /> Save new version
           </h3>
-          <button onClick={onCancel} className="text-zinc-500 hover:text-white">
+          <button onClick={onCancel} className="text-[#7A8296] hover:text-white">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Version name</label>
+            <label className="block text-xs font-medium uppercase text-[#7A8296] mb-1">Version name</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. MVP architecture"
               autoFocus
-              className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
+              className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Description</label>
+            <label className="block text-xs font-medium uppercase text-[#7A8296] mb-1">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What changed in this version?"
               rows={2}
-              className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50 resize-none"
+              className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50 resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1.5">Include</label>
+            <label className="block text-xs font-medium uppercase text-[#7A8296] mb-1.5">Include</label>
             <div className="grid grid-cols-2 gap-1.5">
               {(
                 [
@@ -535,12 +536,12 @@ function SaveVersionModal({
                   ['pages', 'Page structure'],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                <label key={key} className="flex items-center gap-2 text-xs text-[#A3A9B8] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={include[key]}
                     onChange={(e) => setInclude((p) => ({ ...p, [key]: e.target.checked }))}
-                    className="accent-violet-500"
+                    className="accent-[#3B82F6]"
                   />
                   {label}
                 </label>
@@ -549,31 +550,31 @@ function SaveVersionModal({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase text-zinc-500 mb-1">
+            <label className="block text-xs font-medium uppercase text-[#7A8296] mb-1">
               GitHub context
             </label>
             {hasRepo ? (
-              <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 bg-[#161616] border border-[#262626] rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A3A9B8] bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2">
                 <GitBranch className="w-3.5 h-3.5" /> {repoBranch || 'main'}
                 {commitSha ? (
                   <span className="flex items-center gap-1">
                     <GitCommitHorizontal className="w-3.5 h-3.5" /> {commitSha.slice(0, 7)}
                   </span>
                 ) : commitChecked ? (
-                  <span className="text-zinc-600">commit: —</span>
+                  <span className="text-[#7A8296]">commit: —</span>
                 ) : (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 )}
               </div>
             ) : (
-              <div className="text-[11px] text-zinc-600 bg-[#161616] border border-[#262626] rounded-lg px-3 py-2">
+              <div className="text-xs text-[#7A8296] bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2">
                 Not available — no GitHub repository connected
               </div>
             )}
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-lg bg-rose-950/40 border border-rose-800 text-[11px] text-rose-300">
+            <div className="p-2.5 rounded-lg bg-rose-950/40 border border-rose-800 text-xs text-rose-300">
               {error}
             </div>
           )}
@@ -582,14 +583,14 @@ function SaveVersionModal({
         <div className="flex items-center justify-end gap-2 pt-1">
           <button
             onClick={onCancel}
-            className="px-3.5 py-1.5 rounded-lg text-xs text-zinc-300 hover:text-white border border-[#222222] hover:bg-[#181818] transition-colors"
+            className="px-3.5 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] hover:bg-[#1A1E28] transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6] text-white text-xs font-medium transition-colors disabled:opacity-50 flex items-center gap-1.5"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save version
@@ -634,10 +635,10 @@ function RenameVersionModal({
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+      <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">Rename Version {version.versionNumber}</h3>
-          <button onClick={onCancel} className="text-zinc-500 hover:text-white">
+          <h3 className="text-sm font-medium text-white">Rename Version {version.versionNumber}</h3>
+          <button onClick={onCancel} className="text-[#7A8296] hover:text-white">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -645,25 +646,25 @@ function RenameVersionModal({
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
-          className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
+          className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
         />
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={2}
-          className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50 resize-none"
+          className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50 resize-none"
         />
         <div className="flex items-center justify-end gap-2">
           <button
             onClick={onCancel}
-            className="px-3.5 py-1.5 rounded-lg text-xs text-zinc-300 hover:text-white border border-[#222222]"
+            className="px-3.5 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)]"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold disabled:opacity-50"
+            className="px-4 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6] text-white text-xs font-medium disabled:opacity-50"
           >
             Save
           </button>

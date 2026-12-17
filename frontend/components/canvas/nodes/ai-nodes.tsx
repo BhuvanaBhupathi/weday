@@ -15,8 +15,8 @@ interface ShellProps {
 function Card({ selected, accent = 'border-violet-400/70', children, style }: ShellProps) {
   return (
     <div
-      className={`rounded-lg border bg-[#101010] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-colors ${
-        selected ? accent : 'border-[#2a2a2a]'
+      className={`rounded-lg border bg-[#11141C] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transition-colors ${
+        selected ? accent : 'border-[rgba(238,240,245,0.12)]'
       }`}
       style={{ width: 'var(--node-width, 320px)', ...style }}
     >
@@ -54,24 +54,24 @@ export const GeminiCanvasNode = memo(({ id, data, selected }: NodeProps) => {
     <Card selected={selected} accent="border-violet-400/80" style={{ minHeight: data._minHeight as number | undefined }}>
       <Handles />
       <div className="px-3 pt-2.5 pb-1 flex items-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-violet-300 shrink-0" />
-        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-600">Ask Gemini</span>
+        <Sparkles className="w-3.5 h-3.5 text-[#93C5FD] shrink-0" />
+        <span className="text-xs font-mono uppercase  text-[#7A8296]">Ask Gemini</span>
       </div>
       <div className="px-3 pb-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-mono">Question</div>
+        <div className="text-xs uppercase  text-[#7A8296] font-mono">Question</div>
         <textarea
           value={question}
           onChange={(e) => updateNodeData(id, { question: e.target.value })}
           onPointerDown={(e) => e.stopPropagation()}
           placeholder="How should authentication work for this product?"
           rows={3}
-          className="w-full resize-none bg-[#161616] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-violet-400/50 placeholder:text-zinc-600"
+          className="w-full resize-none bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-md px-2.5 py-1.5 text-xs text-[#EEF0F5] outline-none focus:border-violet-400/50 placeholder:text-[#7A8296]"
         />
         <button
           disabled={status === 'loading' || !question.trim()}
           onClick={() => askGeminiForNode(id, question.trim())}
           onPointerDown={(e) => e.stopPropagation()}
-          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-violet-500/15 hover:bg-violet-500/25 disabled:opacity-40 text-violet-200 text-xs font-semibold border border-violet-500/30 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 disabled:opacity-40 text-[#93C5FD] text-xs font-semibold border border-[#3B82F6]/40 transition-colors"
         >
           {status === 'loading' ? (
             <>
@@ -84,15 +84,15 @@ export const GeminiCanvasNode = memo(({ id, data, selected }: NodeProps) => {
           )}
         </button>
         {status === 'error' && (
-          <div className="flex items-start gap-1.5 text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-md px-2 py-1.5">
+          <div className="flex items-start gap-1.5 text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-md px-2 py-1.5">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>{(data.error as string) || 'AI is unavailable right now.'}</span>
           </div>
         )}
         {answer && (
           <>
-            <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-mono pt-1">Answer</div>
-            <div className="bg-[#161616] border border-[#262626] rounded-md px-2.5 py-2 text-xs text-zinc-300 leading-relaxed max-h-56 overflow-y-auto whitespace-pre-wrap">
+            <div className="text-xs uppercase  text-[#7A8296] font-mono pt-1">Answer</div>
+            <div className="bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-md px-2.5 py-2 text-xs text-[#A3A9B8] leading-relaxed max-h-56 overflow-y-auto whitespace-pre-wrap">
               {answer}
             </div>
           </>
@@ -139,11 +139,11 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
       <Handles />
       <div className="px-3 pt-2.5 pb-1 flex items-center gap-2">
         <FileText className="w-3.5 h-3.5 text-sky-300 shrink-0" />
-        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-600">PRD</span>
+        <span className="text-xs font-mono uppercase  text-[#7A8296]">PRD</span>
       </div>
       <div className="px-3 pb-3 space-y-2.5">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-mono mb-1">
+          <div className="text-xs uppercase  text-[#7A8296] font-mono mb-1">
             Product description
           </div>
           <textarea
@@ -152,7 +152,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
             onPointerDown={(e) => e.stopPropagation()}
             placeholder="Describe the product or problem this PRD covers…"
             rows={2}
-            className="w-full resize-none bg-[#161616] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-sky-400/50 placeholder:text-zinc-600"
+            className="w-full resize-none bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-md px-2.5 py-1.5 text-xs text-[#EEF0F5] outline-none focus:border-sky-400/50 placeholder:text-[#7A8296]"
           />
         </div>
         <button
@@ -172,7 +172,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
           )}
         </button>
         {status === 'error' && (
-          <div className="flex items-start gap-1.5 text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-md px-2 py-1.5">
+          <div className="flex items-start gap-1.5 text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-md px-2 py-1.5">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>{(data.error as string) || 'PRD generation failed.'}</span>
           </div>
@@ -189,20 +189,20 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
                   )
                 }
                 onPointerDown={(e) => e.stopPropagation()}
-                className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-zinc-100 outline-none"
+                className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-[#EEF0F5] outline-none"
               />
               <button
                 onClick={() => patchSections(sections.filter((s) => s.id !== section.id))}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="text-zinc-600 hover:text-rose-400"
+                className="text-[#7A8296] hover:text-rose-400"
               >
                 <X className="w-3 h-3" />
               </button>
             </div>
             <ul className="space-y-0.5 pl-4">
               {section.items.map((item, idx) => (
-                <li key={idx} className="group flex items-start gap-1.5 text-[11px] text-zinc-300">
-                  <span className="text-zinc-600 mt-0.5 shrink-0">•</span>
+                <li key={idx} className="group flex items-start gap-1.5 text-xs text-[#A3A9B8]">
+                  <span className="text-[#7A8296] mt-0.5 shrink-0">•</span>
                   <span className="flex-1">{item}</span>
                   <button
                     onClick={() =>
@@ -215,7 +215,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
                       )
                     }
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-rose-400"
+                    className="opacity-0 group-hover:opacity-100 text-[#7A8296] hover:text-rose-400"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -234,7 +234,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
                   }}
                   onPointerDown={(e) => e.stopPropagation()}
                   placeholder="New bullet…"
-                  className="flex-1 min-w-0 bg-transparent text-[11px] text-zinc-200 outline-none placeholder:text-zinc-600"
+                  className="flex-1 min-w-0 bg-transparent text-xs text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
                 />
               </div>
             ) : (
@@ -244,7 +244,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
                   setNewItemText('');
                 }}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="flex items-center gap-1 pl-4 text-[10px] text-zinc-600 hover:text-zinc-300"
+                className="flex items-center gap-1 pl-4 text-xs text-[#7A8296] hover:text-[#A3A9B8]"
               >
                 <Plus className="w-3 h-3" /> Add
               </button>
@@ -252,7 +252,7 @@ export const PrdCanvasNode = memo(({ id, data, selected }: NodeProps) => {
           </div>
         ))}
         {sections.length > 0 && (
-          <div className="text-[9px] font-mono text-zinc-600">
+          <div className="text-xs font-mono text-[#7A8296]">
             Advisory planning content — nothing is applied automatically
           </div>
         )}

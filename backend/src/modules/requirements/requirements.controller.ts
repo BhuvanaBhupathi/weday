@@ -7,14 +7,17 @@ import {
   Param,
   Body,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { RequirementsService } from './requirements.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import { CreateRequirementDto } from './dto/create-requirement.dto';
 import { UpdateRequirementDto } from './dto/update-requirement.dto';
 import { RequirementStatus } from '@prisma/client';
 
 @Controller('bands/:bandId/requirements')
+@UseGuards(BandMemberGuard)
 export class RequirementsController {
   constructor(private readonly requirementsService: RequirementsService) {}
 

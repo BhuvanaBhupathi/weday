@@ -12,6 +12,7 @@ import {
   Req,
   HttpCode,
   Logger,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import type { User } from '@prisma/client';
@@ -20,8 +21,10 @@ import { WebhookService } from './webhook.service';
 import { ConnectRepositoryDto } from './dto/connect-repository.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('github')
+@UseGuards(BandMemberGuard)
 export class GithubController {
   private readonly logger = new Logger(GithubController.name);
 
@@ -206,6 +209,40 @@ export class GithubController {
     @CurrentUser() user?: User,
   ) {
     return this.githubService.getPullRequestDetail(bandId, parseInt(prNumber, 10), user?.githubToken || undefined);
+  }
+
+  /**
+   * Get GitHub Issues for the connected repository.
+   */
+  @Get('bands/:bandId/issues')
+  getIssues(
+    @Param('bandId') bandId: string,
+    @Query('state') state: 'open' | 'closed' | 'all' = 'open',
+    @CurrentUser() user?: User,
+  ) {
+    return this.githubService.getIssues(bandId, state, user?.githubToken || undefined);
+  }
+
+  /**
+   * Get GitHub Actions workflow runs for CI/test status.
+   */
+  @Get('bands/:bandId/workflows')
+  getWorkflowRuns(
+    @Param('bandId') bandId: string,
+    @CurrentUser() user?: User,
+  ) {
+    return this.githubService.getWorkflowRuns(bandId, user?.githubToken || undefined);
+  }
+
+  /**
+   * Get contributors and commit activity.
+   */
+  @Get('bands/:bandId/contributors')
+  getContributors(
+    @Param('bandId') bandId: string,
+    @CurrentUser() user?: User,
+  ) {
+    return this.githubService.getContributors(bandId, user?.githubToken || undefined);
   }
 
   /**

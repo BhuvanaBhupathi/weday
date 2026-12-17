@@ -10,10 +10,12 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { CanvasService } from './canvas.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import {
   CreatePageDto,
   RenameVersionDto,
@@ -23,6 +25,7 @@ import {
 } from './dto/canvas.dto';
 
 @Controller('bands/:bandId/canvas')
+@UseGuards(BandMemberGuard)
 export class CanvasController {
   constructor(private readonly canvasService: CanvasService) {}
 

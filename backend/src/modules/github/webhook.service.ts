@@ -59,11 +59,20 @@ export class WebhookService {
    * Validates GitHub webhook HMAC-SHA256 signature.
    * MUST be called before processing any webhook payload.
    */
-  validateWebhookSignature(payload: Buffer, signature: string): void {
+  validateWebhookSignature(payload: Buffer, signature?: string): void {
     const secret = this.config.get<string>('GITHUB_WEBHOOK_SECRET');
+    const isProd = this.config.get<string>('NODE_ENV') === 'production';
+
     if (!secret) {
-      this.logger.warn('GITHUB_WEBHOOK_SECRET not configured — webhook validation skipped');
+      if (isProd) {
+        throw new UnauthorizedException('GITHUB_WEBHOOK_SECRET is required in production');
+      }
+      this.logger.warn('GITHUB_WEBHOOK_SECRET not configured — webhook validation skipped (dev only)');
       return;
+    }
+
+    if (!signature) {
+      throw new UnauthorizedException('Missing webhook signature');
     }
 
     const expectedSig = `sha256=${createHmac('sha256', secret).update(payload).digest('hex')}`;

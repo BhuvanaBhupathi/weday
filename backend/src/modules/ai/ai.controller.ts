@@ -8,9 +8,11 @@ import {
 } from '@nestjs/common';
 import { AiService } from './ai.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import type { User } from '@prisma/client';
 
 @Controller('ai')
+@UseGuards(BandMemberGuard)
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 

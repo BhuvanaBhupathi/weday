@@ -5,11 +5,13 @@ import {
   Patch,
   Body,
   Param,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { PublicationService } from './publication.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import {
   UpdatePublicationDto,
   PublishVersionDto,
@@ -18,6 +20,7 @@ import {
 } from './dto/publication.dto';
 
 @Controller()
+@UseGuards(BandMemberGuard)
 export class PublicationController {
   constructor(private readonly publicationService: PublicationService) {}
 

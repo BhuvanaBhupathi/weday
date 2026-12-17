@@ -3,6 +3,7 @@ import { create } from 'zustand';
 export type WorkspaceTab =
   | 'canvas'
   | 'overview'
+  | 'intelligence'
   | 'prd'
   | 'stage'
   | 'architecture'

@@ -15,6 +15,7 @@ import {
   ListFilter,
   ArrowRight,
   RefreshCw,
+  X,
 } from 'lucide-react';
 import {
   ReactFlow,
@@ -29,6 +30,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useWorkspaceStore } from '../../lib/store';
+import ScrollableHeader from '../ui/scrollable-header';
 import { api } from '../../lib/api';
 
 type PrdMode = 'document' | 'map' | 'requirements';
@@ -271,11 +273,11 @@ export default function PrdView() {
           data: {
             label: (
               <div className="p-2">
-                <div className="text-xs font-mono uppercase text-zinc-400 font-bold mb-1">
+                <div className="text-xs font-mono uppercase text-[#A3A9B8] font-medium mb-1">
                   Problem
                 </div>
                 <div className="text-sm font-semibold text-white">Disjointed Planning & Code</div>
-                <p className="text-xs text-zinc-400 mt-1 leading-tight">
+                <p className="text-xs text-[#A3A9B8] mt-1 leading-tight">
                   Specs drift away from active codebase without live linkage.
                 </p>
               </div>
@@ -294,11 +296,11 @@ export default function PrdView() {
           data: {
             label: (
               <div className="p-2">
-                <div className="text-xs font-mono uppercase text-zinc-400 font-bold mb-1">
+                <div className="text-xs font-mono uppercase text-[#A3A9B8] font-medium mb-1">
                   Primary Users
                 </div>
                 <div className="text-sm font-semibold text-white">Founding Engineers & Clients</div>
-                <p className="text-xs text-zinc-400 mt-1 leading-tight">
+                <p className="text-xs text-[#A3A9B8] mt-1 leading-tight">
                   Engineers seeking tight specs and clients tracking milestones.
                 </p>
               </div>
@@ -317,11 +319,11 @@ export default function PrdView() {
           data: {
             label: (
               <div className="p-2">
-                <div className="text-xs font-mono uppercase text-zinc-400 font-bold mb-1">
+                <div className="text-xs font-mono uppercase text-[#A3A9B8] font-medium mb-1">
                   Core Capabilities
                 </div>
                 <div className="text-sm font-semibold text-white">Living Planning Engine</div>
-                <p className="text-xs text-zinc-400 mt-1 leading-tight">
+                <p className="text-xs text-[#A3A9B8] mt-1 leading-tight">
                   Traceability, Realtime Presence, Visual Architecture, Git Context.
                 </p>
               </div>
@@ -369,15 +371,15 @@ export default function PrdView() {
                 }}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                  <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                     {req.identifier}
                   </span>
-                  <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300">
+                  <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
                     {req.status}
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-white truncate">{req.title}</div>
-                <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">{req.description}</p>
+                <p className="text-xs text-[#A3A9B8] mt-0.5 line-clamp-1">{req.description}</p>
               </div>
             ),
           },
@@ -424,9 +426,9 @@ export default function PrdView() {
         data: {
           label: (
             <div className="p-2.5">
-              <div className="text-[11px] font-mono uppercase text-[#ddd6fe] font-bold mb-1 tracking-wider">Step 1: Problem</div>
+              <div className="text-xs font-mono uppercase text-[#EEF0F5] font-medium mb-1 ">Step 1: Problem</div>
               <div className="text-sm font-semibold text-white truncate">{activeBand?.name} Goal</div>
-              <p className="text-xs text-zinc-300 mt-1 leading-relaxed">{problemText}</p>
+              <p className="text-xs text-[#A3A9B8] mt-1 leading-relaxed">{problemText}</p>
             </div>
           ),
         },
@@ -438,9 +440,9 @@ export default function PrdView() {
         data: {
           label: (
             <div className="p-2.5">
-              <div className="text-[11px] font-mono uppercase text-[#bfdbfe] font-bold mb-1 tracking-wider">Step 2: Audience</div>
+              <div className="text-xs font-mono uppercase text-[#EEF0F5] font-medium mb-1 ">Step 2: Audience</div>
               <div className="text-sm font-semibold text-white">Target Users</div>
-              <p className="text-xs text-zinc-300 mt-1 leading-relaxed">{usersText}</p>
+              <p className="text-xs text-[#A3A9B8] mt-1 leading-relaxed">{usersText}</p>
             </div>
           ),
         },
@@ -452,9 +454,9 @@ export default function PrdView() {
         data: {
           label: (
             <div className="p-2.5">
-              <div className="text-[11px] font-mono uppercase text-[#a7f3d0] font-bold mb-1 tracking-wider">Step 3: Core Scope</div>
+              <div className="text-xs font-mono uppercase text-[#EEF0F5] font-medium mb-1 ">Step 3: Core Scope</div>
               <div className="text-sm font-semibold text-white">Main Features</div>
-              <p className="text-xs text-zinc-300 mt-1 leading-relaxed">{capText}</p>
+              <p className="text-xs text-[#A3A9B8] mt-1 leading-relaxed">{capText}</p>
             </div>
           ),
         },
@@ -477,15 +479,15 @@ export default function PrdView() {
           label: (
             <div className="p-2.5 cursor-pointer" onClick={() => setSelectedRequirement(req)}>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#1c1c1c] text-emerald-300 border border-[#2c2c2c]">
+                <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-[#1A1E28] text-emerald-300 border border-[rgba(238,240,245,0.12)]">
                   {req.identifier}
                 </span>
-                <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300">
+                <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
                   {req.priority}
                 </span>
               </div>
               <div className="text-sm font-semibold text-white truncate">{req.title}</div>
-              <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">{req.description}</p>
+              <p className="text-xs text-[#A3A9B8] mt-1 line-clamp-2 leading-relaxed">{req.description}</p>
             </div>
           ),
         },
@@ -615,116 +617,115 @@ export default function PrdView() {
   }, [requirements, statusFilter, searchQuery]);
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#000000] overflow-hidden select-none">
-      {/* Top Action Bar */}
-      <div className="h-12 border-b border-[#1a1a1a] px-4 flex items-center justify-between bg-[#0a0a0a] shrink-0 overflow-x-auto gap-4 scrollbar-thin">
-        <div className="flex items-center space-x-3 shrink-0">
-          <div className="flex items-center space-x-2 shrink-0">
-            <FileText className="w-4 h-4 text-zinc-300 shrink-0" />
-            <span className="text-sm font-bold text-white tracking-wide uppercase whitespace-nowrap">PRODUCT REQUIREMENTS</span>
+    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none">
+      {/* Top Action Bar (Slide Bar + Close) */}
+      <ScrollableHeader
+        onClose={() => setActiveTab('overview')}
+        closeLabel="Close PRD workspace"
+      >
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <FileText className="w-4 h-4 text-[#7A8296] shrink-0" strokeWidth={1.5} />
+            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">
+              Product requirements
+            </span>
           </div>
 
-          {/* Mode Pill Switcher */}
-          <div className="flex items-center bg-[#101010] p-1 rounded-lg border border-[#222222] space-x-1 shrink-0">
+          <div className="flex items-center bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] gap-1 shrink-0">
             <button
               onClick={() => setActiveMode('document')}
-              className={`h-8 px-3.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'document'
-                  ? 'bg-[#bfdbfe]/15 text-[#dbeafe] border border-[#bfdbfe]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
-              <FileText className={`w-3.5 h-3.5 shrink-0 ${activeMode === 'document' ? 'text-[#bfdbfe]' : ''}`} />
-              <span className="whitespace-nowrap">Living Doc</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>Living doc</span>
             </button>
             <button
               onClick={() => setActiveMode('requirements')}
-              className={`h-8 px-3.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'requirements'
-                  ? 'bg-[#a7f3d0]/15 text-[#d1fae5] border border-[#a7f3d0]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
-              <ListFilter className={`w-3.5 h-3.5 shrink-0 ${activeMode === 'requirements' ? 'text-[#a7f3d0]' : ''}`} />
-              <span className="whitespace-nowrap">Requirements ({requirements.length})</span>
+              <ListFilter className="w-3.5 h-3.5 shrink-0" />
+              <span className="tabular-nums">Requirements ({requirements.length})</span>
             </button>
             <button
               onClick={() => setActiveMode('map')}
-              className={`h-8 px-3.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'map'
-                  ? 'bg-[#ddd6fe]/15 text-[#ede9fe] border border-[#ddd6fe]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
-              <Network className={`w-3.5 h-3.5 shrink-0 ${activeMode === 'map' ? 'text-[#ddd6fe]' : ''}`} />
-              <span className="whitespace-nowrap">Visual PRD Map</span>
+              <Network className="w-3.5 h-3.5 shrink-0" />
+              <span>Visual PRD map</span>
             </button>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {successMessage && (
-            <span className="text-xs text-[#a7f3d0] flex items-center space-x-1 mr-2 font-medium shrink-0 whitespace-nowrap">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#a7f3d0] shrink-0" />
+            <span className="text-xs text-[#4CC38A] flex items-center gap-1 font-mono whitespace-nowrap">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>{successMessage}</span>
             </span>
           )}
 
-          {/* Refresh Diagram Button */}
           <button
             onClick={handleRefreshDiagram}
             disabled={isRefreshing}
-            className="h-8 px-3.5 rounded-lg bg-[#141414] hover:bg-[#1f1f1f] text-zinc-300 hover:text-white border border-[#2a2a2a] text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-all disabled:opacity-50 shrink-0"
-            title="Reload PRD spec and requirements from database and redraw diagram"
+            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#a7f3d0] shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span className="whitespace-nowrap">Refresh</span>
+            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
           </button>
 
-          {/* AI Generator Button (Clean pastel mint fill and border) */}
           <button
             onClick={() => setIsSketchModalOpen(true)}
-            className="h-8 px-4 rounded-lg bg-[#a7f3d0]/10 hover:bg-[#a7f3d0]/20 text-[#d1fae5] border border-[#a7f3d0]/35 text-xs font-semibold flex items-center space-x-2 shadow-sm transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
-            title="Press ⌘K or Ctrl+K to activate AI generator"
+            className="h-7 px-3 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
+            title="Press Cmd/Ctrl+K"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#a7f3d0] shrink-0" />
-            <span className="whitespace-nowrap">What are we building today?</span>
-            <kbd className="ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-black/40 border border-[#a7f3d0]/30 rounded text-[#a7f3d0] shrink-0">
-              ⌘K
-            </kbd>
+            <Sparkles className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+            <span>Draft with AI</span>
+            <kbd className="px-1 text-xs font-mono bg-[#0B0D14] rounded text-[#7A8296]">⌘K</kbd>
           </button>
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="h-8 px-3.5 rounded-lg bg-[#bfdbfe]/10 hover:bg-[#bfdbfe]/20 text-[#dbeafe] border border-[#bfdbfe]/35 text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-all shrink-0"
+            className="h-7 px-2.5 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
           >
-            <Plus className="w-3.5 h-3.5 text-[#bfdbfe] shrink-0" />
-            <span className="whitespace-nowrap">New Requirement</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span>New requirement</span>
           </button>
 
           <button
             onClick={handleAnalyzeAi}
             disabled={isAnalyzing || !content.trim()}
-            className="h-8 px-3.5 rounded-lg bg-[#ddd6fe]/10 hover:bg-[#ddd6fe]/20 text-[#ede9fe] border border-[#ddd6fe]/35 text-xs font-semibold flex items-center space-x-1.5 whitespace-nowrap transition-colors disabled:opacity-50 shrink-0"
+            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#ddd6fe] shrink-0" />
-            <span className="whitespace-nowrap">{isAnalyzing ? 'Analyzing...' : 'AI PRD Analysis'}</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>{isAnalyzing ? 'Analyzing...' : 'Analyze PRD'}</span>
           </button>
         </div>
-      </div>
+      </ScrollableHeader>
 
       {/* Main Workspace Area based on Active Mode */}
-      <div className="flex-1 flex overflow-hidden bg-[#000000]">
+      <div className="flex-1 flex overflow-hidden bg-[#0B0D14]">
         {/* MODE 1: LIVING DOCUMENT VIEW */}
         {activeMode === 'document' && (
           <div className="flex-1 flex overflow-hidden">
             {/* Left Column: Version History */}
             <div
               style={{ width: `${historyWidth}px` }}
-              className="border-r border-[#1a1a1a] bg-[#080808] flex flex-col shrink-0 select-none"
+              className="border-r border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
             >
-              <div className="p-3 border-b border-[#1a1a1a] bg-[#0e0e0e] flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center space-x-1.5">
+              <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] flex items-center justify-between">
+                <span className="text-xs font-medium uppercase  text-[#A3A9B8] flex items-center space-x-1.5">
                   <History className="w-3.5 h-3.5" />
                   <span>Version History ({versions.length})</span>
                 </span>
@@ -741,22 +742,22 @@ export default function PrdView() {
                         setContent(v.content);
                         setTitle(v.title);
                       }}
-                      className={`w-full text-left p-2.5 rounded-lg transition-all ${
+                      className={`w-full text-left p-2.5 rounded-lg transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-[#1e1e1e] text-white border border-zinc-600'
-                          : 'text-zinc-400 hover:bg-[#141414] hover:text-white'
+                          ? 'bg-[#1A1E28] text-white border border-zinc-600'
+                          : 'text-[#A3A9B8] hover:bg-[#1A1E28] hover:text-white'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold font-mono">v{v.versionNumber}</span>
-                        <span className="text-xs text-zinc-500 font-mono">
+                        <span className="text-sm font-medium font-mono">v{v.versionNumber}</span>
+                        <span className="text-xs text-[#7A8296] font-mono">
                           {new Date(v.createdAt).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-300 mt-1 truncate">
+                      <p className="text-xs text-[#A3A9B8] mt-1 truncate">
                         {v.changeSummary || 'Requirement update'}
                       </p>
-                      <p className="text-xs text-zinc-500 mt-0.5">
+                      <p className="text-xs text-[#7A8296] mt-0.5">
                         by {v.createdBy?.displayName || 'User'}
                       </p>
                     </button>
@@ -764,7 +765,7 @@ export default function PrdView() {
                 })}
 
                 {versions.length === 0 && (
-                  <p className="text-xs text-zinc-500 text-center py-6">No versions recorded yet</p>
+                  <p className="text-xs text-[#7A8296] text-center py-6">No versions recorded yet</p>
                 )}
               </div>
             </div>
@@ -772,18 +773,18 @@ export default function PrdView() {
             {/* Drag Handle between History and Editor */}
             <div
               onMouseDown={startHistoryResize}
-              className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+              className="w-1 bg-[#1A1E28] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
               title="Drag to resize history"
             />
 
             {/* Center: Living PRD Document Editor */}
-            <div className="flex-1 flex flex-col min-w-0 bg-[#000000]">
-              <div className="flex-1 flex flex-col p-4 bg-[#000000] overflow-hidden">
+            <div className="flex-1 flex flex-col min-w-0 bg-[#0B0D14]">
+              <div className="flex-1 flex flex-col p-4 bg-[#0B0D14] overflow-hidden">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
+                  <span className="text-xs font-mono text-[#A3A9B8] uppercase ">
                     PRD Content (Markdown Specification)
                   </span>
-                  <span className="text-xs text-zinc-500 font-mono">
+                  <span className="text-xs text-[#7A8296] font-mono">
                     {requirements.length} linked requirements in this Band
                   </span>
                 </div>
@@ -793,27 +794,27 @@ export default function PrdView() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="# 1. Problem Statement&#10;&#10;Describe the software planning challenges...&#10;&#10;# 2. Product Objectives&#10;- Unify fragmented workflows&#10;&#10;# 3. Living Requirements&#10;FR-001 Authentication Flow&#10;FR-002 Realtime Presence"
-                    className="flex-1 w-full bg-[#0a0a0a] border border-[#222222] rounded-xl p-4 text-sm font-inconsolata font-mono text-zinc-200 leading-relaxed placeholder-zinc-600 focus:outline-none focus:border-zinc-500 resize-none"
+                    className="flex-1 w-full bg-[#07080D] border border-[rgba(238,240,245,0.12)] rounded-xl p-4 text-sm font-inconsolata font-mono text-[#EEF0F5] leading-relaxed placeholder-zinc-600 focus:outline-none focus:border-zinc-500 resize-none"
                   />
 
                   {!content.trim() && (
-                    <div className="absolute inset-0 bg-[#0a0a0a]/95 backdrop-blur-md rounded-xl flex flex-col items-center justify-center p-6 text-center border border-[#222222] z-10">
+                    <div className="absolute inset-0 bg-[#07080D]/95 backdrop-blur-md rounded-xl flex flex-col items-center justify-center p-6 text-center border border-[rgba(238,240,245,0.12)] z-10">
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/10">
                         <Sparkles className="w-7 h-7 text-emerald-400 animate-pulse" />
                       </div>
                       <h3 className="text-lg font-semibold text-white mb-2">
                         What are we building today?
                       </h3>
-                      <p className="text-xs text-zinc-400 max-w-md mb-5 leading-relaxed">
+                      <p className="text-xs text-[#A3A9B8] max-w-md mb-5 leading-relaxed">
                         Start with a simple sketch or raw problem description. Gemini will synthesize a full PRD, living requirements, PRD lineage map, and initial system architecture.
                       </p>
                       <button
                         onClick={() => setIsSketchModalOpen(true)}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-bold text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-medium text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-colors duration-150 hover:scale-[1.02] active:scale-[0.98]"
                       >
                         <Sparkles className="w-4 h-4" />
                         <span>Formulate with AI</span>
-                        <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/25 rounded text-black/90 font-bold ml-1">
+                        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-black/25 rounded text-black/90 font-medium ml-1">
                           ⌘K
                         </kbd>
                       </button>
@@ -823,7 +824,7 @@ export default function PrdView() {
                             `# ${activeBand?.name || 'Project'} PRD\n\n## 1. Problem Statement\n\n## 2. Target Audience\n\n## 3. Core Capabilities\n\n## 4. Key Functional Requirements\n`
                           )
                         }
-                        className="mt-4 text-xs text-zinc-500 hover:text-zinc-300 underline underline-offset-4 transition-colors"
+                        className="mt-4 text-xs text-[#7A8296] hover:text-[#A3A9B8] underline underline-offset-4 transition-colors"
                       >
                         or start writing from a blank template
                       </button>
@@ -832,21 +833,21 @@ export default function PrdView() {
                 </div>
 
                 {/* Bottom Save Bar */}
-                <div className="mt-3 pt-3 border-t border-[#1a1a1a] flex items-center justify-between select-none">
+                <div className="mt-3 pt-3 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between select-none">
                   <div className="flex items-center space-x-2 flex-1 max-w-md mr-4">
                     <input
                       type="text"
                       value={changeSummary}
                       onChange={(e) => setChangeSummary(e.target.value)}
                       placeholder="Version change summary (e.g. Added real-time sync requirements)..."
-                      className="w-full bg-[#121212] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                      className="w-full bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                     />
                   </div>
 
                   <button
                     onClick={handleSaveVersion}
                     disabled={isSaving || !content.trim()}
-                    className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm font-bold text-white flex items-center space-x-1.5 disabled:opacity-50 transition-all"
+                    className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-white flex items-center space-x-1.5 disabled:opacity-50 transition-colors duration-150"
                   >
                     <Save className="w-4 h-4" />
                     <span>{isSaving ? 'Saving...' : 'Save New Version'}</span>
@@ -857,28 +858,38 @@ export default function PrdView() {
 
             {/* Right: AI Blueprint / Suggestions Panel */}
             {aiAnalysis && (
-              <div className="w-80 bg-[#080808] flex flex-col shrink-0 overflow-y-auto p-4 space-y-4 border-l border-[#1a1a1a]">
-                <div className="flex items-center space-x-2 text-xs font-bold text-zinc-300 uppercase tracking-wider pb-2 border-b border-[#1a1a1a]">
-                  <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>AI Architecture Blueprint</span>
+              <div className="w-80 bg-[#07080D] flex flex-col shrink-0 overflow-y-auto p-4 space-y-4 border-l border-[rgba(238,240,245,0.08)]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#EEF0F5] pb-2 border-b border-[rgba(238,240,245,0.08)]">
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#7A8296]" />
+                    <span>AI architecture blueprint</span>
+                  </span>
+                  <button
+                    onClick={() => setAiAnalysis(null)}
+                    title="Close AI blueprint panel"
+                    aria-label="Close AI blueprint panel"
+                    className="p-1 rounded text-[#7A8296] hover:text-white hover:bg-[#1A1E28]"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">
+                  <h4 className="text-xs font-medium text-[#A3A9B8] uppercase  mb-1">
                     Executive Summary
                   </h4>
-                  <p className="text-sm text-zinc-300 leading-relaxed">{aiAnalysis.summary}</p>
+                  <p className="text-sm text-[#A3A9B8] leading-relaxed">{aiAnalysis.summary}</p>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                  <h4 className="text-xs font-medium text-[#A3A9B8] uppercase  mb-2">
                     Key Features Extracted
                   </h4>
                   <div className="space-y-1.5">
                     {aiAnalysis.keyFeatures?.map((feat: string, idx: number) => (
                       <div
                         key={idx}
-                        className="text-xs text-zinc-300 p-2.5 rounded bg-[#121212] border border-[#222222] flex items-start space-x-2"
+                        className="text-xs text-[#A3A9B8] p-2.5 rounded bg-[#11141C] border border-[rgba(238,240,245,0.12)] flex items-start space-x-2"
                       >
                         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                         <span>{feat}</span>
@@ -889,7 +900,7 @@ export default function PrdView() {
 
                 <button
                   onClick={() => setActiveMode('requirements')}
-                  className="w-full py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex items-center justify-center space-x-1.5 transition-all"
+                  className="w-full py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white flex items-center justify-center space-x-1.5 transition-colors duration-150"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Convert into Structured Requirements</span>
@@ -905,18 +916,18 @@ export default function PrdView() {
             {/* Left: Requirements List & Filter */}
             <div
               style={{ width: `${reqListWidth}px` }}
-              className="border-r border-[#1a1a1a] bg-[#080808] flex flex-col shrink-0 select-none"
+              className="border-r border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
             >
               {/* Filter / Search toolbar */}
-              <div className="p-3 border-b border-[#1a1a1a] bg-[#0e0e0e] space-y-2">
+              <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] space-y-2">
                 <div className="relative">
-                  <Search className="w-4 h-4 text-zinc-500 absolute left-2.5 top-2.5" />
+                  <Search className="w-4 h-4 text-[#7A8296] absolute left-2.5 top-2.5" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search requirements (e.g. FR-001)..."
-                    className="w-full bg-[#141414] border border-[#222222] rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                   />
                 </div>
 
@@ -925,10 +936,10 @@ export default function PrdView() {
                     <button
                       key={st}
                       onClick={() => setStatusFilter(st)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono font-semibold transition-all shrink-0 ${
+                      className={`px-2.5 py-1 rounded text-xs font-mono font-semibold transition-colors duration-150 shrink-0 ${
                         statusFilter === st
-                          ? 'bg-[#222222] text-white border border-zinc-600'
-                          : 'text-zinc-400 hover:text-white'
+                          ? 'bg-[#232836] text-white border border-zinc-600'
+                          : 'text-[#A3A9B8] hover:text-white'
                       }`}
                     >
                       {st}
@@ -945,29 +956,29 @@ export default function PrdView() {
                     <div
                       key={req.id}
                       onClick={() => setSelectedRequirement(req)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3 rounded-xl border transition-colors duration-150 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1a1a1a] border-zinc-500 shadow-md'
-                          : 'bg-[#121212] border-[#222222] hover:border-zinc-600'
+                          ? 'bg-[#1A1E28] border-zinc-500 shadow-md'
+                          : 'bg-[#11141C] border-[rgba(238,240,245,0.12)] hover:border-zinc-600'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                        <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                           {req.identifier}
                         </span>
                         <div className="flex items-center space-x-1.5">
-                          <span className="text-xs font-mono px-1.5 py-0.5 rounded uppercase font-semibold bg-[#1a1a1a] text-zinc-300 border border-[#2c2c2c]">
+                          <span className="text-xs font-mono px-1.5 py-0.5 rounded uppercase font-semibold bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                             {req.status}
                           </span>
                         </div>
                       </div>
 
-                      <h4 className="text-sm font-bold text-white mt-2 truncate">{req.title}</h4>
-                      <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                      <h4 className="text-sm font-medium text-white mt-2 truncate">{req.title}</h4>
+                      <p className="text-xs text-[#A3A9B8] mt-1 line-clamp-2 leading-relaxed">
                         {req.description}
                       </p>
 
-                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1f1f1f] text-xs text-zinc-500">
+                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[rgba(238,240,245,0.08)] text-xs text-[#7A8296]">
                         <span>{req.acceptanceCriteria?.length || 0} criteria</span>
                         <span className="font-mono">Priority: {req.priority}</span>
                       </div>
@@ -976,7 +987,7 @@ export default function PrdView() {
                 })}
 
                 {filteredRequirements.length === 0 && (
-                  <div className="p-8 text-center text-zinc-500 space-y-2">
+                  <div className="p-8 text-center text-[#7A8296] space-y-2">
                     <p className="text-sm">No requirements match filter</p>
                     <button
                       onClick={() => setIsCreateModalOpen(true)}
@@ -992,22 +1003,22 @@ export default function PrdView() {
             {/* Drag Handle between Requirements List and Inspector */}
             <div
               onMouseDown={startReqListResize}
-              className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+              className="w-1 bg-[#1A1E28] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
               title="Drag to resize list"
             />
 
             {/* Right: Requirement Detail Inspector */}
-            <div className="flex-1 flex flex-col bg-[#000000] overflow-y-auto p-6">
+            <div className="flex-1 flex flex-col bg-[#0B0D14] overflow-y-auto p-6">
               {selectedRequirement ? (
                 <div className="max-w-3xl w-full space-y-6">
                   {/* Title & Stable Identifier Banner */}
-                  <div className="p-5 rounded-2xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-3">
+                  <div className="p-5 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2.5">
-                        <span className="text-sm font-mono font-bold px-2.5 py-1 rounded-md bg-[#1c1c1c] text-zinc-200 border border-[#2c2c2c]">
+                        <span className="text-sm font-mono font-medium px-2.5 py-1 rounded-md bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]">
                           {selectedRequirement.identifier}
                         </span>
-                        <span className="text-xs font-mono px-2 py-0.5 rounded-md font-semibold uppercase bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded-md font-semibold uppercase bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                           {selectedRequirement.status}
                         </span>
                       </div>
@@ -1019,7 +1030,7 @@ export default function PrdView() {
                             onClick={() =>
                               handleUpdateRequirementStatus(selectedRequirement.id, 'APPROVED')
                             }
-                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold flex items-center space-x-1"
+                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium flex items-center space-x-1"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                             <span>Approve</span>
@@ -1030,7 +1041,7 @@ export default function PrdView() {
                             onClick={() =>
                               handleUpdateRequirementStatus(selectedRequirement.id, 'REVIEW_REQUIRED')
                             }
-                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold flex items-center space-x-1"
+                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium flex items-center space-x-1"
                           >
                             <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                             <span>Request Review</span>
@@ -1039,20 +1050,20 @@ export default function PrdView() {
                       </div>
                     </div>
 
-                    <h2 className="text-xl font-bold text-white">{selectedRequirement.title}</h2>
-                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                    <h2 className="text-xl font-medium text-white">{selectedRequirement.title}</h2>
+                    <p className="text-sm text-[#A3A9B8] leading-relaxed font-sans">
                       {selectedRequirement.description}
                     </p>
                   </div>
 
                   {/* Acceptance Criteria Checklist */}
-                  <div className="p-5 rounded-2xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#1f1f1f]">
-                      <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-                        <CheckSquare className="w-4 h-4 text-zinc-400" />
+                  <div className="p-5 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[rgba(238,240,245,0.08)]">
+                      <span className="text-xs font-medium text-[#A3A9B8] uppercase  flex items-center space-x-1.5">
+                        <CheckSquare className="w-4 h-4 text-[#A3A9B8]" />
                         <span>Acceptance Criteria</span>
                       </span>
-                      <span className="text-xs text-zinc-500 font-mono">
+                      <span className="text-xs text-[#7A8296] font-mono">
                         {selectedRequirement.acceptanceCriteria?.length || 0} items
                       </span>
                     </div>
@@ -1061,10 +1072,10 @@ export default function PrdView() {
                       {selectedRequirement.acceptanceCriteria?.map((criteria, idx) => (
                         <div
                           key={idx}
-                          className="flex items-start space-x-3 p-3 rounded-lg bg-[#141414] border border-[#222222] text-sm text-zinc-200"
+                          className="flex items-start space-x-3 p-3 rounded-lg bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] text-sm text-[#EEF0F5]"
                         >
                           <div className="w-5 h-5 rounded border border-zinc-600 flex items-center justify-center shrink-0 mt-0.5">
-                            <span className="text-xs text-zinc-400 font-mono">{idx + 1}</span>
+                            <span className="text-xs text-[#A3A9B8] font-mono">{idx + 1}</span>
                           </div>
                           <span className="leading-relaxed">{criteria}</span>
                         </div>
@@ -1072,7 +1083,7 @@ export default function PrdView() {
 
                       {(!selectedRequirement.acceptanceCriteria ||
                         selectedRequirement.acceptanceCriteria.length === 0) && (
-                        <p className="text-sm text-zinc-500 italic py-2">
+                        <p className="text-sm text-[#7A8296] italic py-2">
                           No explicit acceptance criteria specified yet.
                         </p>
                       )}
@@ -1081,34 +1092,34 @@ export default function PrdView() {
 
                   {/* Connected Planning Domain Context */}
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-2">
-                      <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-                        <Network className="w-3.5 h-3.5 text-zinc-400" />
+                    <div className="p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-2">
+                      <span className="text-xs font-medium text-[#A3A9B8] uppercase  flex items-center space-x-1.5">
+                        <Network className="w-3.5 h-3.5 text-[#A3A9B8]" />
                         <span>Architecture Linkage</span>
                       </span>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-[#A3A9B8]">
                         Mapped to system architecture components.
                       </p>
                       <button
                         onClick={() => setActiveTab('architecture')}
-                        className="text-xs text-zinc-200 hover:text-white flex items-center space-x-1 font-semibold mt-1"
+                        className="text-xs text-[#EEF0F5] hover:text-white flex items-center space-x-1 font-semibold mt-1"
                       >
                         <span>Inspect in Architecture View</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-2">
-                      <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-                        <CheckSquare className="w-3.5 h-3.5 text-zinc-400" />
+                    <div className="p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-2">
+                      <span className="text-xs font-medium text-[#A3A9B8] uppercase  flex items-center space-x-1.5">
+                        <CheckSquare className="w-3.5 h-3.5 text-[#A3A9B8]" />
                         <span>Implementation Tracking</span>
                       </span>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-[#A3A9B8]">
                         Linked tasks and verified milestone delivery.
                       </p>
                       <button
                         onClick={() => setActiveTab('tasks')}
-                        className="text-xs text-zinc-200 hover:text-white flex items-center space-x-1 font-semibold mt-1"
+                        className="text-xs text-[#EEF0F5] hover:text-white flex items-center space-x-1 font-semibold mt-1"
                       >
                         <span>View Linked Tasks</span>
                         <ArrowRight className="w-3 h-3" />
@@ -1117,8 +1128,8 @@ export default function PrdView() {
                   </div>
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 space-y-2">
-                  <ListFilter className="w-8 h-8 text-zinc-600" />
+                <div className="flex-1 flex flex-col items-center justify-center text-[#7A8296] space-y-2">
+                  <ListFilter className="w-8 h-8 text-[#7A8296]" />
                   <p className="text-sm">Select a requirement from the list to inspect</p>
                 </div>
               )}
@@ -1128,7 +1139,7 @@ export default function PrdView() {
 
         {/* MODE 3: VISUAL PRD MAP */}
         {activeMode === 'map' && (
-          <div className="flex-1 relative w-full h-full bg-[#000000]">
+          <div className="flex-1 relative w-full h-full bg-[#0B0D14]">
             {mapNodes.length === 0 ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/10">
@@ -1137,16 +1148,16 @@ export default function PrdView() {
                 <h3 className="text-lg font-semibold text-white mb-2">
                   No PRD Lineage Map Yet
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mb-5 leading-relaxed">
+                <p className="text-xs text-[#A3A9B8] max-w-md mb-5 leading-relaxed">
                   Generate your project specification with Gemini to automatically construct the Problem → Users → Capabilities → Requirements lineage graph.
                 </p>
                 <button
                   onClick={() => setIsSketchModalOpen(true)}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-bold text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-medium text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-colors duration-150 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Activate AI Generator</span>
-                  <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/25 rounded text-black/90 font-bold ml-1">
+                  <kbd className="px-1.5 py-0.5 text-xs font-mono bg-black/25 rounded text-black/90 font-medium ml-1">
                     ⌘K
                   </kbd>
                 </button>
@@ -1158,22 +1169,22 @@ export default function PrdView() {
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 fitView
-                className="bg-[#000000]"
+                className="bg-[#0B0D14]"
               >
                 <Background color="#222222" gap={20} size={1} />
-                <Controls className="bg-[#121212] border border-[#262626] text-zinc-300 fill-zinc-300" />
+                <Controls className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] text-[#A3A9B8] fill-zinc-300" />
               </ReactFlow>
             )}
 
             {/* Map Legend Overlay */}
             {mapNodes.length > 0 && (
               <>
-                <div className="absolute top-4 left-4 p-3 rounded-xl bg-[#0e0e0e]/90 border border-[#222222] backdrop-blur-md text-xs space-y-1.5 pointer-events-none select-none z-10">
-                  <div className="font-bold text-white flex items-center space-x-1.5">
-                    <Network className="w-3.5 h-3.5 text-zinc-300" />
+                <div className="absolute top-4 left-4 p-3 rounded-xl bg-[#11141C]/90 border border-[rgba(238,240,245,0.12)] backdrop-blur-md text-xs space-y-1.5 pointer-events-none select-none z-10">
+                  <div className="font-medium text-white flex items-center space-x-1.5">
+                    <Network className="w-3.5 h-3.5 text-[#A3A9B8]" />
                     <span>Visual PRD Lineage</span>
                   </div>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[#A3A9B8]">
                     Problem Statement → Users → Features → Requirements (FR-xxx)
                   </p>
                 </div>
@@ -1182,10 +1193,10 @@ export default function PrdView() {
                   <button
                     onClick={handleRefreshDiagram}
                     disabled={isRefreshing}
-                    className="px-3 py-1.5 rounded-xl bg-[#0e0e0e]/90 hover:bg-[#1a1a1a] border border-[#262626] backdrop-blur-md text-xs font-semibold text-zinc-300 hover:text-white flex items-center space-x-1.5 shadow-lg transition-all disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-xl bg-[#11141C]/90 hover:bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] backdrop-blur-md text-xs font-semibold text-[#A3A9B8] hover:text-white flex items-center space-x-1.5 shadow-lg transition-colors duration-150 disabled:opacity-50"
                     title="Reload and re-render PRD lineage diagram"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${isRefreshing ? 'animate-spin text-emerald-400' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#A3A9B8] ${isRefreshing ? 'animate-spin text-emerald-400' : ''}`} />
                     <span>Refresh Diagram</span>
                   </button>
                 </div>
@@ -1198,15 +1209,15 @@ export default function PrdView() {
       {/* Modal: Create Requirement */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-          <div className="bg-[#0e0e0e] border border-[#262626] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
-              <div className="flex items-center space-x-2 text-sm font-bold text-white">
-                <Plus className="w-4 h-4 text-zinc-300" />
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+            <div className="flex items-center justify-between pb-3 border-b border-[rgba(238,240,245,0.12)]">
+              <div className="flex items-center space-x-2 text-sm font-medium text-white">
+                <Plus className="w-4 h-4 text-[#A3A9B8]" />
                 <span>Create New Requirement</span>
               </div>
               <button
                 onClick={() => setIsCreateModalOpen(false)}
-                className="text-zinc-400 hover:text-white text-sm"
+                className="text-[#A3A9B8] hover:text-white text-sm"
               >
                 ✕
               </button>
@@ -1214,7 +1225,7 @@ export default function PrdView() {
 
             <form onSubmit={handleCreateRequirement} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold uppercase text-zinc-400 mb-1">
+                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
                   Title
                 </label>
                 <input
@@ -1223,18 +1234,18 @@ export default function PrdView() {
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Realtime Collaborative Canvas"
                   required
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-zinc-400 mb-1">
+                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
                   Priority
                 </label>
                 <select
                   value={newPriority}
                   onChange={(e) => setNewPriority(e.target.value as any)}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400"
                 >
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
@@ -1244,7 +1255,7 @@ export default function PrdView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-zinc-400 mb-1">
+                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
                   Description
                 </label>
                 <textarea
@@ -1253,12 +1264,12 @@ export default function PrdView() {
                   placeholder="Detailed specification of what must be built and why..."
                   required
                   rows={3}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400 resize-none"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-400 resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-zinc-400 mb-1">
+                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
                   Acceptance Criteria (One per line)
                 </label>
                 <textarea
@@ -1266,22 +1277,22 @@ export default function PrdView() {
                   onChange={(e) => setNewCriteriaText(e.target.value)}
                   placeholder="Must support multiplayer cursors&#10;Must persist canvas state with debouncing&#10;Must survive network disconnects"
                   rows={3}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-400 resize-none font-mono"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-400 resize-none font-mono"
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#222222] flex justify-end space-x-2">
+              <div className="pt-3 border-t border-[rgba(238,240,245,0.12)] flex justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-[#1a1a1a] hover:bg-[#242424] text-xs font-semibold text-zinc-300"
+                  className="px-4 py-2 rounded-lg bg-[#1A1E28] hover:bg-[#232836] text-xs font-semibold text-[#A3A9B8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingReq || !newTitle.trim() || !newDesc.trim()}
-                  className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white shadow-md disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white shadow-md disabled:opacity-50"
                 >
                   {isSubmittingReq ? 'Creating...' : 'Create Requirement'}
                 </button>
@@ -1294,28 +1305,28 @@ export default function PrdView() {
       {/* Modal: AI "What are we building today?" Generator */}
       {isSketchModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 select-none animate-fade-in">
-          <div className="bg-[#0c0c0c] border border-emerald-500/30 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl shadow-emerald-950/40 relative">
-            <div className="flex items-center justify-between pb-4 border-b border-[#222222]">
+          <div className="bg-[#11141C] border border-emerald-500/30 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl shadow-emerald-950/40 relative">
+            <div className="flex items-center justify-between pb-4 border-b border-[rgba(238,240,245,0.12)]">
               <div className="flex items-center space-x-2.5">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-emerald-400" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white flex items-center space-x-2">
+                  <h2 className="text-sm font-medium text-white flex items-center space-x-2">
                     <span>What are we building today?</span>
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                       Gemini Powered
                     </span>
                   </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    For <span className="text-zinc-200 font-semibold">{activeBand?.name}</span>. Enter a rough sketch, feature wish-list, or user problem.
+                  <p className="text-xs text-[#A3A9B8] mt-0.5">
+                    For <span className="text-[#EEF0F5] font-semibold">{activeBand?.name}</span>. Enter a rough sketch, feature wish-list, or user problem.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => !isGeneratingSketch && setIsSketchModalOpen(false)}
                 disabled={isGeneratingSketch}
-                className="text-zinc-400 hover:text-white text-sm p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors disabled:opacity-30"
+                className="text-[#A3A9B8] hover:text-white text-sm p-1 rounded-lg hover:bg-[#1A1E28] transition-colors disabled:opacity-30"
               >
                 ✕
               </button>
@@ -1323,9 +1334,9 @@ export default function PrdView() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-[#A3A9B8] mb-1.5 flex items-center justify-between">
                   <span>Describe your concept or sketch</span>
-                  <span className="text-[10px] text-zinc-500 font-mono">
+                  <span className="text-xs text-[#7A8296] font-mono">
                     Markdown / Natural language
                   </span>
                 </label>
@@ -1335,14 +1346,14 @@ export default function PrdView() {
                   placeholder="e.g. A real-time crypto portfolio tracker and alert system with wallet connection, automated price divergence alerts, simulated trade backtesting, and Telegram notifications..."
                   rows={6}
                   disabled={isGeneratingSketch}
-                  className="w-full bg-[#141414] border border-[#282828] rounded-xl p-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/30 leading-relaxed resize-none disabled:opacity-50"
+                  className="w-full bg-[#1A1E28] border border-[#282828] rounded-xl p-3.5 text-sm text-[#EEF0F5] placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/30 leading-relaxed resize-none disabled:opacity-50"
                   autoFocus
                 />
               </div>
 
               {/* Quick inspiration chips */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-[#7A8296] uppercase ">
                   Quick Starter Ideas:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1357,7 +1368,7 @@ export default function PrdView() {
                       type="button"
                       disabled={isGeneratingSketch}
                       onClick={() => setSketchInput(idea)}
-                      className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#2a2a2a] hover:border-emerald-500/40 text-[11px] text-zinc-300 hover:text-white transition-all text-left truncate max-w-full"
+                      className="px-2.5 py-1 rounded-lg bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] hover:border-emerald-500/40 text-xs text-[#A3A9B8] hover:text-white transition-colors duration-150 text-left truncate max-w-full"
                     >
                       {idea}
                     </button>
@@ -1371,12 +1382,12 @@ export default function PrdView() {
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-[#141414] border border-[#222222] text-xs text-zinc-400 space-y-1">
-                <div className="font-semibold text-zinc-300 flex items-center space-x-1.5">
+              <div className="p-3 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] text-xs text-[#A3A9B8] space-y-1">
+                <div className="font-semibold text-[#A3A9B8] flex items-center space-x-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   <span>What Gemini will generate for you:</span>
                 </div>
-                <ul className="grid grid-cols-2 gap-1.5 text-[11px] pt-1 pl-4 list-disc text-zinc-400">
+                <ul className="grid grid-cols-2 gap-1.5 text-xs pt-1 pl-4 list-disc text-[#A3A9B8]">
                   <li>Structured PRD (Problem, Audience, Scope)</li>
                   <li>Living Requirements Table (FR-001..FR-005)</li>
                   <li>Visual PRD Lineage Graph</li>
@@ -1385,9 +1396,9 @@ export default function PrdView() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#222222] flex items-center justify-between">
-              <span className="text-[11px] text-zinc-500 flex items-center space-x-1">
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#181818] border border-[#2a2a2a] rounded text-zinc-400">
+            <div className="pt-3 border-t border-[rgba(238,240,245,0.12)] flex items-center justify-between">
+              <span className="text-xs text-[#7A8296] flex items-center space-x-1">
+                <kbd className="px-1.5 py-0.5 text-xs font-mono bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded text-[#A3A9B8]">
                   ESC
                 </kbd>
                 <span>to cancel</span>
@@ -1398,7 +1409,7 @@ export default function PrdView() {
                   type="button"
                   onClick={() => setIsSketchModalOpen(false)}
                   disabled={isGeneratingSketch}
-                  className="px-4 py-2 rounded-lg bg-[#181818] hover:bg-[#222222] text-xs font-semibold text-zinc-300 disabled:opacity-40"
+                  className="px-4 py-2 rounded-lg bg-[#1A1E28] hover:bg-[#232836] text-xs font-semibold text-[#A3A9B8] disabled:opacity-40"
                 >
                   Cancel
                 </button>
@@ -1406,7 +1417,7 @@ export default function PrdView() {
                   type="button"
                   onClick={handleGenerateFromSketch}
                   disabled={isGeneratingSketch || !sketchInput.trim()}
-                  className="px-5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-bold text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 disabled:opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="px-5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-medium text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 disabled:opacity-40 transition-colors duration-150 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   {isGeneratingSketch ? (
                     <>

@@ -5,12 +5,15 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { ChatService } from './chat.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller()
+@UseGuards(BandMemberGuard)
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 

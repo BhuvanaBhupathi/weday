@@ -8,6 +8,7 @@ import {
   User as UserIcon,
   Trash2,
   AlertTriangle,
+  X,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
 import { api } from '../../lib/api';
@@ -110,8 +111,8 @@ export default function ServerRail() {
   return (
     <>
       <nav
-        aria-label="Servers"
-        className="w-[68px] bg-[#000000] border-r border-[#1a1a1a] flex flex-col items-center py-3 shrink-0 select-none z-40 h-full overflow-hidden"
+        aria-label="Workspaces"
+        className="w-16 bg-[#07080D] border-r border-[rgba(238,240,245,0.08)] flex flex-col items-center py-3 shrink-0 select-none z-40 h-full overflow-hidden"
       >
         {/* Direct Messages & Home Icon */}
         <div
@@ -121,11 +122,11 @@ export default function ServerRail() {
         >
           {/* Active Indicator Pill */}
           <div
-            className={`server-pill transition-all duration-200 ${
+            className={`server-pill ${
               isHomeView
-                ? 'h-10 opacity-100 bg-white'
+                ? 'h-8 opacity-100 bg-[#EEF0F5]'
                 : hoveredId === 'home'
-                ? 'h-5 opacity-100 bg-white/70'
+                ? 'h-4 opacity-100 bg-[#A3A9B8]'
                 : 'h-0 opacity-0'
             }`}
           />
@@ -133,29 +134,28 @@ export default function ServerRail() {
           <button
             onClick={() => setIsHomeView(true)}
             title="Crewmates"
-            className={`w-12 h-12 flex items-center justify-center transition-all duration-200 ${
+            className={`w-11 h-11 flex items-center justify-center transition-[border-radius,background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] border ${
               isHomeView
-                ? 'rounded-2xl bg-[#262626] text-white ring-1 ring-[#3b3b3b]'
-                : 'rounded-[24px] bg-[#0f0f0f] text-neutral-300 hover:rounded-2xl hover:bg-[#1a1a1a] hover:text-white'
+                ? 'rounded-xl bg-[#1A1E28] text-[#EEF0F5] border-[rgba(238,240,245,0.16)]'
+                : 'rounded-2xl bg-[#11141C] text-[#A3A9B8] border-transparent hover:rounded-xl hover:bg-[#1A1E28] hover:text-[#EEF0F5]'
             }`}
           >
-            <div className="flex items-center space-x-0.5">
-              <span className="font-inconsolata font-black text-2xl tracking-tighter text-white">WE</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C4B5FD] shadow-[0_0_8px_#C4B5FD] mt-1" />
-            </div>
+            <span className="font-mono font-semibold text-base tracking-tight text-[#EEF0F5]">
+              WE
+            </span>
           </button>
 
           {/* Tooltip */}
-          <div className="absolute left-[76px] px-3 py-1.5 rounded-md bg-[#141414] text-white text-[13px] font-semibold whitespace-nowrap shadow-2xl border border-[#2a2a2a] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+          <div className="absolute left-[72px] px-3 py-1.5 rounded-lg bg-[#11141C] text-[#EEF0F5] text-xs font-medium whitespace-nowrap shadow-xl border border-[rgba(238,240,245,0.1)] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 z-50">
             Crewmates
           </div>
         </div>
 
-        {/* Divider below "fri" logo */}
-        <div className="w-8 h-[2px] bg-[#1f1f1f] rounded my-2 shrink-0" />
+        {/* Divider */}
+        <div className="w-8 h-px bg-[rgba(238,240,245,0.08)] my-3 shrink-0" />
 
         {/* Bands List */}
-        <div className="flex-1 w-full flex flex-col items-center space-y-2 overflow-y-auto no-scrollbar">
+        <div className="flex-1 w-full flex flex-col items-center gap-2 overflow-y-auto no-scrollbar">
           {bands.map((b) => {
             const isActive = !isHomeView && activeBand?.id === b.id;
             const isHovered = hoveredId === b.id;
@@ -170,31 +170,31 @@ export default function ServerRail() {
               >
                 {/* Active Indicator Pill */}
                 <div
-                  className={`server-pill transition-all duration-200 ${
+                  className={`server-pill ${
                     isActive
-                      ? 'h-10 opacity-100 bg-white'
+                      ? 'h-8 opacity-100 bg-[#3B82F6]'
                       : isHovered
-                      ? 'h-5 opacity-100 bg-white/70'
+                      ? 'h-4 opacity-100 bg-[#A3A9B8]'
                       : 'h-0 opacity-0'
                   }`}
                 />
 
                 <button
                   onClick={() => setActiveBand(b)}
-                  className={`w-12 h-12 flex items-center justify-center font-bold text-sm transition-all duration-200 ${
+                  className={`w-11 h-11 flex items-center justify-center font-medium text-sm tabular-nums transition-[border-radius,background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] border ${
                     isActive
-                      ? 'rounded-2xl bg-[#222222] text-white ring-1 ring-purple-500/40 shadow-sm'
-                      : 'rounded-[24px] bg-[#0f0f0f] text-neutral-300 hover:rounded-2xl hover:bg-[#1a1a1a] hover:text-white'
+                      ? 'rounded-xl bg-[#1A1E28] text-[#EEF0F5] border-[#3B82F6]/50'
+                      : 'rounded-2xl bg-[#11141C] text-[#A3A9B8] border-transparent hover:rounded-xl hover:bg-[#1A1E28] hover:text-[#EEF0F5]'
                   }`}
                 >
                   {initials}
                 </button>
 
                 {/* Tooltip & Actions */}
-                <div className="absolute left-[76px] px-3 py-2 rounded-xl bg-[#141414] text-white text-[13px] font-semibold whitespace-nowrap shadow-2xl border border-[#2a2a2a] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 flex items-center space-x-3">
+                <div className="absolute left-[72px] px-3 py-2 rounded-xl bg-[#11141C] text-[#EEF0F5] text-xs font-medium whitespace-nowrap shadow-xl border border-[rgba(238,240,245,0.1)] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150 z-50 flex items-center gap-3">
                   <div>
-                    <p className="font-bold text-white">{b.name}</p>
-                    <p className="text-xs text-neutral-400 font-mono font-normal">Join Code: {b.joinCode}</p>
+                    <p className="font-medium text-[#EEF0F5]">{b.name}</p>
+                    <p className="text-xs text-[#7A8296] font-mono tabular-nums">Join code {b.joinCode}</p>
                   </div>
                   {b.slug !== 'friday-core' && b.slug !== 'weday-core' && b.name.toLowerCase() !== 'friday core' && b.name.toLowerCase() !== 'weday core' && (
                     <button
@@ -202,10 +202,10 @@ export default function ServerRail() {
                         e.stopPropagation();
                         setBandToDelete(b);
                       }}
-                      className="p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
-                      title="Delete this Band"
+                      className="p-1 rounded-md text-[#7A8296] hover:text-[#E5484D] hover:bg-[#E5484D]/10 transition-colors duration-150"
+                      title="Delete project"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
@@ -217,13 +217,13 @@ export default function ServerRail() {
           <div className="relative group flex items-center justify-center w-full">
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              title="Create a Band"
-              className="w-12 h-12 rounded-[24px] bg-[#0f0f0f] text-neutral-400 hover:rounded-2xl hover:bg-[#1c1c1c] hover:text-white flex items-center justify-center transition-all duration-200"
+              title="Create project"
+              className="w-11 h-11 rounded-2xl bg-[#11141C] text-[#7A8296] hover:rounded-xl hover:bg-[#1A1E28] hover:text-[#EEF0F5] flex items-center justify-center transition-[border-radius,background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <div className="absolute left-[76px] px-3 py-1.5 rounded-md bg-[#141414] text-white text-[13px] font-semibold whitespace-nowrap shadow-2xl border border-[#2a2a2a] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Create New Band
+            <div className="absolute left-[72px] px-3 py-1.5 rounded-lg bg-[#11141C] text-[#EEF0F5] text-xs font-medium whitespace-nowrap shadow-xl border border-[rgba(238,240,245,0.1)] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 z-50">
+              New project
             </div>
           </div>
 
@@ -231,36 +231,36 @@ export default function ServerRail() {
           <div className="relative group flex items-center justify-center w-full">
             <button
               onClick={() => setIsJoinModalOpen(true)}
-              title="Join a Band"
-              className="w-12 h-12 rounded-[24px] bg-[#0f0f0f] text-neutral-400 hover:rounded-2xl hover:bg-[#1c1c1c] hover:text-white flex items-center justify-center transition-all duration-200"
+              title="Join project"
+              className="w-11 h-11 rounded-2xl bg-[#11141C] text-[#7A8296] hover:rounded-xl hover:bg-[#1A1E28] hover:text-[#EEF0F5] flex items-center justify-center transition-[border-radius,background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
             >
-              <KeyRound className="w-4 h-4" />
+              <KeyRound className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <div className="absolute left-[76px] px-3 py-1.5 rounded-md bg-[#141414] text-white text-[13px] font-semibold whitespace-nowrap shadow-2xl border border-[#2a2a2a] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Join Band with Code
+            <div className="absolute left-[72px] px-3 py-1.5 rounded-lg bg-[#11141C] text-[#EEF0F5] text-xs font-medium whitespace-nowrap shadow-xl border border-[rgba(238,240,245,0.1)] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 z-50">
+              Join with code
             </div>
           </div>
         </div>
 
         {/* User Mini Avatar at bottom */}
         {user && (
-          <div className="pt-2.5 mt-2 border-t border-[#1a1a1a] w-full flex items-center justify-center shrink-0">
+          <div className="pt-3 mt-2 border-t border-[rgba(238,240,245,0.08)] w-full flex items-center justify-center shrink-0">
             <div className="relative group">
               {user.avatarUrl ? (
                 <img
                   src={user.avatarUrl}
                   alt={user.displayName}
-                  className="w-10 h-10 rounded-full border border-[#262626] hover:border-[#404040] transition-colors"
+                  className="w-9 h-9 rounded-full border border-[rgba(238,240,245,0.12)]"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-[#171717] flex items-center justify-center text-neutral-300">
-                  <UserIcon className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full bg-[#1A1E28] flex items-center justify-center text-[#A3A9B8]">
+                  <UserIcon className="w-4 h-4" strokeWidth={1.5} />
                 </div>
               )}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#000000]" />
-              <div className="absolute left-[76px] bottom-0 px-3 py-1.5 rounded-md bg-[#141414] text-white text-[13px] font-semibold whitespace-nowrap shadow-2xl border border-[#2a2a2a] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-                <p className="font-bold">{user.displayName}</p>
-                <p className="text-xs text-emerald-400 font-mono">Online</p>
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#4CC38A] border-2 border-[#07080D]" />
+              <div className="absolute left-[72px] bottom-0 px-3 py-1.5 rounded-lg bg-[#11141C] text-[#EEF0F5] text-xs font-medium whitespace-nowrap shadow-xl border border-[rgba(238,240,245,0.1)] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 z-50">
+                <p className="font-medium">{user.displayName}</p>
+                <p className="text-xs text-[#4CC38A] font-mono">Online</p>
               </div>
             </div>
           </div>
@@ -269,60 +269,61 @@ export default function ServerRail() {
 
       {/* Create Band Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md p-6 rounded-2xl bg-[#0e0e0e] border border-[#262626] shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-white mb-1">Create a Band</h3>
-            <p className="text-sm text-neutral-400 mb-4">
-              A Band is a dedicated project workspace for your team, planning artifacts, and code repository.
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md p-6 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-medium text-[#EEF0F5]">Create project</h3>
+              <button type="button" onClick={() => setIsCreateModalOpen(false)} className="p-1 rounded text-[#7A8296] hover:text-white" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8]">
+              A Band is a dedicated project workspace for your specifications, architecture, and repository.
             </p>
 
             {error && (
-              <div className="p-2.5 rounded bg-rose-950/40 border border-rose-800 text-xs text-rose-300">
+              <div className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-xs text-[#E5484D]">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleCreateBand} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1">
-                  Band Name
-                </label>
+                <label className="block text-xs text-[#A3A9B8] mb-1">Project name</label>
                 <input
                   type="text"
                   value={newBandName}
                   onChange={(e) => setNewBandName(e.target.value)}
-                  placeholder="e.g. Phoenix Engine"
-                  className="w-full bg-[#141414] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-400"
+                  placeholder="Phoenix Engine"
+                  className="w-full bg-[#0B0D14] border border-[rgba(238,240,245,0.1)] rounded-lg px-3 py-2 text-xs text-[#EEF0F5] placeholder-[#7A8296] focus:outline-none focus:border-[#3B82F6]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1">
-                  Description
-                </label>
+                <label className="block text-xs text-[#A3A9B8] mb-1">Description</label>
                 <textarea
                   value={newBandDesc}
                   onChange={(e) => setNewBandDesc(e.target.value)}
-                  placeholder="What is this project building?"
-                  className="w-full bg-[#141414] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-400 h-20 resize-none"
+                  placeholder="What does this project build?"
+                  className="w-full bg-[#0B0D14] border border-[rgba(238,240,245,0.1)] rounded-lg px-3 py-2 text-xs text-[#EEF0F5] placeholder-[#7A8296] focus:outline-none focus:border-[#3B82F6] h-20 resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-sm text-neutral-400 hover:text-white"
+                  className="h-8 px-3 rounded-lg text-xs text-[#A3A9B8] hover:text-[#EEF0F5]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-1.5 rounded-lg bg-neutral-100 hover:bg-white text-sm font-semibold text-black transition-colors"
+                  className="h-8 px-4 rounded-lg bg-[#EEF0F5] hover:bg-white text-xs font-medium text-[#0B0D14] transition-colors duration-150"
                 >
-                  {loading ? 'Creating...' : 'Create Band'}
+                  {loading ? 'Creating...' : 'Create project'}
                 </button>
               </div>
             </form>
@@ -332,15 +333,20 @@ export default function ServerRail() {
 
       {/* Join Band Modal */}
       {isJoinModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm p-6 rounded-2xl bg-[#0e0e0e] border border-[#262626] shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-white mb-1">Join a Band</h3>
-            <p className="text-sm text-neutral-400 mb-4">
-              Enter the unique join code provided by the Band lead.
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm p-6 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-medium text-[#EEF0F5]">Join project</h3>
+              <button type="button" onClick={() => setIsJoinModalOpen(false)} className="p-1 rounded text-[#7A8296] hover:text-white" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8]">
+              Enter the invite code shared by a team lead.
             </p>
 
             {error && (
-              <div className="p-2.5 rounded bg-rose-950/40 border border-rose-800 text-xs text-rose-300">
+              <div className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-xs text-[#E5484D]">
                 {error}
               </div>
             )}
@@ -350,25 +356,25 @@ export default function ServerRail() {
                 type="text"
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(e.target.value)}
-                placeholder="e.g. A0E3-SVY9"
-                className="w-full bg-[#141414] border border-[#262626] rounded-lg px-3 py-2 text-base font-mono tracking-wider text-center text-white uppercase placeholder-neutral-500 focus:outline-none focus:border-neutral-400"
+                placeholder="A0E3-SVY9"
+                className="w-full bg-[#0B0D14] border border-[rgba(238,240,245,0.1)] rounded-lg px-3 py-2 text-sm font-mono tracking-wider text-center text-[#EEF0F5] uppercase placeholder-[#7A8296] focus:outline-none focus:border-[#3B82F6]"
                 required
               />
 
-              <div className="flex items-center justify-end space-x-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsJoinModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-sm text-neutral-400 hover:text-white"
+                  className="h-8 px-3 rounded-lg text-xs text-[#A3A9B8] hover:text-[#EEF0F5]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-1.5 rounded-lg bg-neutral-100 hover:bg-white text-sm font-semibold text-black transition-colors"
+                  className="h-8 px-4 rounded-lg bg-[#EEF0F5] hover:bg-white text-xs font-medium text-[#0B0D14] transition-colors duration-150"
                 >
-                  {loading ? 'Joining...' : 'Join Band'}
+                  {loading ? 'Joining...' : 'Join project'}
                 </button>
               </div>
             </form>
@@ -378,29 +384,29 @@ export default function ServerRail() {
 
       {/* Delete Band Confirmation Modal */}
       {bandToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-          <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shrink-0">
-                <AlertTriangle className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/25 flex items-center justify-center text-[#E5484D] shrink-0">
+                <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Delete Band</h3>
-                <p className="text-xs text-zinc-400">This action cannot be undone.</p>
+                <h3 className="text-base font-medium text-[#EEF0F5]">Delete project</h3>
+                <p className="text-xs text-[#7A8296]">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              Are you sure you want to permanently delete <strong className="text-white">{bandToDelete.name}</strong>? All associated PRDs, requirements, stage canvases, tasks, and discussions will be removed.
+            <p className="text-sm text-[#A3A9B8] leading-relaxed">
+              Permanently delete <strong className="text-[#EEF0F5] font-medium">{bandToDelete.name}</strong> and all associated artifacts?
             </p>
 
             {deleteError && (
-              <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800 text-xs text-rose-300">
+              <div className="p-3 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-xs text-[#E5484D]">
                 {deleteError}
               </div>
             )}
 
-            <div className="flex items-center justify-end space-x-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => {
@@ -408,7 +414,7 @@ export default function ServerRail() {
                   setDeleteError(null);
                 }}
                 disabled={isDeletingBand}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white border border-[#222222] hover:bg-[#181818] transition-colors"
+                className="h-8 px-3 rounded-lg text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] border border-[rgba(238,240,245,0.1)] hover:bg-[#1A1E28]"
               >
                 Cancel
               </button>
@@ -416,10 +422,10 @@ export default function ServerRail() {
                 type="button"
                 onClick={() => handleDeleteBand(bandToDelete.id)}
                 disabled={isDeletingBand}
-                className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-md flex items-center space-x-1.5 disabled:opacity-50"
+                className="h-8 px-4 rounded-lg bg-[#E5484D] hover:bg-[#DC2626] text-white text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{isDeletingBand ? 'Deleting...' : 'Delete Band'}</span>
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>{isDeletingBand ? 'Deleting...' : 'Delete project'}</span>
               </button>
             </div>
           </div>

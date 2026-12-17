@@ -6,14 +6,17 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { ConcernStatus } from '@prisma/client';
 import { ConcernsService } from './concerns.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 import { CreateConcernDto, UpdateConcernStatusDto } from './dto/concern.dto';
 
 @Controller('bands/:bandId/concerns')
+@UseGuards(BandMemberGuard)
 export class ConcernsController {
   constructor(private readonly concernsService: ConcernsService) {}
 

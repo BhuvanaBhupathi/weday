@@ -1,26 +1,25 @@
 import type { Metadata } from 'next';
-import { Inter, Inconsolata } from 'next/font/google';
+import { Inter, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
-  weight: ['400'],
+  weight: ['400', '500', '600'],
   variable: '--font-inter',
   display: 'swap',
 });
 
-const inconsolata = Inconsolata({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['200', '300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-inconsolata',
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'WEday - Collaborative Software Development Workspace(week end day)',
+  title: 'WEday — Collaborative Software Engineering Workspace',
   description:
-    'Connect project planning, visual design, architecture, code discussions, and GitHub workflows in one persistent environment.',
+    'Connect requirements, system architecture, source code, CI tests, and GitHub workflows in one workspace.',
 };
 
 export default function RootLayout({
@@ -29,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark h-full ${inter.variable} ${inconsolata.variable}`}>
-      <body className="h-full w-full bg-[#030509] text-slate-100 antialiased font-sans select-none overflow-x-hidden">
+    <html lang="en" className={`dark h-full ${inter.variable} ${ibmPlexMono.variable}`}>
+      <body className="h-full w-full bg-[#0B0D14] text-[#EEF0F5] antialiased font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

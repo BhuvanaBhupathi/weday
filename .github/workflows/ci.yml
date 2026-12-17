@@ -1,0 +1,106 @@
+name: WEday CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @friday/backend exec prisma generate
+      - run: pnpm --filter @friday/backend type-check
+      - run: pnpm --filter @friday/backend test
+      - run: pnpm --filter @friday/backend build
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Build Frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000/api
+          NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+        run: pnpm --filter frontend build
+
+  e2e-playwright:
+    needs: [backend-checks, frontend-build]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: friday
+          POSTGRES_PASSWORD: friday_dev_password
+          POSTGRES_DB: friday_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U friday -d friday_dev"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://friday:friday_dev_password@localhost:5432/friday_dev
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci_test_jwt_secret_minimum_32_characters_long_key
+      TOKEN_ENCRYPTION_KEY: ci_test_encryption_key_32_characters_long
+      FRONTEND_URL: http://localhost:3001
+      BACKEND_URL: http://localhost:4000
+      PORT: 4000
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @friday/backend exec prisma migrate deploy
+      - run: pnpm --filter @friday/backend exec prisma generate
+      - run: pnpm --filter @friday/backend build
+      - run: pnpm exec playwright install chromium
+      - name: Start Backend & Frontend and Run Playwright E2E
+        run: |
+          node backend/dist/main.js &
+          pnpm --filter frontend exec next dev -p 3001 &
+          npx wait-on http://localhost:4000/health http://localhost:3001 --timeout 60000 || sleep 10
+          pnpm exec playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-failure-artifacts
+          path: test-results/

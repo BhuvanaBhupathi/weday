@@ -1,10 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  Users,
-  Palette,
-} from 'lucide-react';
+import { Palette, Users, X } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
 import { api } from '../../lib/api';
 import {
@@ -23,11 +20,10 @@ export default function CrewPanel({ width }: CrewPanelProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isUpdatingColor, setIsUpdatingColor] = useState(false);
 
-  // Signature color lookup: userId → band-scoped color (with deterministic fallback)
   const colorMap = colorMapFromMembers(members);
   const myMembership = members.find((m) => m.user?.id === user?.id);
   const myColor =
-    myMembership?.signatureColor || (user ? fallbackSignatureColor(user.id) : '#9775fa');
+    myMembership?.signatureColor || (user ? fallbackSignatureColor(user.id) : '#3B82F6');
 
   useEffect(() => {
     if (!activeBand) return;
@@ -63,237 +59,152 @@ export default function CrewPanel({ width }: CrewPanelProps) {
     }
   }
 
-  // Group members by role
   const leads = members.filter((m) => m.role === 'CREW_LEAD' || m.role === 'ADMIN');
   const engineers = members.filter((m) => m.role === 'MEMBER' || m.role === 'ENGINEER');
   const clients = members.filter((m) => m.role === 'CLIENT');
 
+  function renderMemberRow(m: any, roleLabel: string) {
+    const color = colorMap[m.user?.id] || '#3B82F6';
+    const isMe = m.user?.id === user?.id;
+    return (
+      <div
+        key={m.id}
+        onClick={() => handleStartDmWithMember(m.user)}
+        className="px-2.5 py-2 rounded-lg hover:bg-[#11141C] flex items-center gap-2.5 cursor-pointer transition-colors duration-150"
+      >
+        <div className="relative shrink-0">
+          <img
+            src={
+              m.user?.avatarUrl ||
+              `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(m.user?.displayName || m.user?.username || 'U')}`
+            }
+            alt={m.user?.displayName || 'Member'}
+            className="w-8 h-8 rounded-full border border-[rgba(238,240,245,0.12)] object-cover"
+          />
+          <span
+            className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#07080D]"
+            style={{ backgroundColor: color }}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="text-xs font-medium text-[#EEF0F5] truncate">{m.user?.displayName}</p>
+            {isMe && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsPickerOpen((v) => !v);
+                }}
+                className="shrink-0 p-0.5 rounded hover:bg-[#1A1E28] transition-colors duration-150"
+                title="Change signature color"
+              >
+                <span
+                  className="block w-2.5 h-2.5 rounded-full border border-[rgba(238,240,245,0.3)]"
+                  style={{ backgroundColor: color }}
+                />
+              </button>
+            )}
+          </div>
+          <p className="text-xs text-[#7A8296] truncate">{roleLabel}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <aside
       style={{ width: width ? `${width}px` : undefined }}
-      className="w-64 bg-[#080808] border-l border-[#1a1a1a] flex flex-col shrink-0 select-none overflow-hidden"
+      className="w-64 bg-[#07080D] border-l border-[rgba(238,240,245,0.08)] flex flex-col shrink-0 select-none overflow-hidden"
     >
-      {/* Header: Crew */}
-      <div className="h-12 border-b border-[#1a1a1a] px-3 flex items-center bg-[#0e0e0e] shrink-0">
-        <div className="flex items-center space-x-1.5 text-zinc-300">
-          <Users className="w-4 h-4" />
-          <span className="text-xs font-semibold">Crew ({members.length || 1})</span>
+      {/* Header */}
+      <div className="h-14 border-b border-[rgba(238,240,245,0.08)] px-4 flex items-center bg-[#07080D] shrink-0">
+        <div className="flex items-center gap-2 text-[#EEF0F5]">
+          <Users className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+          <span className="text-xs font-medium tabular-nums">
+            Team ({members.length || 1})
+          </span>
         </div>
       </div>
 
-      {/* CREW MEMBERS */}
-      <div className="flex-1 p-3 overflow-y-auto space-y-4">
-          {/* Leads */}
-          <div className="space-y-1.5">
-            <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block px-1">
-              Crew Leads — {leads.length > 0 ? leads.length : 1}
-            </span>
-            {leads.length > 0 ? (
-              leads.map((m) => {
-                const color = colorMap[m.user?.id] || '#9775fa';
-                const isMe = m.user?.id === user?.id;
-                return (
-                <div
-                  key={m.id}
-                  onClick={() => handleStartDmWithMember(m.user)}
-                  className="px-2.5 py-2 rounded-lg hover:bg-[#161616] flex items-center space-x-2.5 cursor-pointer group transition-colors"
-                >
-                  <div className="relative shrink-0">
-                    <img
-                      src={m.user?.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${m.user?.username}`}
-                      alt={m.user?.displayName}
-                      className="w-8 h-8 rounded-full border-2"
-                      style={{ borderColor: color }}
-                    />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#080808]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center space-x-1.5">
-                      <p className="text-sm font-semibold truncate" style={{ color }}>
-                        {m.user?.displayName}
-                      </p>
-                      {isMe && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsPickerOpen((v) => !v);
-                          }}
-                          className="shrink-0 p-0.5 rounded hover:bg-[#222222] transition-colors"
-                          title="Change my signature color"
-                        >
-                          <span
-                            className="block w-3.5 h-3.5 rounded-full border-2 border-[#080808] ring-1 ring-zinc-500"
-                            style={{ backgroundColor: color }}
-                          />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-400 truncate">Core Architect</p>
-                  </div>
+      {/* Crew List */}
+      <div className="flex-1 p-3 overflow-y-auto space-y-6">
+        <div className="space-y-1">
+          <span className="text-xs font-medium text-[#7A8296] block px-2 pb-1 tabular-nums">
+            Leads — {leads.length > 0 ? leads.length : 1}
+          </span>
+          {leads.length > 0 ? (
+            leads.map((m) => renderMemberRow(m, 'Project lead'))
+          ) : (
+            <div className="px-2.5 py-2 rounded-lg hover:bg-[#11141C] flex items-center gap-2.5">
+              <div className="relative shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] flex items-center justify-center text-xs font-mono text-[#EEF0F5]">
+                  {(user?.displayName || user?.username || 'A').slice(0, 2).toUpperCase()}
                 </div>
-                );
-              })
-            ) : (
-              <div className="px-2.5 py-2 rounded-lg hover:bg-[#161616] flex items-center space-x-2.5 cursor-pointer">
-                <div className="relative shrink-0">
-                  <img
-                    src={user?.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=admin`}
-                    alt="Admin"
-                    className="w-8 h-8 rounded-full border border-zinc-700"
-                  />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#080808]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white truncate">{user?.displayName || 'Lead Architect'}</p>
-                  <p className="text-xs text-zinc-400 truncate">Online • Planning</p>
-                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#4CC38A] border-2 border-[#07080D]" />
               </div>
-            )}
-          </div>
-
-          {/* Engineers */}
-          {engineers.length > 0 && (
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block px-1">
-                Engineers — {engineers.length}
-              </span>
-              {engineers.map((m) => {
-                const color = colorMap[m.user?.id] || '#9775fa';
-                const isMe = m.user?.id === user?.id;
-                return (
-                <div
-                  key={m.id}
-                  onClick={() => handleStartDmWithMember(m.user)}
-                  className="px-2.5 py-2 rounded-lg hover:bg-[#161616] flex items-center space-x-2.5 cursor-pointer group transition-colors"
-                >
-                  <div className="relative shrink-0">
-                    <img
-                      src={m.user?.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${m.user?.username}`}
-                      alt={m.user?.displayName}
-                      className="w-8 h-8 rounded-full border-2"
-                      style={{ borderColor: color }}
-                    />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#080808]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center space-x-1.5">
-                      <p className="text-sm font-semibold text-zinc-200 truncate" style={{ color }}>
-                        {m.user?.displayName}
-                      </p>
-                      {isMe && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsPickerOpen((v) => !v);
-                          }}
-                          className="shrink-0 p-0.5 rounded hover:bg-[#222222] transition-colors"
-                          title="Change my signature color"
-                        >
-                          <span
-                            className="block w-3.5 h-3.5 rounded-full border-2 border-[#080808] ring-1 ring-zinc-500"
-                            style={{ backgroundColor: color }}
-                          />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-500 truncate">Engineer</p>
-                  </div>
-                </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Clients */}
-          {clients.length > 0 && (
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block px-1">
-                Clients — {clients.length}
-              </span>
-              {clients.map((m) => {
-                const color = colorMap[m.user?.id] || '#9775fa';
-                const isMe = m.user?.id === user?.id;
-                return (
-                <div
-                  key={m.id}
-                  onClick={() => handleStartDmWithMember(m.user)}
-                  className="px-2.5 py-2 rounded-lg hover:bg-[#161616] flex items-center space-x-2.5 cursor-pointer group transition-colors"
-                >
-                  <div className="relative shrink-0">
-                    <img
-                      src={m.user?.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${m.user?.username}`}
-                      alt={m.user?.displayName}
-                      className="w-8 h-8 rounded-full border-2"
-                      style={{ borderColor: color }}
-                    />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-[#080808]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center space-x-1.5">
-                      <p className="text-sm font-semibold text-zinc-200 truncate" style={{ color }}>
-                        {m.user?.displayName}
-                      </p>
-                      {isMe && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsPickerOpen((v) => !v);
-                          }}
-                          className="shrink-0 p-0.5 rounded hover:bg-[#222222] transition-colors"
-                          title="Change my signature color"
-                        >
-                          <span
-                            className="block w-3.5 h-3.5 rounded-full border-2 border-[#080808] ring-1 ring-zinc-500"
-                            style={{ backgroundColor: color }}
-                          />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-500 truncate">Client Stakeholder</p>
-                  </div>
-                </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Signature color picker (own color) */}
-          {isPickerOpen && (
-            <div className="p-2.5 rounded-lg bg-[#101010] border border-[#2a2a2a] space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-zinc-300 flex items-center space-x-1.5">
-                  <Palette className="w-3.5 h-3.5" />
-                  <span>My signature color</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-[#EEF0F5] truncate">
+                  {user?.displayName || 'Workspace Admin'}
                 </p>
-                <button
-                  onClick={() => setIsPickerOpen(false)}
-                  className="text-zinc-500 hover:text-zinc-300 text-xs"
-                >
-                  ✕
-                </button>
+                <p className="text-xs text-[#7A8296] truncate">Online</p>
               </div>
-              <div className="grid grid-cols-8 gap-1.5">
-                {SIGNATURE_COLOR_PALETTE.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => handlePickSignatureColor(c)}
-                    disabled={isUpdatingColor}
-                    className={`w-6 h-6 rounded-full transition-transform hover:scale-110 disabled:opacity-50 ${
-                      myColor.toLowerCase() === c.toLowerCase()
-                        ? 'ring-2 ring-white ring-offset-2 ring-offset-[#101010]'
-                        : ''
-                    }`}
-                    style={{ backgroundColor: c }}
-                    title={c}
-                  />
-                ))}
-              </div>
-              {isUpdatingColor && (
-                <p className="text-[10px] text-zinc-500">Updating…</p>
-              )}
             </div>
           )}
         </div>
+
+        {engineers.length > 0 && (
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-[#7A8296] block px-2 pb-1 tabular-nums">
+              Engineers — {engineers.length}
+            </span>
+            {engineers.map((m) => renderMemberRow(m, 'Engineer'))}
+          </div>
+        )}
+
+        {clients.length > 0 && (
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-[#7A8296] block px-2 pb-1 tabular-nums">
+              Clients — {clients.length}
+            </span>
+            {clients.map((m) => renderMemberRow(m, 'Client stakeholder'))}
+          </div>
+        )}
+
+        {isPickerOpen && (
+          <div className="p-3 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.1)] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-[#EEF0F5] flex items-center gap-1.5">
+                <Palette className="w-3.5 h-3.5 text-[#7A8296]" strokeWidth={1.5} />
+                <span>Signature color</span>
+              </p>
+              <button
+                onClick={() => setIsPickerOpen(false)}
+                className="text-[#7A8296] hover:text-[#EEF0F5]"
+                aria-label="Close"
+              >
+                <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="grid grid-cols-8 gap-1.5">
+              {SIGNATURE_COLOR_PALETTE.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => handlePickSignatureColor(c)}
+                  disabled={isUpdatingColor}
+                  className={`w-5 h-5 rounded-full transition-opacity duration-150 disabled:opacity-50 ${
+                    myColor.toLowerCase() === c.toLowerCase()
+                      ? 'ring-2 ring-[#EEF0F5] ring-offset-2 ring-offset-[#11141C]'
+                      : ''
+                  }`}
+                  style={{ backgroundColor: c }}
+                  title={c}
+                />
+              ))}
+            </div>
+            {isUpdatingColor && <p className="text-xs text-[#7A8296]">Updating...</p>}
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

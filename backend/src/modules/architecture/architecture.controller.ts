@@ -6,12 +6,15 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { ArchitectureService, type ArchitectureGraphInput, type SaveBoardDto } from './architecture.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('bands/:bandId/architecture')
+@UseGuards(BandMemberGuard)
 export class ArchitectureController {
   constructor(private readonly architectureService: ArchitectureService) {}
 

@@ -5,11 +5,14 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ArtifactType } from '@prisma/client';
 import { ProjectMemoryService, type LinkArtifactsInput } from './project-memory.service';
+import { BandMemberGuard } from '../../common/guards/band-member.guard';
 
 @Controller('bands/:bandId/memory')
+@UseGuards(BandMemberGuard)
 export class ProjectMemoryController {
   constructor(private readonly projectMemoryService: ProjectMemoryService) {}
 

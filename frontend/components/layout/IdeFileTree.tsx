@@ -2,19 +2,28 @@
 
 import React, { useState } from 'react';
 import {
-  Folder,
-  FolderOpen,
-  FileCode,
-  GitBranch,
+  AlertTriangle,
+  Check,
+  CheckSquare,
   ChevronDown,
   ChevronRight,
+  Code2,
   Copy,
-  Check,
+  Cpu,
+  FileCode,
+  FileText,
+  Folder,
+  FolderOpen,
+  GitBranch,
+  Layers,
+  Network,
+  Paintbrush,
+  PenTool,
   RefreshCw,
+  Scale,
   Trash2,
-  AlertTriangle,
 } from 'lucide-react';
-import { useWorkspaceStore } from '../../lib/store';
+import { useWorkspaceStore, WorkspaceTab } from '../../lib/store';
 import { api } from '../../lib/api';
 
 interface FileNode {
@@ -23,6 +32,23 @@ interface FileNode {
   type: 'folder' | 'file';
   children?: FileNode[];
 }
+
+const WORKSPACE_SECTIONS: Array<{
+  id: WorkspaceTab;
+  label: string;
+  icon: (cls: string) => React.ReactNode;
+}> = [
+  { id: 'overview', label: 'Overview', icon: (cls) => <Layers className={cls} strokeWidth={1.5} /> },
+  { id: 'intelligence', label: 'Intelligence hub', icon: (cls) => <Cpu className={cls} strokeWidth={1.5} /> },
+  { id: 'prd', label: 'Requirements', icon: (cls) => <FileText className={cls} strokeWidth={1.5} /> },
+  { id: 'architecture', label: 'Architecture', icon: (cls) => <Network className={cls} strokeWidth={1.5} /> },
+  { id: 'canvas', label: 'Canvas', icon: (cls) => <PenTool className={cls} strokeWidth={1.5} /> },
+  { id: 'stage', label: 'Whiteboard', icon: (cls) => <Paintbrush className={cls} strokeWidth={1.5} /> },
+  { id: 'tasks', label: 'Tasks', icon: (cls) => <CheckSquare className={cls} strokeWidth={1.5} /> },
+  { id: 'decisions', label: 'Decision logs', icon: (cls) => <Scale className={cls} strokeWidth={1.5} /> },
+  { id: 'code', label: 'Code viewer', icon: (cls) => <Code2 className={cls} strokeWidth={1.5} /> },
+  { id: 'traceability', label: 'Git and traceability', icon: (cls) => <GitBranch className={cls} strokeWidth={1.5} /> },
+];
 
 function buildTreeFromGitItems(items: Array<{ path: string; type: 'blob' | 'tree' }>): FileNode[] {
   const root: { [key: string]: any } = {};
@@ -114,7 +140,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
         setIsHomeView(true);
       }
     } catch (err: any) {
-      setDeleteError(err.message || 'Failed to delete band');
+      setDeleteError(err.message || 'Failed to delete project');
     } finally {
       setIsDeleting(false);
     }
@@ -167,7 +193,9 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
     setIsLoadingTree(true);
     try {
       const branch = branchName || selectedBranch || 'main';
-      const items = await api.get(`/github/bands/${activeBand.id}/tree?ref=${encodeURIComponent(branch)}`);
+      const items = await api.get(
+        `/github/bands/${activeBand.id}/tree?ref=${encodeURIComponent(branch)}`,
+      );
       if (Array.isArray(items) && items.length > 0) {
         const built = buildTreeFromGitItems(items);
         setGitTree(built);
@@ -231,30 +259,30 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
         <div key={node.path}>
           <button
             onClick={() => (isFolder ? toggleFolder(node.path) : handleFileClick(node.path))}
-            style={{ paddingLeft: `${depth * 14 + 10}px` }}
-            className={`w-full text-left py-1.5 pr-2.5 flex items-center space-x-2 text-sm transition-colors rounded group ${
+            style={{ paddingLeft: `${depth * 12 + 12}px` }}
+            className={`w-full text-left h-8 pr-3 flex items-center gap-2 text-xs transition-colors duration-150 rounded-md ${
               isSelectedFile
-                ? 'bg-[#222222] text-white font-medium'
-                : 'text-zinc-300 hover:text-white hover:bg-[#151515]'
+                ? 'bg-[#1A1E28] text-[#EEF0F5] font-medium'
+                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#11141C]'
             }`}
           >
             {isFolder ? (
               <>
                 {isExpanded ? (
-                  <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#7A8296] shrink-0" strokeWidth={1.5} />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#7A8296] shrink-0" strokeWidth={1.5} />
                 )}
                 {isExpanded ? (
-                  <FolderOpen className="w-4 h-4 text-zinc-300 shrink-0" />
+                  <FolderOpen className="w-4 h-4 text-[#A3A9B8] shrink-0" strokeWidth={1.5} />
                 ) : (
-                  <Folder className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <Folder className="w-4 h-4 text-[#7A8296] shrink-0" strokeWidth={1.5} />
                 )}
               </>
             ) : (
               <>
-                <span className="w-4" />
-                <FileCode className="w-4 h-4 text-zinc-400 shrink-0 group-hover:text-zinc-200" />
+                <span className="w-3.5 shrink-0" />
+                <FileCode className="w-4 h-4 text-[#7A8296] shrink-0" strokeWidth={1.5} />
               </>
             )}
             <span className="truncate">{node.name}</span>
@@ -271,81 +299,110 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
   return (
     <aside
       style={{ width: width ? `${width}px` : undefined }}
-      className="w-64 bg-[#080808] border-r border-[#1a1a1a] flex flex-col shrink-0 select-none overflow-hidden"
+      className="w-64 bg-[#07080D] border-r border-[rgba(238,240,245,0.08)] flex flex-col shrink-0 select-none overflow-hidden"
     >
-      {/* Band Header */}
-      <div className="h-12 border-b border-[#1a1a1a] px-3.5 flex items-center justify-between bg-[#0e0e0e] shrink-0">
+      {/* Project Header */}
+      <div className="h-14 border-b border-[rgba(238,240,245,0.08)] px-4 flex items-center justify-between bg-[#07080D] shrink-0">
         <div className="min-w-0 flex-1">
-          <h2 className="font-bold text-sm text-white truncate">
-            {activeBand?.name || 'Band Workspace'}
+          <h2 className="font-medium text-sm text-[#EEF0F5] truncate">
+            {activeBand?.name || 'Workspace'}
           </h2>
-          <div className="flex items-center space-x-1.5 mt-0.5">
-            <span className="text-xs text-zinc-400 font-mono">Code: {activeBand?.joinCode}</span>
+          <div className="flex items-center gap-1.5 mt-0.5">
+            <span className="text-xs text-[#7A8296] font-mono tabular-nums">
+              {activeBand?.joinCode}
+            </span>
             <button
               onClick={copyJoinCode}
-              className="text-zinc-400 hover:text-white transition-colors p-0.5"
-              title="Copy Join Code"
+              className="text-[#7A8296] hover:text-[#EEF0F5] transition-colors duration-150 p-0.5"
+              title="Copy invite code"
             >
-              {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              {copiedCode ? (
+                <Check className="w-3.5 h-3.5 text-[#4CC38A]" strokeWidth={1.5} />
+              ) : (
+                <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Delete Band button (for custom bands only, Friday Core protected) */}
         {!isProtectedBand && activeBand && (
           <button
             onClick={() => setIsDeleteModalOpen(true)}
-            className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-950/20 transition-all ml-1 shrink-0"
-            title="Delete this Band"
+            className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#E5484D] hover:bg-[#1A1E28] transition-colors duration-150 ml-2 shrink-0"
+            title="Delete project"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
           </button>
         )}
       </div>
 
-      {/* Repository File Explorer (planning views live in the top navigation) */}
-      <div className="flex-1 overflow-y-auto py-2.5">
-        <div className="border-t border-[#1a1a1a] pt-3">
-          <div className="flex items-center justify-between px-3.5 pb-2">
-            <div className="flex items-center space-x-1.5">
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
-                Repository Files
-              </span>
-              {isLoadingTree && <RefreshCw className="w-3 h-3 text-zinc-500 animate-spin" />}
+      {/* Scrollable Navigation + Repository Tree */}
+      <div className="flex-1 overflow-y-auto px-3 py-4">
+        {/* Primary Workspace Navigation (dense 32px rows, aligned icon column) */}
+        <div>
+          <p className="px-2 pb-2 text-xs font-medium text-[#7A8296]">Workspace</p>
+          <div className="space-y-0.5">
+            {WORKSPACE_SECTIONS.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-[#1A1E28] text-[#EEF0F5] font-medium shadow-[inset_0_1px_0_rgba(238,240,245,0.06)]'
+                      : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#11141C]'
+                  }`}
+                >
+                  <span className="w-4 flex items-center justify-center shrink-0">
+                    {item.icon(`w-4 h-4 ${isActive ? 'text-[#3B82F6]' : 'text-[#7A8296]'}`)}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Repository Explorer Section (24px separation from section above) */}
+        <div className="mt-6 pt-4 border-t border-[rgba(238,240,245,0.08)]">
+          <div className="flex items-center justify-between px-2 pb-2">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-medium text-[#7A8296]">Repository files</span>
+              {isLoadingTree && (
+                <RefreshCw className="w-3.5 h-3.5 text-[#7A8296] animate-spin" strokeWidth={1.5} />
+              )}
             </div>
             {connectedRepo ? (
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-500/20 truncate max-w-[120px] transition-colors"
-                title={`Connected: ${connectedRepo.fullName} (Click to open Git & Traceability)`}
+                className="text-xs font-mono text-[#4CC38A] hover:underline truncate max-w-[110px]"
+                title={connectedRepo.fullName}
               >
                 {connectedRepo.name || connectedRepo.fullName}
               </button>
             ) : (
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-[10px] text-zinc-400 hover:text-white flex items-center space-x-1 transition-colors"
-                title="Connect GitHub App repo"
+                className="text-xs text-[#3B82F6] hover:underline"
               >
-                <GitBranch className="w-3 h-3" />
-                <span>Connect</span>
+                Connect
               </button>
             )}
           </div>
 
-          {/* Branch selector if repo is connected */}
           {connectedRepo && branches.length > 0 && (
-            <div className="px-3 pb-2">
-              <div className="flex items-center justify-between space-x-1.5 bg-[#121212] border border-[#262626] rounded px-2 py-1 text-xs text-zinc-300">
-                <div className="flex items-center space-x-1.5 flex-1 min-w-0">
-                  <GitBranch className="w-3 h-3 text-zinc-400 shrink-0" />
+            <div className="px-1 pb-2">
+              <div className="flex items-center justify-between gap-1.5 bg-[#11141C] border border-[rgba(238,240,245,0.08)] rounded-lg px-2.5 h-8 text-xs text-[#EEF0F5]">
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  <GitBranch className="w-3.5 h-3.5 text-[#7A8296] shrink-0" strokeWidth={1.5} />
                   <select
                     value={selectedBranch}
                     onChange={(e) => handleBranchChange(e.target.value)}
-                    className="bg-transparent text-xs text-zinc-200 outline-none w-full cursor-pointer truncate"
+                    className="bg-transparent text-xs text-[#EEF0F5] outline-none w-full cursor-pointer truncate font-mono"
                   >
                     {branches.map((b) => (
-                      <option key={b.name} value={b.name} className="bg-[#141414] text-zinc-200">
+                      <option key={b.name} value={b.name} className="bg-[#11141C] text-[#EEF0F5]">
                         {b.name}
                       </option>
                     ))}
@@ -353,10 +410,13 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 </div>
                 <button
                   onClick={() => fetchTree()}
-                  className="text-zinc-500 hover:text-white p-0.5 transition-colors"
-                  title="Refresh Repository Files"
+                  className="text-[#7A8296] hover:text-[#EEF0F5] p-0.5 transition-colors duration-150"
+                  title="Refresh repository files"
                 >
-                  <RefreshCw className={`w-3 h-3 ${isLoadingTree ? 'animate-spin' : ''}`} />
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isLoadingTree ? 'animate-spin' : ''}`}
+                    strokeWidth={1.5}
+                  />
                 </button>
               </div>
             </div>
@@ -366,19 +426,18 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
             {connectedRepo && gitTree.length > 0 ? (
               renderTree(gitTree)
             ) : (
-              <div className="px-3 py-4 text-center space-y-2">
-                <GitBranch className="w-5 h-5 text-zinc-700 mx-auto" />
-                <p className="text-xs text-zinc-500">
+              <div className="px-2 py-4 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.06)] space-y-2">
+                <p className="text-xs text-[#A3A9B8]">
                   {connectedRepo
-                    ? 'No files loaded for this branch.'
-                    : 'No repository connected to this Band.'}
+                    ? 'No files loaded for this branch'
+                    : 'No repository linked to this project'}
                 </p>
                 {!connectedRepo && (
                   <button
                     onClick={() => setActiveTab('traceability')}
-                    className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300"
+                    className="text-xs font-medium text-[#3B82F6] hover:underline"
                   >
-                    Connect a GitHub repository →
+                    Link a GitHub repository
                   </button>
                 )}
               </div>
@@ -387,31 +446,31 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
         </div>
       </div>
 
-      {/* Delete Band Confirmation Modal */}
+      {/* Delete Project Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-          <div className="bg-[#0e0e0e] border border-[#2c2c2c] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shrink-0">
-                <AlertTriangle className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/25 flex items-center justify-center text-[#E5484D] shrink-0">
+                <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Delete Band</h3>
-                <p className="text-xs text-zinc-400">This action cannot be undone.</p>
+                <h3 className="text-base font-medium text-[#EEF0F5]">Delete project</h3>
+                <p className="text-xs text-[#7A8296]">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              Are you sure you want to permanently delete <strong className="text-white">{activeBand?.name}</strong>? All associated PRDs, requirements, stage canvases, tasks, and discussions will be deleted.
+            <p className="text-sm text-[#A3A9B8] leading-relaxed">
+              Delete <strong className="text-[#EEF0F5] font-medium">{activeBand?.name}</strong> and all associated PRDs, canvases, tasks, and discussions?
             </p>
 
             {deleteError && (
-              <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800 text-xs text-rose-300">
+              <div className="p-3 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-xs text-[#E5484D]">
                 {deleteError}
               </div>
             )}
 
-            <div className="flex items-center justify-end space-x-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => {
@@ -419,7 +478,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                   setDeleteError(null);
                 }}
                 disabled={isDeleting}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white border border-[#222222] hover:bg-[#181818] transition-colors"
+                className="h-9 px-3.5 rounded-lg text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] border border-[rgba(238,240,245,0.1)] hover:bg-[#1A1E28] transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -427,10 +486,10 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 type="button"
                 onClick={handleDeleteBand}
                 disabled={isDeleting}
-                className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-md flex items-center space-x-1.5 disabled:opacity-50"
+                className="h-9 px-4 rounded-lg bg-[#E5484D] hover:bg-[#DC2626] text-white text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 disabled:opacity-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{isDeleting ? 'Deleting...' : 'Delete Band'}</span>
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>{isDeleting ? 'Deleting...' : 'Delete project'}</span>
               </button>
             </div>
           </div>

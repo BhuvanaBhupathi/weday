@@ -31,6 +31,7 @@ import { TasksModule } from './modules/tasks/tasks.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { DecisionsModule } from './modules/decisions/decisions.module';
 import { PublicationModule } from './modules/publication/publication.module';
+import { IntelligenceModule } from './modules/intelligence/intelligence.module';
 import { envValidation } from './config/env.validation';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
@@ -115,6 +116,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     TasksModule,
     DecisionsModule,
     PublicationModule,
+    IntelligenceModule,
   ],
   controllers: [AppController],
   providers: [

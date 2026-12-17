@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import type { User } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
+import { encryptToken } from '../../common/utils/token-crypto';
 
 export interface UpsertFromGitHubData {
   githubId: string;
@@ -50,7 +51,7 @@ export class UsersService {
           displayName: data.displayName || safeUsername,
           email: safeEmail,
           avatarUrl: data.avatarUrl,
-          githubToken: data.githubToken,
+          githubToken: encryptToken(data.githubToken),
         },
       });
     }
@@ -86,7 +87,7 @@ export class UsersService {
           displayName: data.displayName || matchingUser.displayName,
           email: safeEmail,
           avatarUrl: data.avatarUrl || matchingUser.avatarUrl,
-          githubToken: data.githubToken,
+          githubToken: encryptToken(data.githubToken),
         },
       });
     }
@@ -109,7 +110,7 @@ export class UsersService {
         displayName: data.displayName || finalUsername,
         email: finalEmail,
         avatarUrl: data.avatarUrl,
-        githubToken: data.githubToken,
+        githubToken: encryptToken(data.githubToken),
       },
     });
   }

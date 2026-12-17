@@ -2,18 +2,22 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  CheckSquare,
   AlertOctagon,
-  Plus,
-  CheckCircle2,
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
+  CheckSquare,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Plus,
   ShieldCheck,
   Target,
-  FileText,
   TrendingUp,
-  AlertTriangle,
+  X,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
+import ScrollableHeader from '../ui/scrollable-header';
 import { api } from '../../lib/api';
 
 const CONCERN_STEPS = ['OPEN', 'ACKNOWLEDGED', 'IN_PROGRESS', 'RESOLVED', 'VERIFIED'];
@@ -86,6 +90,7 @@ export default function TasksView() {
   const [isConcernModalOpen, setIsConcernModalOpen] = useState(false);
   const [concernTitle, setConcernTitle] = useState('');
   const [concernPriority, setConcernPriority] = useState('HIGH');
+  const [isConcernsOpen, setIsConcernsOpen] = useState(true);
 
   useEffect(() => {
     if (!activeBand) return;
@@ -141,6 +146,26 @@ export default function TasksView() {
       loadData();
     } catch (err: any) {
       alert(`Failed to update task: ${err.message}`);
+    }
+  }
+
+  async function handleApproveAiTask(taskId: string) {
+    if (!activeBand) return;
+    try {
+      await api.post(`/intelligence/bands/${activeBand.id}/tasks/${taskId}/approve`, {});
+      await loadData();
+    } catch (err: any) {
+      alert(`Failed to approve AI task: ${err.message}`);
+    }
+  }
+
+  async function handleToggleSubtask(subtaskId: string) {
+    if (!activeBand) return;
+    try {
+      await api.patch(`/intelligence/bands/${activeBand.id}/subtasks/${subtaskId}/toggle`, {});
+      await loadData();
+    } catch (err: any) {
+      alert(`Failed to toggle subtask: ${err.message}`);
     }
   }
 
@@ -203,103 +228,111 @@ export default function TasksView() {
   }
 
   const columns = [
-    { id: 'TODO', label: 'To Do', color: 'text-zinc-400' },
-    { id: 'IN_PROGRESS', label: 'In Progress', color: 'text-zinc-200' },
+    { id: 'TODO', label: 'To Do', color: 'text-[#A3A9B8]' },
+    { id: 'IN_PROGRESS', label: 'In Progress', color: 'text-[#EEF0F5]' },
     { id: 'DONE', label: 'Completed', color: 'text-emerald-400' },
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#000000] overflow-hidden select-none">
-      {/* Top Toolbar */}
-      <div className="h-12 border-b border-[#1a1a1a] px-4 flex items-center justify-between bg-[#0a0a0a] shrink-0">
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2">
-            <CheckSquare className="w-4 h-4 text-zinc-300" />
-            <span className="text-sm font-bold text-white">Tasks & Delivery</span>
+    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none">
+      {/* Top Toolbar (Slide Bar + Close) */}
+      <ScrollableHeader
+        onClose={() => setActiveTab('overview')}
+        closeLabel="Close Tasks"
+      >
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2">
+            <CheckSquare className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">Tasks</span>
           </div>
 
-          {/* Sub-tab Pill Switcher */}
-          <div className="flex items-center bg-[#101010] p-1 rounded-lg border border-[#222222] space-x-1">
+          <div className="flex items-center bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] gap-1">
             <button
               onClick={() => setActiveSubTab('kanban')}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                 activeSubTab === 'kanban'
-                  ? 'bg-[#fed7aa]/15 text-[#ffedd5] border border-[#fed7aa]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
               Kanban
             </button>
             <button
               onClick={() => setActiveSubTab('milestones')}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
                 activeSubTab === 'milestones'
-                  ? 'bg-[#a7f3d0]/15 text-[#d1fae5] border border-[#a7f3d0]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
               Milestones ({milestones.length})
             </button>
             <button
               onClick={() => setActiveSubTab('coverage')}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                 activeSubTab === 'coverage'
-                  ? 'bg-[#ddd6fe]/15 text-[#ede9fe] border border-[#ddd6fe]/40 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
+                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
               }`}
             >
-              Coverage Matrix
+              Coverage matrix
             </button>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setIsMilestoneModalOpen(true)}
-            className="px-3 py-1.5 rounded-md bg-[#a7f3d0]/10 hover:bg-[#a7f3d0]/20 text-[#d1fae5] border border-[#a7f3d0]/30 text-xs font-semibold flex items-center space-x-1.5 transition-colors"
+            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Target className="w-3.5 h-3.5 text-[#a7f3d0]" />
-            <span>New Milestone</span>
+            <Target className="w-3.5 h-3.5 text-[#7A8296]" />
+            <span>New milestone</span>
           </button>
           <button
             onClick={() => setIsConcernModalOpen(true)}
-            className="px-3 py-1.5 rounded-md bg-[#fecaca]/10 hover:bg-[#fecaca]/20 text-[#fee2e2] border border-[#fecaca]/30 text-xs font-semibold flex items-center space-x-1.5 transition-colors"
+            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <AlertOctagon className="w-3.5 h-3.5 text-[#fecaca]" />
-            <span>Raise Concern</span>
+            <AlertOctagon className="w-3.5 h-3.5 text-[#7A8296]" />
+            <span>Raise concern</span>
+          </button>
+          <button
+            onClick={() => setIsConcernsOpen((v) => !v)}
+            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] text-xs font-medium whitespace-nowrap tabular-nums"
+          >
+            {isConcernsOpen ? 'Hide gates' : `Quality gates (${concerns.length})`}
           </button>
           <button
             onClick={() => setIsTaskModalOpen(true)}
-            className="px-3.5 py-1.5 rounded-md bg-[#fed7aa]/15 hover:bg-[#fed7aa]/25 text-[#ffedd5] border border-[#fed7aa]/40 text-xs font-semibold shadow-sm flex items-center space-x-1.5 transition-colors"
+            className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-[#fed7aa]" />
-            <span>New Task</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>New task</span>
           </button>
         </div>
-      </div>
+      </ScrollableHeader>
 
       {/* Alignment Metric Bar */}
       {alignment && (
-        <div className="bg-[#0c0c0c] border-b border-[#1a1a1a] px-4 py-2 flex items-center justify-between text-xs shrink-0">
+        <div className="bg-[#11141C] border-b border-[rgba(238,240,245,0.08)] px-4 py-2 flex items-center justify-between text-xs shrink-0">
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-2">
-              <span className="text-zinc-400">Requirement Coverage:</span>
-              <div className="w-28 bg-[#1a1a1a] h-2 rounded-full overflow-hidden">
+              <span className="text-[#A3A9B8]">Requirement Coverage:</span>
+              <div className="w-28 bg-[#1A1E28] h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-emerald-500 h-full transition-all duration-500"
+                  className="bg-emerald-500 h-full transition-colors duration-150 duration-500"
                   style={{ width: `${alignment.coveragePercentage}%` }}
                 />
               </div>
-              <span className="font-mono font-bold text-emerald-400">
+              <span className="font-mono font-medium text-emerald-400">
                 {alignment.coveragePercentage}%
               </span>
-              <span className="text-zinc-500 font-mono">
+              <span className="text-[#7A8296] font-mono">
                 ({alignment.coveredRequirementsCount}/{alignment.totalRequirements} PRD reqs)
               </span>
             </div>
 
             {alignment.uncoveredRequirementsCount > 0 && (
-              <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#1c1c1c] border border-zinc-700 text-zinc-300 text-xs">
+              <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#1A1E28] border border-zinc-700 text-[#A3A9B8] text-xs">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                 <span>
                   {alignment.uncoveredRequirementsCount} requirements lack implementation tasks
@@ -308,16 +341,58 @@ export default function TasksView() {
             )}
           </div>
 
-          <div className="flex items-center space-x-4 text-xs font-mono text-zinc-400">
-            <span>TODO: <strong className="text-zinc-200">{alignment.tasksByStatus?.TODO || 0}</strong></span>
-            <span>IN_PROGRESS: <strong className="text-zinc-200">{alignment.tasksByStatus?.IN_PROGRESS || 0}</strong></span>
+          <div className="flex items-center space-x-4 text-xs font-mono text-[#A3A9B8]">
+            <span>TODO: <strong className="text-[#EEF0F5]">{alignment.tasksByStatus?.TODO || 0}</strong></span>
+            <span>IN_PROGRESS: <strong className="text-[#EEF0F5]">{alignment.tasksByStatus?.IN_PROGRESS || 0}</strong></span>
             <span>DONE: <strong className="text-emerald-400">{alignment.tasksByStatus?.DONE || 0}</strong></span>
           </div>
         </div>
       )}
 
+      {/* AI-Recommended Backlog Tasks awaiting human approval */}
+      {activeSubTab === 'kanban' && tasks.some((t) => t.isAiRecommended && !t.approvedAt) && (
+        <div className="bg-[#11141C] border-b border-[rgba(238,240,245,0.08)] px-6 py-4 space-y-3 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-[#EEF0F5] flex items-center gap-2 tabular-nums">
+              <ShieldCheck className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+              <span>
+                Proposed backlog tasks awaiting approval (
+                {tasks.filter((t) => t.isAiRecommended && !t.approvedAt).length})
+              </span>
+            </span>
+            <span className="text-xs text-[#7A8296]">
+              AI task recommendations remain in backlog until approved by an authorized member.
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {tasks
+              .filter((t) => t.isAiRecommended && !t.approvedAt)
+              .slice(0, 6)
+              .map((t) => (
+                <div
+                  key={t.id}
+                  className="p-3 rounded-lg bg-[#0B0D14] border border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-[#EEF0F5] truncate">{t.title}</p>
+                    <p className="text-xs text-[#7A8296] font-mono truncate mt-0.5">
+                      {t.category.toLowerCase().replace('_', ' ')} · {t.priority.toLowerCase()} · {t.estimatedEffort || 'TBD'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleApproveAiTask(t.id)}
+                    className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] font-medium shrink-0 transition-colors duration-150"
+                  >
+                    Approve
+                  </button>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
       {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden bg-[#000000]">
+      <div className="flex-1 flex overflow-hidden bg-[#0B0D14]">
         {/* SUB-VIEW 1: KANBAN BOARD */}
         {activeSubTab === 'kanban' && (
           <div className="flex-1 grid grid-cols-3 gap-4 p-4 overflow-y-auto">
@@ -326,11 +401,11 @@ export default function TasksView() {
               return (
                 <div
                   key={col.id}
-                  className="flex flex-col rounded-xl bg-[#080808] border border-[#1a1a1a] p-3 overflow-hidden"
+                  className="flex flex-col rounded-xl bg-[#07080D] border border-[rgba(238,240,245,0.08)] p-3 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between pb-2 mb-3 border-b border-[#1a1a1a]">
-                    <span className={`text-sm font-bold ${col.color}`}>{col.label}</span>
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#161616] text-zinc-300">
+                  <div className="flex items-center justify-between pb-2 mb-3 border-b border-[rgba(238,240,245,0.08)]">
+                    <span className={`text-sm font-medium ${col.color}`}>{col.label}</span>
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
                       {colTasks.length}
                     </span>
                   </div>
@@ -339,32 +414,54 @@ export default function TasksView() {
                     {colTasks.map((t) => (
                       <div
                         key={t.id}
-                        className="p-3.5 rounded-lg bg-[#121212] border border-[#202020] shadow-sm space-y-2 select-text"
+                        className="p-3.5 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.08)] shadow-sm space-y-2 select-text"
                       >
-                        <p className="text-sm font-semibold text-zinc-100 leading-snug">{t.title}</p>
+                        <p className="text-sm font-semibold text-[#EEF0F5] leading-snug">{t.title}</p>
+
+                        {Array.isArray(t.subtasks) && t.subtasks.length > 0 && (
+                          <div className="space-y-1 pt-1">
+                            {t.subtasks.map((st: any) => (
+                              <button
+                                key={st.id}
+                                type="button"
+                                onClick={() => handleToggleSubtask(st.id)}
+                                className="w-full text-left flex items-center space-x-1.5 text-xs text-[#A3A9B8] hover:text-[#EEF0F5]"
+                              >
+                                <CheckCircle2
+                                  className={`w-3 h-3 shrink-0 ${
+                                    st.status === 'DONE' ? 'text-emerald-400' : 'text-[#7A8296]'
+                                  }`}
+                                />
+                                <span className={st.status === 'DONE' ? 'line-through opacity-60' : ''}>
+                                  {st.title}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
 
                         {/* Metadata Pills: Milestone and Requirement */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                           {t.milestone && (
-                            <span className="inline-flex items-center space-x-1 text-xs font-medium px-2 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
-                              <Target className="w-3 h-3 text-zinc-400" />
+                            <span className="inline-flex items-center space-x-1 text-xs font-medium px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                              <Target className="w-3 h-3 text-[#A3A9B8]" />
                               <span>{t.milestone.title}</span>
                             </span>
                           )}
                           {t.relatedArtifactId && (
                             <button
                               onClick={() => setActiveTab('prd')}
-                              className="inline-flex items-center space-x-1 text-xs font-mono px-2 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c] hover:bg-[#242424] transition-colors"
+                              className="inline-flex items-center space-x-1 text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] hover:bg-[#232836] transition-colors"
                               title="Jump to Living PRD"
                             >
-                              <FileText className="w-3 h-3 text-zinc-400" />
+                              <FileText className="w-3 h-3 text-[#A3A9B8]" />
                               <span>{t.relatedArtifactId}</span>
                             </button>
                           )}
                         </div>
 
                         <div className="flex items-center justify-between pt-1 text-xs">
-                          <span className="font-mono uppercase px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300">
+                          <span className="font-mono uppercase px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
                             {t.priority}
                           </span>
 
@@ -372,9 +469,10 @@ export default function TasksView() {
                             {col.id !== 'TODO' && (
                               <button
                                 onClick={() => handleTaskStatus(t.id, 'TODO')}
-                                className="px-2 py-0.5 rounded bg-[#1c1c1c] hover:bg-[#262626] text-zinc-300"
+                                title="Move back to To Do"
+                                className="p-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8]"
                               >
-                                ←
+                                <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
                               </button>
                             )}
                             {col.id !== 'DONE' && (
@@ -382,9 +480,10 @@ export default function TasksView() {
                                 onClick={() =>
                                   handleTaskStatus(t.id, col.id === 'TODO' ? 'IN_PROGRESS' : 'DONE')
                                 }
-                                className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white"
+                                title="Advance status"
+                                className="p-1 rounded bg-[#1A1E28] hover:bg-[#3B82F6] text-[#EEF0F5] hover:text-white"
                               >
-                                →
+                                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                               </button>
                             )}
                           </div>
@@ -393,7 +492,7 @@ export default function TasksView() {
                     ))}
 
                     {colTasks.length === 0 && (
-                      <div className="h-32 flex items-center justify-center text-xs text-zinc-600">
+                      <div className="h-32 flex items-center justify-center text-xs text-[#7A8296]">
                         Empty
                       </div>
                     )}
@@ -409,11 +508,11 @@ export default function TasksView() {
           <div className="flex-1 p-6 overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center space-x-2">
-                  <Target className="w-4 h-4 text-zinc-300" />
+                <h2 className="text-sm font-medium text-white flex items-center space-x-2">
+                  <Target className="w-4 h-4 text-[#A3A9B8]" />
                   <span>Release Milestones & Roadmap</span>
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-[#A3A9B8] mt-0.5">
                   Milestones package software planning requirements into concrete release phases.
                 </p>
               </div>
@@ -436,40 +535,40 @@ export default function TasksView() {
                 return (
                   <div
                     key={m.id}
-                    className="p-4 rounded-xl bg-[#0c0c0c] border border-[#1a1a1a] space-y-3"
+                    className="p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-3"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center space-x-2">
-                          <h3 className="text-sm font-bold text-white">{m.title}</h3>
-                          <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                          <h3 className="text-sm font-medium text-white">{m.title}</h3>
+                          <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                             {m.status}
                           </span>
                         </div>
                         {m.description && (
-                          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{m.description}</p>
+                          <p className="text-xs text-[#A3A9B8] mt-1 leading-relaxed">{m.description}</p>
                         )}
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs font-bold font-mono text-emerald-400">
+                        <span className="text-xs font-medium font-mono text-emerald-400">
                           {percent}% complete
                         </span>
-                        <div className="w-32 bg-[#1a1a1a] h-1.5 rounded-full overflow-hidden mt-1">
+                        <div className="w-32 bg-[#1A1E28] h-1.5 rounded-full overflow-hidden mt-1">
                           <div
-                            className="bg-emerald-500 h-full transition-all"
+                            className="bg-emerald-500 h-full transition-colors duration-150"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
-                        <p className="text-xs text-zinc-500 font-mono mt-1">
+                        <p className="text-xs text-[#7A8296] font-mono mt-1">
                           {completedCount} of {mTasks.length} tasks done
                         </p>
                       </div>
                     </div>
 
                     {/* Milestone Tasks list */}
-                    <div className="border-t border-[#1a1a1a] pt-3">
-                      <span className="text-xs font-semibold text-zinc-400 mb-2 block">
+                    <div className="border-t border-[rgba(238,240,245,0.08)] pt-3">
+                      <span className="text-xs font-semibold text-[#A3A9B8] mb-2 block">
                         Assigned Tasks:
                       </span>
                       {mTasks.length > 0 ? (
@@ -477,7 +576,7 @@ export default function TasksView() {
                           {mTasks.map((t) => (
                             <div
                               key={t.id}
-                              className="p-2.5 rounded-lg bg-[#141414] border border-[#202020] flex items-center justify-between text-xs"
+                              className="p-2.5 rounded-lg bg-[#1A1E28] border border-[rgba(238,240,245,0.08)] flex items-center justify-between text-xs"
                             >
                               <div className="flex items-center space-x-2 overflow-hidden">
                                 <span
@@ -489,16 +588,16 @@ export default function TasksView() {
                                       : 'bg-zinc-600'
                                   }`}
                                 />
-                                <span className="font-medium text-zinc-200 truncate">{t.title}</span>
+                                <span className="font-medium text-[#EEF0F5] truncate">{t.title}</span>
                               </div>
 
                               <div className="flex items-center space-x-2 shrink-0">
                                 {t.relatedArtifactId && (
-                                  <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300">
+                                  <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
                                     {t.relatedArtifactId}
                                   </span>
                                 )}
-                                <span className="text-xs text-zinc-400 uppercase font-mono">
+                                <span className="text-xs text-[#A3A9B8] uppercase font-mono">
                                   {t.status}
                                 </span>
                               </div>
@@ -506,7 +605,7 @@ export default function TasksView() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-zinc-600 italic">No tasks assigned to this milestone yet.</p>
+                        <p className="text-xs text-[#7A8296] italic">No tasks assigned to this milestone yet.</p>
                       )}
                     </div>
                   </div>
@@ -514,10 +613,10 @@ export default function TasksView() {
               })}
 
               {milestones.length === 0 && (
-                <div className="p-8 text-center text-zinc-500 border border-dashed border-[#222222] rounded-xl">
-                  <Target className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
+                <div className="p-8 text-center text-[#7A8296] border border-dashed border-[rgba(238,240,245,0.12)] rounded-xl">
+                  <Target className="w-8 h-8 text-[#7A8296] mx-auto mb-2" />
                   <p className="text-sm font-medium">No milestones created yet</p>
-                  <p className="text-xs text-zinc-500 mt-1">
+                  <p className="text-xs text-[#7A8296] mt-1">
                     Group requirements and tasks into release targets.
                   </p>
                 </div>
@@ -530,18 +629,18 @@ export default function TasksView() {
         {activeSubTab === 'coverage' && (
           <div className="flex-1 p-6 overflow-y-auto space-y-4">
             <div>
-              <h2 className="text-sm font-bold text-white flex items-center space-x-2">
+              <h2 className="text-sm font-medium text-white flex items-center space-x-2">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
                 <span>Requirements Execution Coverage Matrix</span>
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-[#A3A9B8] mt-0.5">
                 Inspect every requirement from the Living PRD to ensure engineering tasks exist and are progressing.
               </p>
             </div>
 
-            <div className="border border-[#1a1a1a] rounded-xl overflow-hidden bg-[#0c0c0c]">
+            <div className="border border-[rgba(238,240,245,0.08)] rounded-xl overflow-hidden bg-[#11141C]">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#121212] border-b border-[#1a1a1a] text-zinc-400 uppercase font-mono text-xs">
+                <thead className="bg-[#11141C] border-b border-[rgba(238,240,245,0.08)] text-[#A3A9B8] uppercase font-mono text-xs">
                   <tr>
                     <th className="py-2.5 px-4">Stable ID</th>
                     <th className="py-2.5 px-4">Requirement Title</th>
@@ -551,7 +650,7 @@ export default function TasksView() {
                     <th className="py-2.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a1a1a]">
+                <tbody className="divide-y divide-[rgba(238,240,245,0.06)]">
                   {requirements.map((req) => {
                     const linkedTasks = tasks.filter(
                       (t) =>
@@ -562,17 +661,17 @@ export default function TasksView() {
                     const doneTasks = linkedTasks.filter((t) => t.status === 'DONE').length;
 
                     return (
-                      <tr key={req.id} className="hover:bg-[#141414] transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-zinc-200">
+                      <tr key={req.id} className="hover:bg-[#1A1E28] transition-colors">
+                        <td className="py-3 px-4 font-mono font-medium text-[#EEF0F5]">
                           {req.identifier}
                         </td>
-                        <td className="py-3 px-4 font-medium text-zinc-200">{req.title}</td>
+                        <td className="py-3 px-4 font-medium text-[#EEF0F5]">{req.title}</td>
                         <td className="py-3 px-4">
-                          <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                          <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                             {req.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-zinc-400 uppercase">
+                        <td className="py-3 px-4 font-mono text-xs text-[#A3A9B8] uppercase">
                           {req.priority}
                         </td>
                         <td className="py-3 px-4">
@@ -581,7 +680,7 @@ export default function TasksView() {
                               <span className="text-emerald-400 font-semibold text-xs">
                                 {doneTasks}/{linkedTasks.length} tasks done
                               </span>
-                              <div className="w-16 bg-[#1a1a1a] h-1 rounded-full overflow-hidden">
+                              <div className="w-16 bg-[#1A1E28] h-1 rounded-full overflow-hidden">
                                 <div
                                   className="bg-emerald-500 h-full"
                                   style={{
@@ -591,7 +690,7 @@ export default function TasksView() {
                               </div>
                             </div>
                           ) : (
-                            <span className="inline-flex items-center space-x-1 text-zinc-400 font-semibold text-xs">
+                            <span className="inline-flex items-center space-x-1 text-[#A3A9B8] font-semibold text-xs">
                               <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                               <span>No tasks assigned</span>
                             </span>
@@ -600,7 +699,7 @@ export default function TasksView() {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openCreateTaskForRequirement(req.identifier)}
-                            className="px-2.5 py-1 rounded bg-[#1a1a1a] hover:bg-[#242424] text-zinc-200 border border-[#2c2c2c] font-medium text-xs transition-colors"
+                            className="px-2.5 py-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] font-medium text-xs transition-colors"
                           >
                             + Link Task
                           </button>
@@ -614,26 +713,35 @@ export default function TasksView() {
           </div>
         )}
 
-        {/* Drag Resizer Handle between Main Tasks and Concerns */}
-        <div
-          onMouseDown={startConcernsResize}
-          className="w-1 bg-[#1a1a1a] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
-          title="Drag to resize concerns"
-        />
+        {/* Drag Resizer Handle + Concerns Quality Gate Drawer */}
+        {isConcernsOpen && (
+          <>
+            <div
+              onMouseDown={startConcernsResize}
+              className="w-1 bg-[rgba(238,240,245,0.08)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors shrink-0 z-10"
+              title="Drag to resize concerns"
+            />
 
-        {/* Concerns Quality Gate Drawer */}
-        <div
-          style={{ width: `${concernsWidth}px` }}
-          className="bg-[#080808] border-l border-[#1a1a1a] flex flex-col shrink-0 p-4 space-y-3 overflow-y-auto select-none"
-        >
-          <div className="flex items-center justify-between pb-2 border-b border-[#1a1a1a]">
-            <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-              <AlertOctagon className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Concerns Quality Gate ({concerns.length})</span>
-            </span>
-          </div>
+            <div
+              style={{ width: `${concernsWidth}px` }}
+              className="bg-[#07080D] border-l border-[rgba(238,240,245,0.08)] flex flex-col shrink-0 p-4 space-y-3 overflow-y-auto select-none"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-[rgba(238,240,245,0.08)]">
+                <span className="text-xs font-medium text-[#EEF0F5] flex items-center gap-1.5 tabular-nums">
+                  <AlertOctagon className="w-3.5 h-3.5 text-[#7A8296]" />
+                  <span>Quality gates ({concerns.length})</span>
+                </span>
+                <button
+                  onClick={() => setIsConcernsOpen(false)}
+                  title="Close quality gates drawer"
+                  aria-label="Close quality gates drawer"
+                  className="p-1 rounded text-[#7A8296] hover:text-white hover:bg-[#1A1E28]"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
 
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <p className="text-xs text-[#A3A9B8] leading-relaxed">
             Strict lifecycle progression: OPEN → ACKNOWLEDGED → IN_PROGRESS → RESOLVED → VERIFIED.
           </p>
 
@@ -644,22 +752,22 @@ export default function TasksView() {
               return (
                 <div
                   key={c.id}
-                  className="p-3.5 rounded-xl bg-[#121212] border border-[#222222] shadow-sm space-y-2.5"
+                  className="p-3.5 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] shadow-sm space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-zinc-100">{c.title}</span>
-                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1c1c1c] text-zinc-300 border border-[#2c2c2c]">
+                    <span className="text-sm font-medium text-[#EEF0F5]">{c.title}</span>
+                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
                       {c.priority}
                     </span>
                   </div>
 
                   {/* Step Tracker */}
-                  <div className="flex items-center justify-between text-xs font-mono text-zinc-500 py-1">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#7A8296] py-1">
                     {CONCERN_STEPS.map((step, idx) => (
                       <span
                         key={step}
                         className={`font-semibold ${
-                          idx <= currentStepIdx ? 'text-zinc-200' : 'text-zinc-600'
+                          idx <= currentStepIdx ? 'text-[#EEF0F5]' : 'text-[#7A8296]'
                         }`}
                       >
                         {step.substring(0, 3)}
@@ -668,18 +776,18 @@ export default function TasksView() {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-zinc-400 font-mono">{c.status}</span>
+                    <span className="text-xs text-[#A3A9B8] font-mono">{c.status}</span>
                     {!isVerified && (
                       <button
                         onClick={() => handleAdvanceConcern(c.id, c.status)}
-                        className="px-2.5 py-1 rounded bg-[#1a1a1a] hover:bg-[#242424] border border-[#2c2c2c] text-zinc-200 text-xs font-bold flex items-center space-x-1 transition-colors"
+                        className="px-2.5 py-1 rounded bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] text-[#EEF0F5] text-xs font-medium flex items-center space-x-1 transition-colors"
                       >
                         <span>Advance</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     )}
                     {isVerified && (
-                      <span className="flex items-center space-x-1 text-xs font-bold text-emerald-400">
+                      <span className="flex items-center space-x-1 text-xs font-medium text-emerald-400">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Verified</span>
                       </span>
@@ -690,21 +798,32 @@ export default function TasksView() {
             })}
 
             {concerns.length === 0 && (
-              <div className="h-40 flex flex-col items-center justify-center text-center text-zinc-500">
-                <ShieldCheck className="w-8 h-8 text-zinc-600 mb-1" />
+              <div className="h-40 flex flex-col items-center justify-center text-center text-[#7A8296]">
+                <ShieldCheck className="w-8 h-8 text-[#7A8296] mb-1" />
                 <p className="text-xs">No active concerns</p>
               </div>
             )}
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* Create Task Modal */}
       {isTaskModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#262626] w-full max-w-md p-5 rounded-xl shadow-2xl">
-            <h3 className="text-sm font-bold text-white mb-1">Create Task</h3>
-            <p className="text-xs text-zinc-400 mb-3">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] w-full max-w-md p-5 rounded-xl shadow-2xl">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-sm font-medium text-white">Create task</h3>
+              <button
+                onClick={() => setIsTaskModalOpen(false)}
+                className="p-1 rounded text-[#7A8296] hover:text-white"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8] mb-3">
               Link this task directly to a PRD requirement and target milestone.
             </p>
             <form onSubmit={handleCreateTask} className="space-y-3 mt-3">
@@ -713,7 +832,7 @@ export default function TasksView() {
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder="Task title (e.g. Implement OAuth JWT strategy)..."
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                 required
               />
 
@@ -722,18 +841,18 @@ export default function TasksView() {
                 onChange={(e) => setTaskDesc(e.target.value)}
                 placeholder="Description / acceptance criteria..."
                 rows={2}
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
               />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     Priority
                   </label>
                   <select
                     value={taskPriority}
                     onChange={(e) => setTaskPriority(e.target.value)}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -743,13 +862,13 @@ export default function TasksView() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     Target Milestone
                   </label>
                   <select
                     value={taskMilestoneId}
                     onChange={(e) => setTaskMilestoneId(e.target.value)}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
                   >
                     <option value="">None</option>
                     {milestones.map((m) => (
@@ -762,13 +881,13 @@ export default function TasksView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-400 mb-1">
+                <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                   Link to Requirement (Living PRD)
                 </label>
                 <select
                   value={taskRequirementId}
                   onChange={(e) => setTaskRequirementId(e.target.value)}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400 font-mono"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400 font-mono"
                 >
                   <option value="">None (Unlinked)</option>
                   {requirements.map((r) => (
@@ -779,11 +898,11 @@ export default function TasksView() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#1f1f1f]">
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[rgba(238,240,245,0.08)]">
                 <button
                   type="button"
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white"
                 >
                   Cancel
                 </button>
@@ -802,9 +921,14 @@ export default function TasksView() {
       {/* Create Milestone Modal */}
       {isMilestoneModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#262626] w-full max-w-md p-5 rounded-xl shadow-2xl">
-            <h3 className="text-sm font-bold text-white mb-1">Create Release Milestone</h3>
-            <p className="text-xs text-zinc-400 mb-3">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] w-full max-w-md p-5 rounded-xl shadow-2xl">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-sm font-medium text-white">Create release milestone</h3>
+              <button onClick={() => setIsMilestoneModalOpen(false)} className="p-1 rounded text-[#7A8296] hover:text-white" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8] mb-3">
               Define a roadmap target to bundle requirements and execution tasks.
             </p>
             <form onSubmit={handleCreateMilestone} className="space-y-3">
@@ -813,7 +937,7 @@ export default function TasksView() {
                 value={milestoneTitle}
                 onChange={(e) => setMilestoneTitle(e.target.value)}
                 placeholder="e.g. Sprint 2 - Realtime Engine"
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                 required
               />
 
@@ -822,18 +946,18 @@ export default function TasksView() {
                 onChange={(e) => setMilestoneDesc(e.target.value)}
                 placeholder="Scope and release targets..."
                 rows={2}
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
               />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     Status
                   </label>
                   <select
                     value={milestoneStatus}
                     onChange={(e) => setMilestoneStatus(e.target.value)}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
                   >
                     <option value="PLANNED">Planned</option>
                     <option value="IN_PROGRESS">In Progress</option>
@@ -843,23 +967,23 @@ export default function TasksView() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">
                     Target Date
                   </label>
                   <input
                     type="date"
                     value={milestoneDate}
                     onChange={(e) => setMilestoneDate(e.target.value)}
-                    className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#1f1f1f]">
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[rgba(238,240,245,0.08)]">
                 <button
                   type="button"
                   onClick={() => setIsMilestoneModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white"
                 >
                   Cancel
                 </button>
@@ -878,9 +1002,14 @@ export default function TasksView() {
       {/* Create Concern Modal */}
       {isConcernModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0e0e0e] border border-[#262626] w-full max-w-sm p-5 rounded-xl shadow-2xl">
-            <h3 className="text-sm font-bold text-white mb-1">Raise Quality Concern</h3>
-            <p className="text-xs text-zinc-400 mb-3">
+          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] w-full max-w-sm p-5 rounded-xl shadow-2xl">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-sm font-medium text-white">Raise quality concern</h3>
+              <button onClick={() => setIsConcernModalOpen(false)} className="p-1 rounded text-[#7A8296] hover:text-white" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#A3A9B8] mb-3">
               Concerns prevent merge until explicitly resolved and verified.
             </p>
             <form onSubmit={handleCreateConcern} className="space-y-3">
@@ -889,26 +1018,26 @@ export default function TasksView() {
                 value={concernTitle}
                 onChange={(e) => setConcernTitle(e.target.value)}
                 placeholder="e.g. Ensure transaction pooling does not hold advisory locks"
-                className="w-full bg-[#161616] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
                 required
               />
               <div>
-                <label className="block text-xs font-semibold text-zinc-400 mb-1">Priority</label>
+                <label className="block text-xs font-semibold text-[#A3A9B8] mb-1">Priority</label>
                 <select
                   value={concernPriority}
                   onChange={(e) => setConcernPriority(e.target.value)}
-                  className="w-full bg-[#161616] border border-[#262626] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
                 >
                   <option value="MEDIUM">Medium</option>
                   <option value="HIGH">High</option>
                   <option value="CRITICAL">Critical</option>
                 </select>
               </div>
-              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#1f1f1f]">
+              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[rgba(238,240,245,0.08)]">
                 <button
                   type="button"
                   onClick={() => setIsConcernModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white"
                 >
                   Cancel
                 </button>

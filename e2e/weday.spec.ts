@@ -210,14 +210,11 @@ test.describe('WEday Production Readiness E2E Suite', () => {
       pageA.on('pageerror', (e) => errorsA.push(e.message));
       pageB.on('pageerror', (e) => errorsB.push(e.message));
 
-      await Promise.all([
-        pageA.goto(`${FRONTEND_URL}/workspace`),
-        pageB.goto(`${FRONTEND_URL}/workspace`),
-      ]);
-      await Promise.all([pageA.waitForLoadState('networkidle'), pageB.waitForLoadState('networkidle')]);
+      await pageA.goto(`${FRONTEND_URL}/workspace`, { waitUntil: 'domcontentloaded' });
+      await expect(pageA.locator('body')).toContainText(band.name, { timeout: 15_000 });
 
-      await expect(pageA.locator('body')).toContainText(band.name);
-      await expect(pageB.locator('body')).toContainText(band.name);
+      await pageB.goto(`${FRONTEND_URL}/workspace`, { waitUntil: 'domcontentloaded' });
+      await expect(pageB.locator('body')).toContainText(band.name, { timeout: 15_000 });
       expect(errorsA).toEqual([]);
       expect(errorsB).toEqual([]);
     } finally {

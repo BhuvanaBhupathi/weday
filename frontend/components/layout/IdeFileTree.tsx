@@ -299,36 +299,41 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
   return (
     <aside
       style={{ width: width ? `${width}px` : undefined }}
-      className="w-64 bg-[#07080D] border-r border-[rgba(238,240,245,0.08)] flex flex-col shrink-0 select-none overflow-hidden"
+      className="w-64 bg-[#0B0D18] border-r border-[rgba(139,92,246,0.14)] flex flex-col shrink-0 select-none overflow-hidden"
     >
-      {/* Project Header */}
-      <div className="h-14 border-b border-[rgba(238,240,245,0.08)] px-4 flex items-center justify-between bg-[#07080D] shrink-0">
-        <div className="min-w-0 flex-1">
-          <h2 className="font-medium text-sm text-[#EEF0F5] truncate">
-            {activeBand?.name || 'Workspace'}
-          </h2>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-xs text-[#7A8296] font-mono tabular-nums">
-              {activeBand?.joinCode}
-            </span>
-            <button
-              onClick={copyJoinCode}
-              className="text-[#7A8296] hover:text-[#EEF0F5] transition-colors duration-150 p-0.5"
-              title="Copy invite code"
-            >
-              {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-[#4CC38A]" strokeWidth={1.5} />
-              ) : (
-                <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
-              )}
-            </button>
+      {/* WEday Brand & Active Band Header */}
+      <div className="h-14 border-b border-[rgba(139,92,246,0.14)] px-4 flex items-center justify-between bg-[#0B0D18] shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm shadow-violet-500/25">
+            W
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-xs text-[#F8FAFC] truncate">
+              {activeBand?.name || 'WEday'}
+            </h2>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                {activeBand?.joinCode}
+              </span>
+              <button
+                onClick={copyJoinCode}
+                className="text-[#64748B] hover:text-[#F8FAFC] transition-colors p-0.5"
+                title="Copy invite code"
+              >
+                {copiedCode ? (
+                  <Check className="w-3 h-3 text-[#22C55E]" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="w-3 h-3" strokeWidth={1.5} />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
         {!isProtectedBand && activeBand && (
           <button
             onClick={() => setIsDeleteModalOpen(true)}
-            className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#E5484D] hover:bg-[#1A1E28] transition-colors duration-150 ml-2 shrink-0"
+            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#171B2C] transition-colors ml-2 shrink-0"
             title="Delete project"
           >
             <Trash2 className="w-4 h-4" strokeWidth={1.5} />
@@ -338,24 +343,34 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
 
       {/* Scrollable Navigation + Repository Tree */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
-        {/* Primary Workspace Navigation (dense 32px rows, aligned icon column) */}
         <div>
-          <p className="px-2 pb-2 text-xs font-medium text-[#7A8296]">Workspace</p>
-          <div className="space-y-0.5">
+          <p className="px-2 pb-2 text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+            Workspace
+          </p>
+          <div className="space-y-1">
+            <button
+              onClick={() => setIsHomeView(true)}
+              className="w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs text-[#94A3B8] hover:text-white hover:bg-[#10121E] transition-colors"
+            >
+              <span className="w-4 flex items-center justify-center shrink-0">
+                <Folder className="w-4 h-4 text-[#64748B]" strokeWidth={1.5} />
+              </span>
+              <span className="truncate">Projects</span>
+            </button>
             {WORKSPACE_SECTIONS.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors duration-150 ${
+                  className={`w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors border ${
                     isActive
-                      ? 'bg-[#1A1E28] text-[#EEF0F5] font-medium shadow-[inset_0_1px_0_rgba(238,240,245,0.06)]'
-                      : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#11141C]'
+                      ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/35 text-white font-medium'
+                      : 'border-transparent text-[#94A3B8] hover:text-white hover:bg-[#10121E]'
                   }`}
                 >
                   <span className="w-4 flex items-center justify-center shrink-0">
-                    {item.icon(`w-4 h-4 ${isActive ? 'text-[#3B82F6]' : 'text-[#7A8296]'}`)}
+                    {item.icon(`w-4 h-4 ${isActive ? 'text-[#A78BFA]' : 'text-[#64748B]'}`)}
                   </span>
                   <span className="truncate">{item.label}</span>
                 </button>

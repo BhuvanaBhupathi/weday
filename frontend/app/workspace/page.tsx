@@ -159,7 +159,7 @@ export default function WorkspacePage() {
 
 
   return (
-    <div className="flex h-screen w-screen bg-[#0B0D14] text-[#EEF0F5] overflow-hidden select-none">
+    <div className="flex h-screen w-screen bg-[#080912] text-[#F8FAFC] overflow-hidden select-none">
       {/* ─── SECTION 1: PINNED WORKSPACE RAIL ───────────── */}
       <ServerRail />
 
@@ -181,17 +181,17 @@ export default function WorkspacePage() {
                 <IdeFileTree width={leftExplorerWidth} />
                 <div
                   onMouseDown={startLeftResize}
-                  className="w-1 bg-[rgba(238,240,245,0.06)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors duration-150 shrink-0 z-10"
+                  className="w-1 bg-[rgba(139,92,246,0.1)] hover:bg-[#8B5CF6]/60 cursor-col-resize active:bg-[#8B5CF6] transition-colors duration-150 shrink-0 z-10"
                   title="Drag to resize explorer"
                 />
               </>
             )}
 
             {/* Center Viewport */}
-            <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#0B0D14]">
+            <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#080912]">
               <div
                 key={activeTab}
-                className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#0B0D14] animate-fade-in"
+                className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#080912] animate-fade-in"
               >
                 {activeTab === 'canvas' && <CanvasView />}
                 {activeTab === 'overview' && <OverviewView />}

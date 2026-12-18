@@ -536,63 +536,124 @@ export default function TraceabilityView() {
         </div>
       </ScrollableHeader>
 
-      {/* ─── TAB 1: TRACEABILITY CHAIN ─────────────────────────────────────── */}
-      {subTab === 'chain' && (
+      {/* ─── TAB 1: TRACEABILITY CENTER ─────────────────────────────────────── */}
+      {subTab === 'chain' && (() => {
+        const covStats = summary?.coverageStats;
+        const totalReqs = covStats?.totalRequirements ?? 0;
+        const verifiedReqs = covStats?.verifiedCount ?? 0;
+        const covPct = totalReqs > 0 ? Math.round((verifiedReqs / totalReqs) * 100) : 0;
+
+        const stages = [
+          {
+            label: 'PRD',
+            sub: summary?.prd ? `v${summary.prd.latestVersion}` : 'No PRD',
+            active: Boolean(summary?.prd),
+            icon: <FileText className="w-4 h-4 text-[#A78BFA]" />,
+          },
+          {
+            label: 'Architecture',
+            sub: `${summary?.architecture?.nodeCount ?? 0} nodes`,
+            active: (summary?.architecture?.nodeCount ?? 0) > 0,
+            icon: <Network className="w-4 h-4 text-[#60A5FA]" />,
+          },
+          {
+            label: 'Tasks',
+            sub: `${summary?.metrics?.tasks ?? 0} tasks`,
+            active: (summary?.metrics?.tasks ?? 0) > 0,
+            icon: <CheckSquare className="w-4 h-4 text-[#22D3EE]" />,
+          },
+          {
+            label: 'Code',
+            sub: repo ? repo.name : 'Unlinked',
+            active: Boolean(repo),
+            icon: <Code2 className="w-4 h-4 text-[#A78BFA]" />,
+          },
+          {
+            label: 'Commit',
+            sub: `${summary?.repository?.commitsCount ?? commits.length} commits`,
+            active: (summary?.repository?.commitsCount ?? commits.length) > 0,
+            icon: <GitCommit className="w-4 h-4 text-[#60A5FA]" />,
+          },
+          {
+            label: 'Tests',
+            sub: covStats?.latestTestBuildStatus || 'No runs',
+            active: covStats?.latestTestBuildStatus === 'success',
+            icon: <ShieldCheck className="w-4 h-4 text-[#22C55E]" />,
+          },
+          {
+            label: 'Done',
+            sub: `${verifiedReqs}/${totalReqs} verified`,
+            active: totalReqs > 0 && verifiedReqs === totalReqs,
+            icon: <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />,
+          },
+        ];
+
+        return (
         <div className="space-y-6">
-          {/* Traceability Flow Diagram */}
-          <div className="p-6 rounded-2xl bg-[#07080D] border border-[rgba(238,240,245,0.08)]">
-            <h3 className="text-xs font-medium uppercase  text-[#A3A9B8] mb-4">
-              Core Traceability Chain
-            </h3>
-
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] overflow-x-auto">
-              <div className="flex flex-col items-center p-3.5 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.14)] w-44 text-center shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-[#1A1E28] flex items-center justify-center mb-2 border border-[rgba(238,240,245,0.14)]">
-                  <FileText className="w-5 h-5 text-[#EEF0F5]" />
-                </div>
-                <span className="text-sm font-medium text-[#EEF0F5]">1. Requirement</span>
-                <span className="text-xs text-[#A3A9B8] mt-0.5 font-mono">PRD Spec Verified</span>
+          {/* 7-Stage Traceability Pipeline */}
+          <div className="p-6 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-white">Traceability Center</h3>
+                <p className="text-xs text-[#94A3B8]">Track requirement to delivery across 7 engineering gates</p>
               </div>
+              <span className="text-xs font-mono text-[#A78BFA]">
+                {summary?.repository?.fullName || 'Connect repository to sync commits & CI'}
+              </span>
+            </div>
 
-              <ArrowRight className="w-5 h-5 text-[#7A8296] shrink-0 mx-2" />
+            <div className="flex items-center justify-between p-4 rounded-xl bg-[#080912] border border-[rgba(255,255,255,0.06)] overflow-x-auto gap-2">
+              {stages.map((st, idx) => (
+                <React.Fragment key={st.label}>
+                  <div className="flex flex-col items-center p-3 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.18)] w-32 text-center shrink-0">
+                    <div className="relative w-9 h-9 rounded-xl bg-[#171B2C] flex items-center justify-center mb-2 border border-[rgba(255,255,255,0.08)]">
+                      {st.icon}
+                      {st.active && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] border-2 border-[#10121E] absolute -top-1 -right-1" />
+                      )}
+                    </div>
+                    <span className="text-xs font-semibold text-white">{st.label}</span>
+                    <span className="text-[11px] text-[#94A3B8] mt-0.5 font-mono truncate max-w-full">
+                      {st.sub}
+                    </span>
+                  </div>
+                  {idx < stages.length - 1 && (
+                    <ArrowRight className="w-4 h-4 text-[#64748B] shrink-0" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
 
-              <div className="flex flex-col items-center p-3.5 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.14)] w-44 text-center shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-[#1A1E28] flex items-center justify-center mb-2 border border-[rgba(238,240,245,0.14)]">
-                  <Network className="w-5 h-5 text-[#EEF0F5]" />
-                </div>
-                <span className="text-sm font-medium text-[#EEF0F5]">2. Architecture</span>
-                <span className="text-xs text-[#A3A9B8] mt-0.5 font-mono">Approved Baseline</span>
+          {/* Dual Coverage Overview Cards matching Screen 7 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-[#94A3B8]">Coverage Overview</span>
+                <span className="text-xs font-mono text-[#A78BFA] tabular-nums">
+                  {covStats?.implementedUntestedCount ?? 0} implemented untested
+                </span>
               </div>
-
-              <ArrowRight className="w-5 h-5 text-[#7A8296] shrink-0 mx-2" />
-
-              <div className="flex flex-col items-center p-3.5 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.14)] w-44 text-center shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-[#1A1E28] flex items-center justify-center mb-2 border border-[rgba(238,240,245,0.14)]">
-                  <Code2 className="w-5 h-5 text-[#EEF0F5]" />
-                </div>
-                <span className="text-sm font-medium text-[#EEF0F5]">3. Implementation</span>
-                <span className="text-xs text-[#A3A9B8] mt-0.5 font-mono">Anchored Code</span>
+              <p className="text-3xl font-semibold text-white tabular-nums">{covPct}%</p>
+              <div className="w-full h-2.5 rounded-full bg-[#080912] overflow-hidden border border-[rgba(255,255,255,0.06)]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#22D3EE]"
+                  style={{ width: `${covPct}%` }}
+                />
               </div>
+            </div>
 
-              <ArrowRight className="w-5 h-5 text-[#7A8296] shrink-0 mx-2" />
-
-              <div className="flex flex-col items-center p-3.5 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.14)] w-44 text-center shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-[#1A1E28] flex items-center justify-center mb-2 border border-[rgba(238,240,245,0.14)]">
-                  <MessageSquare className="w-5 h-5 text-[#EEF0F5]" />
-                </div>
-                <span className="text-sm font-medium text-[#EEF0F5]">4. Review Gate</span>
-                <span className="text-xs text-[#A3A9B8] mt-0.5 font-mono">Concerns Verified</span>
+            <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between">
+              <span className="text-xs text-[#94A3B8]">Requirements Tracked</span>
+              <div className="flex items-baseline gap-2 mt-2">
+                <span className="text-3xl font-semibold text-white tabular-nums">
+                  {verifiedReqs} / {totalReqs}
+                </span>
+                <span className="text-xs font-mono text-[#22C55E]">verified with code + passing tests</span>
               </div>
-
-              <ArrowRight className="w-5 h-5 text-[#7A8296] shrink-0 mx-2" />
-
-              <div className="flex flex-col items-center p-3.5 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.14)] w-44 text-center shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-[#1A1E28] flex items-center justify-center mb-2 border border-[rgba(238,240,245,0.14)]">
-                  <GitCommit className="w-5 h-5 text-[#EEF0F5]" />
-                </div>
-                <span className="text-sm font-medium text-[#EEF0F5]">5. Git Commit</span>
-                <span className="text-xs text-[#A3A9B8] mt-0.5 font-mono">Merged to Main</span>
-              </div>
+              <p className="text-xs text-[#64748B] font-mono mt-2">
+                {covStats?.inProgressCount ?? 0} in progress · {covStats?.unlinkedCount ?? 0} unlinked
+              </p>
             </div>
           </div>
 
@@ -723,7 +784,8 @@ export default function TraceabilityView() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* ─── TAB: IMPLEMENTATION PLAN & ROADMAP ────────────────────────────── */}
       {subTab === 'plan' && (() => {

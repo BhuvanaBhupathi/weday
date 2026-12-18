@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, IBM_Plex_Mono, Doto } from 'next/font/google';
+import { Inter, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({
@@ -16,16 +16,10 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
 });
 
-const doto = Doto({
-  subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
-  title: 'WEday — Collaborative Software Engineering Workspace',
+  title: 'WEday — AI-Powered Collaborative Engineering Workspace',
   description:
-    'Plan it, build it, review it, ship it. Connect requirements, architecture, source code, CI telemetry, and GitHub workflows in one workspace.',
+    'Build Smarter. Develop Together. Connect requirements, architecture, source code, CI testing, and AI intelligence in one workspace.',
 };
 
 export default function RootLayout({
@@ -34,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full ${inter.variable} ${ibmPlexMono.variable} ${doto.variable}`}>
-      <body className="h-full w-full bg-[#F8F7F4] text-[#141418] antialiased font-sans overflow-x-hidden">
+    <html lang="en" className={`dark h-full ${inter.variable} ${ibmPlexMono.variable}`}>
+      <body className="h-full w-full bg-[#080912] text-[#F8FAFC] antialiased font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

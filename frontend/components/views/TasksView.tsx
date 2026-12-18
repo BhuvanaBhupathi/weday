@@ -90,7 +90,10 @@ export default function TasksView() {
   const [isConcernModalOpen, setIsConcernModalOpen] = useState(false);
   const [concernTitle, setConcernTitle] = useState('');
   const [concernPriority, setConcernPriority] = useState('HIGH');
-  const [isConcernsOpen, setIsConcernsOpen] = useState(true);
+  const [isConcernsOpen, setIsConcernsOpen] = useState(false);
+  const [taskSearch, setTaskSearch] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState<string>('ALL');
+  const [taskTargetStatus, setTaskTargetStatus] = useState<string>('TODO');
 
   useEffect(() => {
     if (!activeBand) return;
@@ -128,10 +131,14 @@ export default function TasksView() {
         milestoneId: taskMilestoneId || undefined,
         relatedArtifactId: taskRequirementId || undefined,
       });
+      if (taskTargetStatus && taskTargetStatus !== 'TODO') {
+        await api.patch(`/bands/${activeBand.id}/tasks/${created.id}`, { status: taskTargetStatus }).catch(() => undefined);
+      }
       setTasks([created, ...tasks]);
       setIsTaskModalOpen(false);
       setTaskTitle('');
       setTaskDesc('');
+      setTaskTargetStatus('TODO');
       loadData();
     } catch (err: any) {
       alert(`Failed to create task: ${err.message}`);
@@ -228,13 +235,24 @@ export default function TasksView() {
   }
 
   const columns = [
-    { id: 'TODO', label: 'To Do', color: 'text-[#A3A9B8]' },
-    { id: 'IN_PROGRESS', label: 'In Progress', color: 'text-[#EEF0F5]' },
-    { id: 'DONE', label: 'Completed', color: 'text-emerald-400' },
+    { id: 'BACKLOG', label: 'Refine', dotColor: 'bg-[#8B5CF6]', headerAccent: 'border-t-[#8B5CF6]', next: 'TODO', prev: null },
+    { id: 'TODO', label: 'To Do', dotColor: 'bg-[#3B82F6]', headerAccent: 'border-t-[#3B82F6]', next: 'IN_PROGRESS', prev: 'BACKLOG' },
+    { id: 'IN_PROGRESS', label: 'In Progress', dotColor: 'bg-[#22D3EE]', headerAccent: 'border-t-[#22D3EE]', next: 'IN_REVIEW', prev: 'TODO' },
+    { id: 'IN_REVIEW', label: 'Review', dotColor: 'bg-[#F59E0B]', headerAccent: 'border-t-[#F59E0B]', next: 'DONE', prev: 'IN_PROGRESS' },
+    { id: 'DONE', label: 'Deploy', dotColor: 'bg-[#22C55E]', headerAccent: 'border-t-[#22C55E]', next: null, prev: 'IN_REVIEW' },
   ];
 
+  const filteredTasks = tasks.filter((t) => {
+    const matchesSearch =
+      !taskSearch.trim() ||
+      t.title?.toLowerCase().includes(taskSearch.toLowerCase()) ||
+      t.description?.toLowerCase().includes(taskSearch.toLowerCase());
+    const matchesPriority = priorityFilter === 'ALL' || t.priority === priorityFilter;
+    return matchesSearch && matchesPriority;
+  });
+
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#080912] overflow-hidden select-none">
       {/* Top Toolbar (Slide Bar + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -281,32 +299,53 @@ export default function TasksView() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <input
+            type="text"
+            value={taskSearch}
+            onChange={(e) => setTaskSearch(e.target.value)}
+            placeholder="Search tasks..."
+            className="h-7 w-40 px-2.5 rounded-lg bg-[#10121E] border border-[rgba(139,92,246,0.2)] text-xs text-white placeholder-[#64748B] outline-none focus:border-[#8B5CF6]"
+          />
+          <select
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value)}
+            className="h-7 px-2 rounded-lg bg-[#10121E] border border-[rgba(139,92,246,0.2)] text-xs text-[#94A3B8] outline-none"
+          >
+            <option value="ALL">All Priorities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
           <button
             onClick={() => setIsMilestoneModalOpen(true)}
-            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#F8FAFC] border border-[rgba(139,92,246,0.16)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Target className="w-3.5 h-3.5 text-[#7A8296]" />
+            <Target className="w-3.5 h-3.5 text-[#A78BFA]" />
             <span>New milestone</span>
           </button>
           <button
             onClick={() => setIsConcernModalOpen(true)}
-            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#F8FAFC] border border-[rgba(139,92,246,0.16)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <AlertOctagon className="w-3.5 h-3.5 text-[#7A8296]" />
+            <AlertOctagon className="w-3.5 h-3.5 text-[#F59E0B]" />
             <span>Raise concern</span>
           </button>
           <button
             onClick={() => setIsConcernsOpen((v) => !v)}
-            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] text-xs font-medium whitespace-nowrap tabular-nums"
+            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#94A3B8] hover:text-white border border-[rgba(139,92,246,0.16)] text-xs font-medium whitespace-nowrap tabular-nums"
           >
-            {isConcernsOpen ? 'Hide gates' : `Quality gates (${concerns.length})`}
+            {isConcernsOpen ? 'Hide gates' : `Gates (${concerns.length})`}
           </button>
           <button
-            onClick={() => setIsTaskModalOpen(true)}
-            className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+            onClick={() => {
+              setTaskTargetStatus('TODO');
+              setIsTaskModalOpen(true);
+            }}
+            className="h-7 px-3 rounded-lg bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New task</span>
+            <span>Add Task</span>
           </button>
         </div>
       </ScrollableHeader>
@@ -392,111 +431,154 @@ export default function TasksView() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden bg-[#0B0D14]">
-        {/* SUB-VIEW 1: KANBAN BOARD */}
+      <div className="flex-1 flex overflow-hidden bg-[#080912]">
+        {/* SUB-VIEW 1: 5-COLUMN OBSIDIAN KANBAN BOARD */}
         {activeSubTab === 'kanban' && (
-          <div className="flex-1 grid grid-cols-3 gap-4 p-4 overflow-y-auto">
+          <div className="flex-1 flex gap-3.5 p-4 overflow-x-auto overflow-y-hidden">
             {columns.map((col) => {
-              const colTasks = tasks.filter((t) => t.status === col.id);
+              const colTasks = filteredTasks.filter((t) => t.status === col.id);
               return (
                 <div
                   key={col.id}
-                  className="flex flex-col rounded-xl bg-[#07080D] border border-[rgba(238,240,245,0.08)] p-3 overflow-hidden"
+                  className={`flex-1 min-w-[235px] flex flex-col rounded-2xl bg-[#0B0D18] border border-[rgba(139,92,246,0.14)] border-t-2 ${col.headerAccent} p-3 overflow-hidden`}
                 >
-                  <div className="flex items-center justify-between pb-2 mb-3 border-b border-[rgba(238,240,245,0.08)]">
-                    <span className={`text-sm font-medium ${col.color}`}>{col.label}</span>
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
-                      {colTasks.length}
+                  <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[rgba(255,255,255,0.06)]">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${col.dotColor}`} />
+                      <span className="text-xs font-semibold text-[#F8FAFC]">{col.label}</span>
+                    </div>
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#171B2C] text-[#94A3B8] tabular-nums">
+                      ({colTasks.length})
                     </span>
                   </div>
 
-                  <div className="flex-1 space-y-2.5 overflow-y-auto">
-                    {colTasks.map((t) => (
-                      <div
-                        key={t.id}
-                        className="p-3.5 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.08)] shadow-sm space-y-2 select-text"
-                      >
-                        <p className="text-sm font-semibold text-[#EEF0F5] leading-snug">{t.title}</p>
+                  <div className="flex-1 space-y-2.5 overflow-y-auto pr-0.5">
+                    {colTasks.map((t) => {
+                      const prioBadge =
+                        t.priority === 'CRITICAL' || t.priority === 'HIGH'
+                          ? 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30'
+                          : t.priority === 'MEDIUM'
+                          ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30'
+                          : 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30';
+                      return (
+                        <div
+                          key={t.id}
+                          className="p-3.5 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.14)] hover:border-[#8B5CF6]/45 transition-colors space-y-2.5 select-text"
+                        >
+                          <p className="text-xs font-semibold text-[#F8FAFC] leading-snug">{t.title}</p>
+                          {t.description && (
+                            <p className="text-[11px] text-[#94A3B8] line-clamp-2 leading-relaxed">
+                              {t.description}
+                            </p>
+                          )}
 
-                        {Array.isArray(t.subtasks) && t.subtasks.length > 0 && (
-                          <div className="space-y-1 pt-1">
-                            {t.subtasks.map((st: any) => (
+                          {Array.isArray(t.subtasks) && t.subtasks.length > 0 && (
+                            <div className="space-y-1 pt-0.5">
+                              {t.subtasks.map((st: any) => (
+                                <button
+                                  key={st.id}
+                                  type="button"
+                                  onClick={() => handleToggleSubtask(st.id)}
+                                  className="w-full text-left flex items-center space-x-1.5 text-[11px] text-[#94A3B8] hover:text-white"
+                                >
+                                  <CheckCircle2
+                                    className={`w-3 h-3 shrink-0 ${
+                                      st.status === 'DONE' ? 'text-[#22C55E]' : 'text-[#64748B]'
+                                    }`}
+                                  />
+                                  <span className={st.status === 'DONE' ? 'line-through opacity-60' : ''}>
+                                    {st.title}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {t.milestone && (
+                              <span className="inline-flex items-center space-x-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#171B2C] text-[#94A3B8]">
+                                <Target className="w-2.5 h-2.5 text-[#A78BFA]" />
+                                <span>{t.milestone.title}</span>
+                              </span>
+                            )}
+                            {t.relatedArtifactId && (
                               <button
-                                key={st.id}
-                                type="button"
-                                onClick={() => handleToggleSubtask(st.id)}
-                                className="w-full text-left flex items-center space-x-1.5 text-xs text-[#A3A9B8] hover:text-[#EEF0F5]"
+                                onClick={() => setActiveTab('prd')}
+                                className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#A78BFA] hover:bg-[#8B5CF6]/25"
+                                title="Jump to Living PRD"
                               >
-                                <CheckCircle2
-                                  className={`w-3 h-3 shrink-0 ${
-                                    st.status === 'DONE' ? 'text-emerald-400' : 'text-[#7A8296]'
-                                  }`}
-                                />
-                                <span className={st.status === 'DONE' ? 'line-through opacity-60' : ''}>
-                                  {st.title}
+                                <FileText className="w-2.5 h-2.5" />
+                                <span>{t.relatedArtifactId}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1.5 border-t border-[rgba(255,255,255,0.05)] text-[11px]">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`font-mono px-2 py-0.5 rounded-full border text-[10px] ${prioBadge}`}>
+                                {t.priority}
+                              </span>
+                              {t.isAiRecommended && !t.approvedAt && (
+                                <button
+                                  onClick={() => handleApproveAiTask(t.id)}
+                                  className="px-2 py-0.5 rounded-full bg-[#8B5CF6] text-white text-[10px] font-medium hover:bg-[#7C3AED]"
+                                >
+                                  Approve
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1 select-none">
+                              {t.assignee && (
+                                <span
+                                  title={t.assignee.displayName || t.assignee.username}
+                                  className="w-5 h-5 rounded-full bg-[#8B5CF6]/25 text-[#A78BFA] text-[10px] font-semibold flex items-center justify-center uppercase mr-1"
+                                >
+                                  {(t.assignee.displayName || t.assignee.username || 'U')[0]}
                                 </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Metadata Pills: Milestone and Requirement */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          {t.milestone && (
-                            <span className="inline-flex items-center space-x-1 text-xs font-medium px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
-                              <Target className="w-3 h-3 text-[#A3A9B8]" />
-                              <span>{t.milestone.title}</span>
-                            </span>
-                          )}
-                          {t.relatedArtifactId && (
-                            <button
-                              onClick={() => setActiveTab('prd')}
-                              className="inline-flex items-center space-x-1 text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] hover:bg-[#232836] transition-colors"
-                              title="Jump to Living PRD"
-                            >
-                              <FileText className="w-3 h-3 text-[#A3A9B8]" />
-                              <span>{t.relatedArtifactId}</span>
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1 text-xs">
-                          <span className="font-mono uppercase px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8]">
-                            {t.priority}
-                          </span>
-
-                          <div className="flex items-center space-x-1 select-none">
-                            {col.id !== 'TODO' && (
-                              <button
-                                onClick={() => handleTaskStatus(t.id, 'TODO')}
-                                title="Move back to To Do"
-                                className="p-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8]"
-                              >
-                                <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-                              </button>
-                            )}
-                            {col.id !== 'DONE' && (
-                              <button
-                                onClick={() =>
-                                  handleTaskStatus(t.id, col.id === 'TODO' ? 'IN_PROGRESS' : 'DONE')
-                                }
-                                title="Advance status"
-                                className="p-1 rounded bg-[#1A1E28] hover:bg-[#3B82F6] text-[#EEF0F5] hover:text-white"
-                              >
-                                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-                              </button>
-                            )}
+                              )}
+                              {col.prev && (
+                                <button
+                                  onClick={() => handleTaskStatus(t.id, col.prev!)}
+                                  title={`Move back to ${col.prev}`}
+                                  className="p-1 rounded bg-[#171B2C] hover:bg-[#232942] text-[#94A3B8] hover:text-white"
+                                >
+                                  <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                </button>
+                              )}
+                              {col.next && (
+                                <button
+                                  onClick={() => handleTaskStatus(t.id, col.next!)}
+                                  title={`Move to ${col.next}`}
+                                  className="p-1 rounded bg-[#171B2C] hover:bg-[#8B5CF6] text-[#F8FAFC] hover:text-white"
+                                >
+                                  <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
 
                     {colTasks.length === 0 && (
-                      <div className="h-32 flex items-center justify-center text-xs text-[#7A8296]">
-                        Empty
+                      <div className="h-24 flex items-center justify-center text-xs text-[#64748B]">
+                        No tasks in {col.label}
                       </div>
                     )}
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTaskTargetStatus(col.id);
+                      setIsTaskModalOpen(true);
+                    }}
+                    className="mt-2.5 h-8 rounded-xl border border-dashed border-[rgba(255,255,255,0.08)] hover:border-[#8B5CF6]/50 text-xs text-[#64748B] hover:text-white flex items-center justify-center gap-1 transition-colors shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Task</span>
+                  </button>
                 </div>
               );
             })}

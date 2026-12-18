@@ -60,18 +60,18 @@ import type {
 } from '@friday/types';
 
 const NODE_THEMES: Record<string, { border: string; bg: string; text: string; badge: string }> = {
-  frontend: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#3B82F6' },
-  page: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#60A5FA' },
-  backend: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#A3A9B8' },
-  module: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#A3A9B8' },
-  api: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#4CC38A' },
-  service: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#3B82F6' },
-  database: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#D99B26' },
-  entity: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#4CC38A' },
-  queue: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#D99B26' },
-  storage: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#A3A9B8' },
-  auth: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#E5484D' },
-  default: { border: 'rgba(238, 240, 245, 0.14)', bg: '#11141C', text: '#EEF0F5', badge: '#7A8296' },
+  frontend: { border: 'rgba(59, 130, 246, 0.45)', bg: '#10121E', text: '#F8FAFC', badge: '#3B82F6' },
+  page: { border: 'rgba(96, 165, 250, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#60A5FA' },
+  backend: { border: 'rgba(139, 92, 246, 0.5)', bg: '#10121E', text: '#F8FAFC', badge: '#8B5CF6' },
+  module: { border: 'rgba(139, 92, 246, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#A78BFA' },
+  api: { border: 'rgba(34, 211, 238, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#22D3EE' },
+  service: { border: 'rgba(167, 139, 250, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#A78BFA' },
+  database: { border: 'rgba(34, 197, 94, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#22C55E' },
+  entity: { border: 'rgba(34, 197, 94, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#22C55E' },
+  queue: { border: 'rgba(245, 158, 11, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#F59E0B' },
+  storage: { border: 'rgba(34, 211, 238, 0.35)', bg: '#10121E', text: '#F8FAFC', badge: '#22D3EE' },
+  auth: { border: 'rgba(239, 68, 68, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#EF4444' },
+  default: { border: 'rgba(139, 92, 246, 0.28)', bg: '#10121E', text: '#F8FAFC', badge: '#94A3B8' },
 };
 
 interface ArchitectureNodeData extends Record<string, unknown> {
@@ -830,7 +830,7 @@ function ArchitectureCanvas() {
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none font-sans">
+    <div className="flex-1 flex flex-col h-full bg-[#080912] overflow-hidden select-none font-sans">
       {/* Top Main Toolbar (Horizontal Slide Bar + Pinned Actions + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}

@@ -52,6 +52,7 @@ export default function IntelligenceView() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [schedule, setSchedule] = useState<any | null>(null);
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [dashboardData, setDashboardData] = useState<any | null>(null);
 
   const [ingestWorkflow, setIngestWorkflow] = useState('Manual CI verification');
   const [ingestCoverage, setIngestCoverage] = useState('');
@@ -72,7 +73,7 @@ export default function IntelligenceView() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [anaRes, testRes, riskRes, repRes, planRes, accRes, logRes, notifRes, schedRes] =
+      const [anaRes, testRes, riskRes, repRes, planRes, accRes, logRes, notifRes, schedRes, dashRes] =
         await Promise.all([
           api.get(`/intelligence/bands/${activeBand.id}/analyses`).catch(() => []),
           api.get(`/intelligence/bands/${activeBand.id}/testing`).catch(() => null),
@@ -83,6 +84,7 @@ export default function IntelligenceView() {
           api.get(`/auth/audit-logs?bandId=${activeBand.id}`).catch(() => []),
           api.get('/notifications').catch(() => []),
           api.get(`/intelligence/bands/${activeBand.id}/schedules`).catch(() => null),
+          api.get(`/intelligence/bands/${activeBand.id}/dashboard`).catch(() => null),
         ]);
 
       setAnalyses(Array.isArray(anaRes) ? anaRes : []);
@@ -97,6 +99,7 @@ export default function IntelligenceView() {
       setAuditLogs(Array.isArray(logRes) ? logRes : []);
       setNotifications(Array.isArray(notifRes) ? notifRes : []);
       if (schedRes) setSchedule(schedRes);
+      if (dashRes) setDashboardData(dashRes);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to load workspace intelligence');
     } finally {
@@ -360,9 +363,85 @@ export default function IntelligenceView() {
   const unreadCount = notifications.filter((n) => !n.readAt).length;
   const openRisksCount = risks.filter((r) => r.status === 'OPEN').length;
   const recentRuns = (testingData?.runs || []).slice(0, 8).reverse();
+  const recentExecutions: any[] = dashboardData?.recentExecutions || [];
+
+  const agentCards = [
+    {
+      name: 'Project Analyst',
+      matchKey: 'Project Analyst',
+      role: latestAnalysis ? `${latestAnalysis.inspectedFiles?.length || 0}/${latestAnalysis.totalRepoFiles || 0} files inspected` : 'Inspects repository tree',
+      badge: latestAnalysis ? '100%' : 'Ready',
+      target: 'analysis' as SubSection,
+      accent: 'text-[#A78BFA] bg-[#8B5CF6]/15 border-[#8B5CF6]/30',
+      ringColor: '#22C55E',
+    },
+    {
+      name: 'Code Intelligence',
+      matchKey: 'Code Intelligence',
+      role: latestAnalysis ? `${metrics.securityFindings?.length || 0} secrets · ${metrics.dependencyAlerts?.length || 0} dep alerts` : 'Reviews code quality & debt',
+      badge: latestAnalysis ? 'Active' : 'Ready',
+      target: 'analysis' as SubSection,
+      accent: 'text-[#22D3EE] bg-[#22D3EE]/15 border-[#22D3EE]/30',
+      ringColor: '#22D3EE',
+    },
+    {
+      name: 'Task Planner',
+      matchKey: 'Task Planner',
+      role: 'Breaks requirements into backlog',
+      badge: `${dashboardData?.widgets?.aiRecommendedPending ?? 0} draft`,
+      target: 'planning' as SubSection,
+      accent: 'text-[#60A5FA] bg-[#3B82F6]/15 border-[#3B82F6]/30',
+      ringColor: '#3B82F6',
+    },
+    {
+      name: 'Task Coordinator',
+      matchKey: 'Task Coordinator',
+      role: `${dashboardData?.widgets?.activeTasks ?? 0} active tasks tracked`,
+      badge: `${dashboardData?.widgets?.overallProgress ?? 0}%`,
+      target: 'tasks-tab' as const,
+      accent: 'text-[#22C55E] bg-[#22C55E]/15 border-[#22C55E]/30',
+      ringColor: '#22C55E',
+    },
+    {
+      name: 'Testing Analyst',
+      matchKey: 'Testing Analyst',
+      role: `${testingData?.totalRuns ?? 0} CI workflow runs`,
+      badge: testingData?.averagePassRate != null ? `${testingData.averagePassRate}%` : 'Ready',
+      target: 'testing' as SubSection,
+      accent: 'text-[#38BDF8] bg-[#0EA5E9]/15 border-[#0EA5E9]/30',
+      ringColor: '#22C55E',
+    },
+    {
+      name: 'Risk Assessment',
+      matchKey: 'Risk Assessment',
+      role: `${openRisksCount} open project risks`,
+      badge: openRisksCount > 0 ? `${openRisksCount} open` : 'Clear',
+      target: 'risks' as SubSection,
+      accent: 'text-[#F59E0B] bg-[#F59E0B]/15 border-[#F59E0B]/30',
+      ringColor: openRisksCount > 0 ? '#F59E0B' : '#22C55E',
+    },
+    {
+      name: 'Reporting Agent',
+      matchKey: 'Reporting',
+      role: `${reports.length} snapshots archived`,
+      badge: `${reports.length}`,
+      target: 'reports' as SubSection,
+      accent: 'text-[#A78BFA] bg-[#8B5CF6]/15 border-[#8B5CF6]/30',
+      ringColor: '#8B5CF6',
+    },
+    {
+      name: 'Weekly Planner',
+      matchKey: 'Planning',
+      role: `${weeklyPlans.length} sprint plan(s)`,
+      badge: weeklyPlans[0]?.status || 'Ready',
+      target: 'planning' as SubSection,
+      accent: 'text-[#E879F9] bg-[#D946EF]/15 border-[#D946EF]/30',
+      ringColor: '#22C55E',
+    },
+  ];
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] text-[#EEF0F5] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#080912] text-[#F8FAFC] overflow-hidden select-none">
       {/* Header + Slide-Bar Navigation with Close */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -452,6 +531,111 @@ export default function IntelligenceView() {
       {/* Main Content */}
       <div className="flex-1 overflow-y-auto p-6 md:p-8 select-text">
         <div className="max-w-[1440px] mx-auto space-y-6">
+          {/* Screen 4: AI Agent Center 8-Agent Grid + Current Execution Plan */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl font-semibold text-white">AI Agent Center</h1>
+                <p className="text-xs text-[#94A3B8]">
+                  Your intelligent development assistants · Telemetry logged per AgentExecution
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="h-8 px-3 rounded-full bg-[#22C55E]/12 border border-[#22C55E]/30 text-[#22C55E] text-xs font-medium flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+                  <span>8 Agents Online</span>
+                </span>
+                <button
+                  onClick={handleRunAnalysis}
+                  disabled={loading}
+                  className="h-8 px-4 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Run Plan</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {agentCards.map((ag) => {
+                const exec = recentExecutions.find((e) =>
+                  String(e.agentName || '').toLowerCase().includes(ag.matchKey.toLowerCase()),
+                );
+                return (
+                  <button
+                    key={ag.name}
+                    type="button"
+                    onClick={() =>
+                      ag.target === 'tasks-tab'
+                        ? setActiveTab('tasks')
+                        : setSection(ag.target)
+                    }
+                    className="text-left p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] hover:border-[#8B5CF6]/45 transition-colors space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${ag.accent}`}>
+                          <Cpu className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">{ag.name}</p>
+                          <p className="text-[11px] text-[#94A3B8] truncate">{ag.role}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-[rgba(255,255,255,0.06)]">
+                      <span className="text-[10px] font-mono text-[#64748B] truncate">
+                        {exec ? `${exec.durationMs}ms · ${exec.status}` : 'Standing by'}
+                      </span>
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold border"
+                        style={{
+                          color: ag.ringColor,
+                          borderColor: `${ag.ringColor}44`,
+                          backgroundColor: `${ag.ringColor}18`,
+                        }}
+                      >
+                        {ag.badge}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Current Execution Plan Bar */}
+            <div className="p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1.5 flex-1 min-w-[240px]">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">
+                    {weeklyPlans[0]
+                      ? `Current Execution Plan: ${weeklyPlans[0].title} (${weeklyPlans[0].status})`
+                      : recentExecutions[0]
+                      ? `Latest Agent Run: ${recentExecutions[0].agentName}`
+                      : 'Current Execution Plan'}
+                  </span>
+                  <span className="font-mono text-[#A78BFA] tabular-nums">
+                    {dashboardData?.widgets?.overallProgress ?? 0}% tasks complete
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[#080912] overflow-hidden border border-[rgba(255,255,255,0.06)]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#22D3EE]"
+                    style={{ width: `${Math.max(8, dashboardData?.widgets?.overallProgress ?? 0)}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                onClick={() => setSection('planning')}
+                className="h-8 px-4 rounded-xl bg-[#171B2C] hover:bg-[#1F253D] border border-[rgba(139,92,246,0.22)] text-xs font-medium text-white shrink-0"
+              >
+                View Details -&gt;
+              </button>
+            </div>
+          </div>
+
           {/* 1. PROJECT ANALYSIS */}
           {section === 'analysis' && (
             <div className="space-y-6">
@@ -845,22 +1029,86 @@ export default function IntelligenceView() {
             </div>
           )}
 
-          {/* 4. REPORTS */}
+          {/* 4. REPORTS & ANALYTICS */}
           {section === 'reports' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-medium">Engineering reports</h2>
-                <div className="flex items-center gap-2">
+                <h2 className="text-base font-medium text-white">Reports &amp; Analytics</h2>
+                <div className="flex flex-wrap items-center gap-2">
                   {(['DAILY', 'WEEKLY', 'PROJECT_ANALYSIS'] as const).map((t) => (
                     <button
                       key={t}
                       onClick={() => handleGenerateReport(t)}
-                      className="h-8 px-3 rounded-lg bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.1)] text-xs font-medium text-[#EEF0F5]"
+                      className="h-8 px-3 rounded-xl bg-[#10121E] hover:bg-[#171B2C] border border-[rgba(139,92,246,0.2)] text-xs font-medium text-[#F8FAFC]"
                     >
                       Generate {t.toLowerCase().replace('_', ' ')}
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Screen 8: Violet Area Chart over Real CI Test Runs */}
+              <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">Project Health &amp; Build Pass Trajectory</h3>
+                    <p className="text-xs text-[#94A3B8]">
+                      Real workflow execution pass rates across recent runs ({recentRuns.length} runs plotted)
+                    </p>
+                  </div>
+                  {selectedReport && (
+                    <button
+                      onClick={() => handleDownloadCsv(selectedReport.id)}
+                      className="h-8 px-3.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <span>Export Report -&gt;</span>
+                    </button>
+                  )}
+                </div>
+
+                {recentRuns.length > 0 ? (() => {
+                  const w = 640;
+                  const h = 150;
+                  const px = 28;
+                  const py = 14;
+                  const pw = w - px * 2;
+                  const ph = h - py * 2;
+                  const pts = recentRuns.map((run: any, idx: number) => {
+                    const x = recentRuns.length > 1 ? px + (idx / (recentRuns.length - 1)) * pw : px + pw / 2;
+                    const rate = Math.max(0, Math.min(100, Number(run.passRate ?? 0)));
+                    const y = py + ph - (rate / 100) * ph;
+                    return { x, y, rate };
+                  });
+                  const dLine = pts.map((p: any, i: number) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+                  const dArea = pts.length > 1
+                    ? `${dLine} L ${pts[pts.length - 1].x.toFixed(1)} ${(py + ph).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(py + ph).toFixed(1)} Z`
+                    : '';
+                  return (
+                    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-36 overflow-visible">
+                      <defs>
+                        <linearGradient id="wedayReportArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.4" />
+                          <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.02" />
+                        </linearGradient>
+                      </defs>
+                      {[0, 50, 100].map((tick) => {
+                        const y = py + ph - (tick / 100) * ph;
+                        return (
+                          <line key={tick} x1={px} y1={y} x2={w - px} y2={y} stroke="rgba(255,255,255,0.06)" />
+                        );
+                      })}
+                      {dArea && <path d={dArea} fill="url(#wedayReportArea)" />}
+                      {pts.length > 1 && <path d={dLine} fill="none" stroke="#A78BFA" strokeWidth="2.5" />}
+                      {pts.map((p: any, i: number) => (
+                        <circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#22D3EE" stroke="#10121E" strokeWidth="1.5" />
+                      ))}
+                    </svg>
+                  );
+                })() : (
+                  <p className="text-xs text-[#64748B] py-6 text-center">
+                    Record or sync CI test runs in the Testing tab to populate build trajectory analytics.
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

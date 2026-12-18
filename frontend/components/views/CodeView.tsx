@@ -256,10 +256,20 @@ export default function CodeView() {
   const [startLine, setStartLine] = useState(1);
   const [endLine, setEndLine] = useState(5);
 
-  // AI Code Explanation & Discussions drawer toggle
+  // AI Code Explanation, AI Insights & Discussions drawer toggle
   const [aiExplanation, setAiExplanation] = useState<string | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
   const [isDiscussionsOpen, setIsDiscussionsOpen] = useState(true);
+  const [rightPanelMode, setRightPanelMode] = useState<'insights' | 'discussions'>('insights');
+  const [latestAnalysis, setLatestAnalysis] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!activeBand) return;
+    api
+      .get(`/intelligence/bands/${activeBand.id}/analyses`)
+      .then((res) => setLatestAnalysis(Array.isArray(res) && res.length > 0 ? res[0] : null))
+      .catch(() => setLatestAnalysis(null));
+  }, [activeBand?.id]);
 
   useEffect(() => {
     if (!activeBand) return;
@@ -576,7 +586,7 @@ function renderUnifiedDiff(patch: string) {
         </ScrollableHeader>
 
         {/* Editor or Diff View */}
-        <div className="flex-1 relative bg-[#0B0D14] overflow-hidden font-editor">
+        <div className="flex-1 relative bg-[#080912] overflow-hidden font-editor">
           {inspectionContext && viewMode === 'diff' && activeFileDiff ? (
             renderUnifiedDiff(activeFileDiff)
           ) : fileError ? (
@@ -645,31 +655,45 @@ function renderUnifiedDiff(patch: string) {
             title="Drag to resize discussions"
           />
 
-          {/* Right Column: Code-Anchored Discussions */}
+          {/* Right Column: AI Insights & Code-Anchored Discussions */}
           <div
             style={{ width: `${discussionsWidth}px` }}
-            className="border-l border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
+            className="border-l border-[rgba(139,92,246,0.14)] bg-[#0B0D18] flex flex-col shrink-0 select-none"
           >
-            <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] space-y-2">
+            <div className="p-3 border-b border-[rgba(139,92,246,0.14)] bg-[#10121E] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#EEF0F5] tabular-nums">
-                  Anchored discussions ({discussions.length})
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-[#7A8296] font-mono truncate max-w-[90px]">
-                    {(selectedFile || '').split('/').pop()}
-                  </span>
+                <div className="flex items-center gap-1 bg-[#080912] p-0.5 rounded-lg border border-[rgba(255,255,255,0.08)]">
                   <button
-                    onClick={() => setIsDiscussionsOpen(false)}
-                    title="Close discussions panel"
-                    aria-label="Close discussions panel"
-                    className="p-1 rounded text-[#7A8296] hover:text-[#EEF0F5] hover:bg-[#1A1E28]"
+                    onClick={() => setRightPanelMode('insights')}
+                    className={`h-6 px-2.5 rounded-md text-[11px] font-medium transition-colors ${
+                      rightPanelMode === 'insights'
+                        ? 'bg-[#8B5CF6] text-white'
+                        : 'text-[#94A3B8] hover:text-white'
+                    }`}
                   >
-                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    AI Insights
+                  </button>
+                  <button
+                    onClick={() => setRightPanelMode('discussions')}
+                    className={`h-6 px-2.5 rounded-md text-[11px] font-medium transition-colors tabular-nums ${
+                      rightPanelMode === 'discussions'
+                        ? 'bg-[#8B5CF6] text-white'
+                        : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    Discussions ({discussions.length})
                   </button>
                 </div>
+                <button
+                  onClick={() => setIsDiscussionsOpen(false)}
+                  title="Close panel"
+                  aria-label="Close panel"
+                  className="p-1 rounded text-[#64748B] hover:text-white hover:bg-[#171B2C]"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
               </div>
-          {/* Chat search: matches discussion text and replies */}
+          {rightPanelMode === 'discussions' && (
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#7A8296] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
@@ -689,9 +713,79 @@ function renderUnifiedDiff(patch: string) {
               </button>
             )}
           </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
+          {rightPanelMode === 'insights' ? (
+            <div className="space-y-3 text-xs">
+              {!latestAnalysis ? (
+                <div className="p-4 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-2.5 text-center">
+                  <Sparkles className="w-5 h-5 text-[#A78BFA] mx-auto" />
+                  <p className="text-[#94A3B8]">
+                    Run Project Analysis in AI Hub to view deterministic code intelligence, secret alerts, and recommendations.
+                  </p>
+                  <button
+                    onClick={() => setActiveTab('intelligence')}
+                    className="h-8 px-3 rounded-lg bg-[#8B5CF6] text-white text-xs font-medium"
+                  >
+                    Open AI Hub
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="p-3.5 rounded-xl bg-[#10121E] border border-[rgba(34,197,94,0.28)] space-y-1">
+                    <div className="flex items-center gap-2 font-semibold text-[#22C55E]">
+                      <ShieldCheck className="w-4 h-4 shrink-0" />
+                      <span>
+                        {(latestAnalysis.metrics?.securityFindings?.length || 0) === 0
+                          ? 'No secret leaks detected'
+                          : `${latestAnalysis.metrics.securityFindings.length} secret alert(s) flagged`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8]">
+                      Inspected {latestAnalysis.inspectedFiles?.length || 0} of{' '}
+                      {latestAnalysis.totalRepoFiles || 0} files on {latestAnalysis.branch}.
+                    </p>
+                  </div>
+
+                  {(latestAnalysis.metrics?.dependencyAlerts || []).slice(0, 3).map((dep: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-[#10121E] border border-[rgba(245,158,11,0.3)] space-y-1"
+                    >
+                      <p className="font-semibold text-[#F59E0B] font-mono">
+                        {dep.packageName}@{dep.spec}
+                      </p>
+                      <p className="text-[11px] text-[#94A3B8]">{dep.reason}</p>
+                    </div>
+                  ))}
+
+                  {(latestAnalysis.metrics?.todoMarkers || []).slice(0, 3).map((todo: any, idx: number) => (
+                    <div
+                      key={`t-${idx}`}
+                      className="p-3 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.2)] space-y-1"
+                    >
+                      <p className="font-mono text-[11px] text-[#A78BFA] truncate">
+                        {todo.file}:{todo.line}
+                      </p>
+                      <p className="text-[11px] text-[#94A3B8] truncate">{todo.text}</p>
+                    </div>
+                  ))}
+
+                  {(latestAnalysis.recommendations || []).slice(0, 3).map((rec: string, idx: number) => (
+                    <div
+                      key={`r-${idx}`}
+                      className="p-3 rounded-xl bg-[#10121E] border border-[rgba(255,255,255,0.08)] text-[11px] text-[#F8FAFC]"
+                    >
+                      {rec}
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          ) : (
+          <>
           {discussions.map((d) => {
             const authorColor = signatureColorFor(d.author);
             return (
@@ -779,6 +873,8 @@ function renderUnifiedDiff(patch: string) {
                 )}
               </div>
             )}
+          </>
+          )}
           </div>
         </div>
         </>

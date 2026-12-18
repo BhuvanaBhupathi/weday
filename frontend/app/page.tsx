@@ -13,6 +13,44 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import {
+  WedayHexMark,
+  PlanIllustration,
+  BuildIllustration,
+  ReviewIllustration,
+  ShipIllustration,
+} from '../components/ui/weday-illustrations';
+
+const WORKFLOW_CARDS = [
+  {
+    badge: '1 · PLAN',
+    badgeClass: 'bg-[#E6ECFA] text-[#3556A8]',
+    title: 'Plan it.',
+    subtitle: 'The agent writes the plan. You approve it.',
+    Illustration: PlanIllustration,
+  },
+  {
+    badge: '2 · BUILD',
+    badgeClass: 'bg-[#E6ECFA] text-[#3556A8]',
+    title: 'Build it.',
+    subtitle: 'An agent picks the card and does the work.',
+    Illustration: BuildIllustration,
+  },
+  {
+    badge: '3 · REVIEW',
+    badgeClass: 'bg-[#E6ECFA] text-[#3556A8]',
+    title: 'Review it.',
+    subtitle: 'A different session checks the work.',
+    Illustration: ReviewIllustration,
+  },
+  {
+    badge: '4 · DONE',
+    badgeClass: 'bg-[#DFF5E8] text-[#1D7A4E]',
+    title: 'Ship it.',
+    subtitle: 'Only reviewed work reaches done.',
+    Illustration: ShipIllustration,
+  },
+];
 
 const PREVIEW_TRACES = [
   {
@@ -42,7 +80,7 @@ const PREVIEW_TRACES = [
 ];
 
 export default function LandingPage() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [user, setUser] = useState<any | null>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
 
@@ -81,7 +119,8 @@ export default function LandingPage() {
       setTheme(saved);
       document.documentElement.setAttribute('data-theme', saved);
     } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
+      setTheme('light');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
     checkAuth();
   }, []);
@@ -144,7 +183,7 @@ export default function LandingPage() {
     try {
       const res: any = await api.post('/auth/google-local', {
         email: googleEmail.trim(),
-        displayName: googleName.trim() || undefined,
+        name: googleName.trim() || undefined,
       });
       setUser(res.user);
       setIsGoogleLoginOpen(false);
@@ -167,26 +206,35 @@ export default function LandingPage() {
   return (
     <div
       className={`min-h-screen w-full font-sans flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-[#0B0D14] text-[#EEF0F5]' : 'bg-[#F5F7FA] text-[#111827]'
+        isDark ? 'bg-[#0B0D14] text-[#EEF0F5]' : 'bg-[#F8F7F4] text-[#141418]'
       }`}
     >
       {/* Top Navigation */}
-      <header className="relative z-30 w-full max-w-[1280px] mx-auto px-6 md:px-8 h-16 flex items-center justify-between">
+      <header className="relative z-30 w-full max-w-[1320px] mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 focus:outline-none">
-          <span
-            className="w-2.5 h-2.5 rounded-[3px] bg-[#3B82F6] shrink-0"
-            aria-hidden="true"
-          />
-          <span className="font-sans font-semibold text-base tracking-tight">WEday</span>
+          <WedayHexMark className="w-6 h-6 shrink-0" />
+          <span className="font-mono font-semibold text-sm tracking-[0.14em] uppercase">
+            WEDAY.
+          </span>
         </Link>
 
-        <nav className="flex items-center gap-6 text-sm">
+        <nav className="flex items-center gap-5 md:gap-7 text-sm">
+          <a
+            href="#workflow"
+            className={`hidden sm:inline transition-colors duration-150 ${
+              isDark
+                ? 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                : 'text-[#6E717C] hover:text-[#141418]'
+            }`}
+          >
+            Workflow
+          </a>
           <button
             onClick={() => setIsAboutOpen(true)}
             className={`transition-colors duration-150 ${
               isDark
                 ? 'text-[#A3A9B8] hover:text-[#EEF0F5]'
-                : 'text-[#4B5565] hover:text-[#111827]'
+                : 'text-[#6E717C] hover:text-[#141418]'
             }`}
           >
             Architecture
@@ -196,18 +244,31 @@ export default function LandingPage() {
             className={`transition-colors duration-150 ${
               isDark
                 ? 'text-[#A3A9B8] hover:text-[#EEF0F5]'
-                : 'text-[#4B5565] hover:text-[#111827]'
+                : 'text-[#6E717C] hover:text-[#141418]'
             }`}
           >
             Workspace
           </Link>
+
+          <button
+            onClick={toggleTheme}
+            title={isDark ? 'Switch to light paper theme' : 'Switch to dark slate theme'}
+            className={`h-9 w-9 rounded-full border flex items-center justify-center transition-colors duration-150 ${
+              isDark
+                ? 'border-[rgba(238,240,245,0.12)] bg-[#11141C] text-[#A3A9B8] hover:text-white'
+                : 'border-[rgba(20,20,24,0.1)] bg-white text-[#6E717C] hover:text-[#141418]'
+            }`}
+          >
+            {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
+          </button>
+
           {user ? (
             <Link
               href="/workspace"
-              className={`h-8 px-3.5 rounded-lg text-xs font-medium flex items-center border transition-colors duration-150 ${
+              className={`h-9 px-4 rounded-full text-[11px] font-mono font-semibold uppercase tracking-[0.06em] flex items-center transition-colors duration-150 ${
                 isDark
-                  ? 'bg-[#1A1E28] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] hover:bg-[#232836]'
-                  : 'bg-white border-[rgba(17,24,39,0.1)] text-[#111827] hover:bg-[#ECEFF4]'
+                  ? 'bg-[#EEF0F5] text-[#0B0D14] hover:bg-white'
+                  : 'bg-[#141418] text-white hover:bg-[#27272F]'
               }`}
             >
               {user.username}
@@ -215,10 +276,10 @@ export default function LandingPage() {
           ) : (
             <button
               onClick={() => setIsGithubLoginOpen(true)}
-              className={`text-sm font-medium transition-colors duration-150 ${
+              className={`h-9 px-4 rounded-full text-[11px] font-mono font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ${
                 isDark
-                  ? 'text-[#EEF0F5] hover:text-[#3B82F6]'
-                  : 'text-[#111827] hover:text-[#2563EB]'
+                  ? 'bg-[#EEF0F5] text-[#0B0D14] hover:bg-white'
+                  : 'bg-[#141418] text-white hover:bg-[#27272F]'
               }`}
             >
               Sign in
@@ -227,107 +288,78 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      {/* Hero Section with Drafting Scene & Product Traceability Preview */}
-      <main className="relative flex-1 overflow-hidden">
-        {/* Scene Backdrop anchored upper-right with calm dark left side */}
-        {isDark && (
-          <div className="absolute inset-x-0 top-0 h-[760px] pointer-events-none select-none overflow-hidden">
-            <img
-              src="/hero-scene.jpg"
-              alt="Architectural slate desk with brass drafting compass and schematic roll"
-              className="w-full h-full object-cover object-right-top opacity-85"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, #0B0D14 0%, rgba(11,13,20,0.92) 42%, rgba(11,13,20,0.35) 75%, rgba(11,13,20,0.6) 100%)',
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(11,13,20,0.5) 0%, transparent 25%, rgba(11,13,20,0.75) 72%, #0B0D14 100%)',
-              }}
-            />
-          </div>
-        )}
+      {/* Main Content */}
+      <main className="relative flex-1">
+        <div className="w-full max-w-[1320px] mx-auto px-6 md:px-10 pt-8 md:pt-14 pb-20">
+          {/* Editorial Hero Block */}
+          <div className="max-w-3xl space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-medium uppercase tracking-[0.08em] bg-[#E6ECFA] text-[#3556A8]">
+              <span>WEday · Collaborative Engineering Studio</span>
+            </div>
 
-        <div className="relative z-20 w-full max-w-[1280px] mx-auto px-6 md:px-8 pt-12 md:pt-24 pb-20">
-          {/* Calm Left-Aligned Headline Block */}
-          <div className="max-w-2xl space-y-6">
-            <p
-              className={`font-mono text-xs tracking-normal ${
-                isDark ? 'text-[#7A8296]' : 'text-[#6B7487]'
-              }`}
-            >
-              WEday · Week End Day collaborative workspace
-            </p>
-
-            <h1 className="text-4xl sm:text-5xl md:text-[56px] font-medium tracking-[-0.025em] leading-[1.06]">
-              Track every commit back to the specification that justified it
+            <h1 className="font-display text-4xl sm:text-5xl md:text-[62px] leading-[1.03] tracking-[-0.02em]">
+              Plan it. Build it. Review it. Ship it.
             </h1>
 
             <p
               className={`text-base sm:text-lg leading-relaxed max-w-xl ${
-                isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'
+                isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
               }`}
             >
-              Connect product requirements, system architecture diagrams, source code reviews, CI build telemetry, and GitHub pull requests inside one persistent engineering ledger.
+              The agent writes the plan, connects requirements to GitHub code and CI telemetry, and waits for your approval before anything ships to done.
             </p>
 
-            {/* Primary & Secondary Actions */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            {/* Charcoal Pill Primary & Secondary Actions */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               {user ? (
                 <Link
                   href="/workspace"
-                  className={`h-11 px-5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150 ${
+                  className={`h-11 px-6 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] flex items-center gap-2 transition-transform duration-150 hover:scale-[1.01] ${
                     isDark
-                      ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
-                      : 'bg-[#111827] hover:bg-[#1F2937] text-white'
+                      ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14]'
+                      : 'bg-[#141418] hover:bg-[#27272F] text-white'
                   }`}
                 >
-                  <span>Open workspace</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Open Workspace</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                 </Link>
               ) : (
                 <button
                   onClick={() => setIsGithubLoginOpen(true)}
-                  className={`h-11 px-5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150 ${
+                  className={`h-11 px-6 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] flex items-center gap-2 transition-transform duration-150 hover:scale-[1.01] ${
                     isDark
-                      ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
-                      : 'bg-[#111827] hover:bg-[#1F2937] text-white'
+                      ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14]'
+                      : 'bg-[#141418] hover:bg-[#27272F] text-white'
                   }`}
                 >
-                  <GitBranch className="w-4 h-4" strokeWidth={1.5} />
-                  <span>Sign in with GitHub</span>
+                  <GitBranch className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Create your free account</span>
                 </button>
               )}
 
               <Link
                 href="/workspace"
-                className={`h-11 px-5 rounded-lg font-medium text-sm flex items-center gap-2 border transition-colors duration-150 ${
+                className={`h-11 px-6 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] flex items-center gap-2 border transition-colors duration-150 ${
                   isDark
-                    ? 'bg-[#1A1E28] hover:bg-[#232836] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
-                    : 'bg-white hover:bg-[#ECEFF4] border-[rgba(17,24,39,0.12)] text-[#111827]'
+                    ? 'bg-[#11141C] hover:bg-[#1A1E28] border-[rgba(238,240,245,0.14)] text-[#EEF0F5]'
+                    : 'bg-white hover:bg-[#F2F1EC] border-[rgba(20,20,24,0.12)] text-[#141418]'
                 }`}
               >
-                <span>Explore demo band</span>
+                <span>Explore Demo Band</span>
               </Link>
             </div>
 
-            {/* Quiet Secondary Sign-In Options */}
+            {/* Quiet Access Links */}
             <div
               className={`flex flex-wrap items-center gap-4 text-xs ${
-                isDark ? 'text-[#7A8296]' : 'text-[#6B7487]'
+                isDark ? 'text-[#7A8296]' : 'text-[#6E717C]'
               }`}
             >
-              <span>Other access methods:</span>
+              <span>Direct access:</span>
               <button
                 onClick={() => setIsGoogleLoginOpen(true)}
                 className={`underline underline-offset-4 transition-colors duration-150 ${
-                  isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#111827]'
+                  isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#141418]'
                 }`}
               >
                 Google account
@@ -335,7 +367,7 @@ export default function LandingPage() {
               <button
                 onClick={() => setIsDevLoginOpen(true)}
                 className={`font-mono underline underline-offset-4 transition-colors duration-150 ${
-                  isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#111827]'
+                  isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#141418]'
                 }`}
               >
                 Local dev session
@@ -343,45 +375,122 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Coded Product Preview Rising Cleanly Below Hero Copy */}
-          <div className="mt-14 md:mt-20">
+          {/* 4-Panel Editorial Workflow Story Cards (Inspired by Officium UI) */}
+          <section id="workflow" className="mt-12 md:mt-16">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {WORKFLOW_CARDS.map((card) => {
+                const CardArt = card.Illustration;
+                return (
+                  <div
+                    key={card.badge}
+                    className={`rounded-[28px] border p-6 flex flex-col justify-between min-h-[410px] transition-transform duration-200 hover:-translate-y-0.5 ${
+                      isDark
+                        ? 'bg-[#11141C] border-[rgba(238,240,245,0.1)]'
+                        : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.08)] shadow-[0_8px_28px_rgba(20,20,24,0.04)]'
+                    }`}
+                  >
+                    <div className="space-y-3.5">
+                      <span
+                        className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-[0.06em] ${card.badgeClass}`}
+                      >
+                        {card.badge}
+                      </span>
+
+                      <h2 className="font-display text-[34px] leading-[1.05]">
+                        {card.title}
+                      </h2>
+
+                      <p
+                        className={`text-xs leading-relaxed ${
+                          isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
+                        }`}
+                      >
+                        {card.subtitle}
+                      </p>
+
+                      <div className="pt-1">
+                        {user ? (
+                          <Link
+                            href="/workspace"
+                            className={`inline-flex items-center h-8 px-4 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.06em] transition-colors ${
+                              isDark
+                                ? 'bg-[#EEF0F5] text-[#0B0D14] hover:bg-white'
+                                : 'bg-[#141418] text-white hover:bg-[#27272F]'
+                            }`}
+                          >
+                            Open Workspace
+                          </Link>
+                        ) : (
+                          <button
+                            onClick={() => setIsGithubLoginOpen(true)}
+                            className={`inline-flex items-center h-8 px-4 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.06em] transition-colors ${
+                              isDark
+                                ? 'bg-[#EEF0F5] text-[#0B0D14] hover:bg-white'
+                                : 'bg-[#141418] text-white hover:bg-[#27272F]'
+                            }`}
+                          >
+                            Create your free account
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-5 space-y-4">
+                      <CardArt />
+                      <div className="flex items-center gap-2 pt-1">
+                        <WedayHexMark className="w-4 h-4 shrink-0" />
+                        <span
+                          className={`font-display text-xs tracking-[0.08em] uppercase ${
+                            isDark ? 'text-[#A3A9B8]' : 'text-[#141418]'
+                          }`}
+                        >
+                          WEDAY.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Coded Requirement-to-Commit Ledger */}
+          <div className="mt-12 md:mt-16">
             <div
-              className={`rounded-2xl border overflow-hidden ${
+              className={`rounded-[24px] border overflow-hidden ${
                 isDark
-                  ? 'bg-[#11141C] border-[rgba(238,240,245,0.1)] shadow-[0_24px_64px_rgba(0,0,0,0.55)]'
-                  : 'bg-white border-[rgba(17,24,39,0.1)] shadow-[0_16px_48px_rgba(17,24,39,0.08)]'
+                  ? 'bg-[#11141C] border-[rgba(238,240,245,0.1)]'
+                  : 'bg-white border-[rgba(20,20,24,0.08)] shadow-[0_10px_36px_rgba(20,20,24,0.04)]'
               }`}
             >
-              {/* Window Top Bar */}
               <div
-                className={`px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${
+                className={`px-6 py-3.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${
                   isDark
                     ? 'bg-[#07080D] border-[rgba(238,240,245,0.08)] text-[#A3A9B8]'
-                    : 'bg-[#ECEFF4] border-[rgba(17,24,39,0.08)] text-[#4B5565]'
+                    : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.07)] text-[#6E717C]'
                 }`}
               >
                 <div className="flex items-center gap-3 font-mono tabular-nums">
-                  <span className="font-medium text-[#3B82F6]">WEday Core</span>
+                  <span className="font-semibold text-[#3556A8]">WEday Core</span>
                   <span>/</span>
                   <span>BhuvanaBhupathi/weday</span>
                 </div>
                 <div className="flex items-center gap-4 font-mono tabular-nums">
-                  <span>14 source files inspected</span>
-                  <span className={isDark ? 'text-[#4CC38A]' : 'text-[#16A34A]'}>
+                  <span>14 files inspected</span>
+                  <span className={isDark ? 'text-[#4CC38A]' : 'text-[#1D7A4E]'}>
                     CI 94.2% pass
                   </span>
                 </div>
               </div>
 
-              {/* Calibrated Traceability Preview Table */}
-              <div className="p-5 md:p-6">
+              <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h2 className="text-sm font-medium">
+                  <h2 className="font-display text-lg">
                     Requirement-to-commit verification ledger
                   </h2>
                   <span
                     className={`text-xs font-mono tabular-nums ${
-                      isDark ? 'text-[#7A8296]' : 'text-[#6B7487]'
+                      isDark ? 'text-[#7A8296]' : 'text-[#6E717C]'
                     }`}
                   >
                     Snapshot telemetry · main branch
@@ -392,45 +501,41 @@ export default function LandingPage() {
                   className={`divide-y ${
                     isDark
                       ? 'divide-[rgba(238,240,245,0.06)]'
-                      : 'divide-[rgba(17,24,39,0.06)]'
+                      : 'divide-[rgba(20,20,24,0.06)]'
                   }`}
                 >
                   {PREVIEW_TRACES.map((row) => (
                     <div
                       key={row.req}
-                      className="py-3 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center text-xs"
+                      className="py-3.5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center text-xs"
                     >
                       <div className="md:col-span-5 flex items-center gap-3 min-w-0">
-                        <span className="font-mono font-medium text-[#3B82F6] shrink-0 tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full font-mono font-semibold bg-[#E6ECFA] text-[#3556A8] shrink-0 tabular-nums">
                           {row.req}
                         </span>
-                        <span className="truncate font-normal">{row.title}</span>
+                        <span className="truncate font-medium">{row.title}</span>
                       </div>
                       <div
                         className={`md:col-span-3 font-mono truncate ${
-                          isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'
+                          isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
                         }`}
                       >
                         {row.node}
                       </div>
                       <div
                         className={`md:col-span-2 font-mono tabular-nums ${
-                          isDark ? 'text-[#7A8296]' : 'text-[#6B7487]'
+                          isDark ? 'text-[#7A8296]' : 'text-[#6E717C]'
                         }`}
                       >
                         commit {row.commit}
                       </div>
                       <div className="md:col-span-2 md:text-right font-mono tabular-nums">
                         <span
-                          className={
+                          className={`inline-block px-2.5 py-0.5 rounded-full ${
                             row.status === 'verified'
-                              ? isDark
-                                ? 'text-[#4CC38A]'
-                                : 'text-[#16A34A]'
-                              : isDark
-                              ? 'text-[#D99B26]'
-                              : 'text-[#CA8A04]'
-                          }
+                              ? 'bg-[#DFF5E8] text-[#1D7A4E]'
+                              : 'bg-[#FEF3C7] text-[#B45309]'
+                          }`}
                         >
                           {row.ci}
                         </span>
@@ -442,20 +547,20 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Lower Section: Three Architectural Principles (clean grid, no pill bloat) */}
+          {/* Lower Section: Three Architectural Principles */}
           <div
-            className={`mt-20 pt-12 border-t grid grid-cols-1 md:grid-cols-3 gap-8 ${
-              isDark ? 'border-[rgba(238,240,245,0.08)]' : 'border-[rgba(17,24,39,0.08)]'
+            className={`mt-16 pt-10 border-t grid grid-cols-1 md:grid-cols-3 gap-8 ${
+              isDark ? 'border-[rgba(238,240,245,0.08)]' : 'border-[rgba(20,20,24,0.08)]'
             }`}
           >
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Layers className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <Layers className="w-4 h-4 text-[#3556A8]" strokeWidth={1.5} />
                 <span>Persistent project memory</span>
               </div>
               <p
                 className={`text-sm leading-relaxed ${
-                  isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'
+                  isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
                 }`}
               >
                 Every requirement anchors directly to architectural nodes, code discussions, and Git commits so rationale survives refactors.
@@ -463,13 +568,13 @@ export default function LandingPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <GitBranch className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <GitBranch className="w-4 h-4 text-[#3556A8]" strokeWidth={1.5} />
                 <span>Selective GitHub access</span>
               </div>
               <p
                 className={`text-sm leading-relaxed ${
-                  isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'
+                  isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
                 }`}
               >
                 Connect individual public or private repositories directly. Tokens are encrypted with AES-256-GCM at rest and never exposed in browser storage.
@@ -477,13 +582,13 @@ export default function LandingPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
-                <span>Human-gated task coordination</span>
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <ShieldCheck className="w-4 h-4 text-[#1D7A4E]" strokeWidth={1.5} />
+                <span>Human-gated shipping</span>
               </div>
               <p
                 className={`text-sm leading-relaxed ${
-                  isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'
+                  isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'
                 }`}
               >
                 AI project analysis, risk assessments, and weekly sprint proposals stay in review queues until an authorized engineer approves them.
@@ -495,38 +600,38 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer
-        className={`w-full max-w-[1280px] mx-auto px-6 md:px-8 py-6 border-t flex flex-wrap items-center justify-between gap-4 text-xs ${
+        className={`w-full max-w-[1320px] mx-auto px-6 md:px-10 py-6 border-t flex flex-wrap items-center justify-between gap-4 text-xs ${
           isDark
             ? 'border-[rgba(238,240,245,0.08)] text-[#7A8296]'
-            : 'border-[rgba(17,24,39,0.08)] text-[#6B7487]'
+            : 'border-[rgba(20,20,24,0.08)] text-[#6E717C]'
         }`}
       >
-        <span className="tabular-nums">
-          &copy; {new Date().getFullYear()} WEday — Collaborative Software Development Workspace
+        <span className="tabular-nums font-mono">
+          &copy; {new Date().getFullYear()} WEDAY. · Collaborative Software Engineering Workspace
         </span>
         <div className="flex items-center gap-5">
           <button
             onClick={toggleTheme}
             className={`flex items-center gap-1.5 transition-colors duration-150 ${
-              isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#111827]'
+              isDark ? 'hover:text-[#EEF0F5]' : 'hover:text-[#141418]'
             }`}
           >
             {isDark ? (
               <>
                 <Sun className="w-4 h-4" strokeWidth={1.5} />
-                <span>Light theme</span>
+                <span>Paper light</span>
               </>
             ) : (
               <>
                 <Moon className="w-4 h-4" strokeWidth={1.5} />
-                <span>Dark theme</span>
+                <span>Ink dark</span>
               </>
             )}
           </button>
           <Link
             href="/workspace"
             className={`transition-colors duration-150 ${
-              isDark ? 'text-[#A3A9B8] hover:text-[#EEF0F5]' : 'text-[#4B5565] hover:text-[#111827]'
+              isDark ? 'text-[#A3A9B8] hover:text-[#EEF0F5]' : 'text-[#6E717C] hover:text-[#141418]'
             }`}
           >
             Workspace
@@ -536,57 +641,53 @@ export default function LandingPage() {
 
       {/* Philosophy / About Modal */}
       {isAboutOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div
-            className={`w-full max-w-lg p-6 rounded-2xl border shadow-2xl relative space-y-5 ${
+            className={`w-full max-w-lg p-6 rounded-3xl border shadow-2xl relative space-y-5 max-h-[calc(100vh-2rem)] overflow-y-auto ${
               isDark
                 ? 'bg-[#11141C] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
-                : 'bg-white border-[rgba(17,24,39,0.1)] text-[#111827]'
+                : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.1)] text-[#141418]'
             }`}
           >
-            <button
-              onClick={() => setIsAboutOpen(false)}
-              className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#EEF0F5] transition-colors duration-150"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <span className="font-semibold text-xl tracking-tight">WEday</span>
-              <span
-                className={`text-xs font-mono px-2 py-0.5 rounded border ${
-                  isDark
-                    ? 'bg-[#1A1E28] text-[#A3A9B8] border-[rgba(238,240,245,0.1)]'
-                    : 'bg-[#ECEFF4] text-[#4B5565] border-[rgba(17,24,39,0.1)]'
-                }`}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <WedayHexMark className="w-5 h-5" />
+                <span className="font-display text-xl">WEDAY.</span>
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#E6ECFA] text-[#3556A8]">
+                  Plan · Build · Review · Ship
+                </span>
+              </div>
+              <button
+                onClick={() => setIsAboutOpen(false)}
+                className="p-1.5 rounded-full text-[#6E717C] hover:text-[#141418] transition-colors"
+                aria-label="Close"
               >
-                Engineering workflow
-              </span>
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
             </div>
 
-            <p className={`text-sm leading-relaxed ${isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'}`}>
-              WEday is a project-centric software engineering workspace linking product specifications, architectural models, source code discussions, and automated testing results across one continuous trace.
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'}`}>
+              WEday is a project-centric software engineering workspace linking product specifications, architectural models, source code discussions, and automated testing results across one verified trace.
             </p>
 
             <div
-              className={`p-3 rounded-lg border font-mono text-xs text-center ${
+              className={`p-3.5 rounded-2xl border font-mono text-xs text-center ${
                 isDark
                   ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.08)] text-[#EEF0F5]'
-                  : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.08)] text-[#111827]'
+                  : 'bg-white border-[rgba(20,20,24,0.08)] text-[#141418]'
               }`}
             >
-              Requirement -&gt; Architecture -&gt; Code -&gt; Tests -&gt; Commits
+              Requirement -&gt; Architecture -&gt; Code -&gt; Review -&gt; Ship
             </div>
 
-            <ul className={`space-y-2.5 text-xs ${isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'}`}>
+            <ul className={`space-y-2.5 text-xs ${isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'}`}>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#4CC38A] shrink-0 mt-0.5" strokeWidth={1.5} />
-                <span>Encrypted OAuth credentials stored at rest with strict repository permissions</span>
+                <CheckCircle2 className="w-4 h-4 text-[#1D7A4E] shrink-0 mt-0.5" strokeWidth={1.5} />
+                <span>Encrypted OAuth credentials stored at rest with strict Band membership enforcement</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#4CC38A] shrink-0 mt-0.5" strokeWidth={1.5} />
-                <span>Deterministic code metrics separated cleanly from LLM-assisted summaries</span>
+                <CheckCircle2 className="w-4 h-4 text-[#1D7A4E] shrink-0 mt-0.5" strokeWidth={1.5} />
+                <span>Deterministic secret/dependency scans separated cleanly from AI recommendations</span>
               </li>
             </ul>
           </div>
@@ -595,38 +696,39 @@ export default function LandingPage() {
 
       {/* Local Dev Login Modal */}
       {isDevLoginOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div
-            className={`w-full max-w-sm p-6 rounded-2xl border shadow-2xl relative space-y-4 ${
+            className={`w-full max-w-sm p-6 rounded-3xl border shadow-2xl relative space-y-4 ${
               isDark
                 ? 'bg-[#11141C] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
-                : 'bg-white border-[rgba(17,24,39,0.1)] text-[#111827]'
+                : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.1)] text-[#141418]'
             }`}
           >
-            <button
-              onClick={() => setIsDevLoginOpen(false)}
-              className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#EEF0F5]"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-
-            <h3 className="text-base font-medium">Local developer session</h3>
-            <p className={`text-xs ${isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'}`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg">Local developer session</h3>
+              <button
+                onClick={() => setIsDevLoginOpen(false)}
+                className="p-1.5 rounded-full text-[#6E717C] hover:text-[#141418]"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+            <p className={`text-xs ${isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'}`}>
               Creates an authenticated workspace session without external OAuth credentials.
             </p>
 
             <form onSubmit={handleDevLogin} className="space-y-3 pt-1">
               <div>
-                <label className="block text-xs text-[#A3A9B8] mb-1">Developer username</label>
+                <label className="block text-xs text-[#6E717C] mb-1">Developer username</label>
                 <input
                   type="text"
                   value={devUsername}
                   onChange={(e) => setDevUsername(e.target.value)}
-                  className={`w-full border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none ${
+                  className={`w-full border rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none ${
                     isDark
-                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] focus:border-[#3B82F6]'
-                      : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.12)] text-[#111827] focus:border-[#2563EB]'
+                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
+                      : 'bg-white border-[rgba(20,20,24,0.12)] text-[#141418]'
                   }`}
                   required
                 />
@@ -635,10 +737,10 @@ export default function LandingPage() {
               <button
                 type="submit"
                 disabled={loggingIn}
-                className={`w-full h-10 rounded-lg text-xs font-medium transition-colors duration-150 ${
+                className={`w-full h-10 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] transition-colors ${
                   isDark
                     ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14]'
-                    : 'bg-[#111827] hover:bg-[#1F2937] text-white'
+                    : 'bg-[#141418] hover:bg-[#27272F] text-white'
                 }`}
               >
                 {loggingIn ? 'Authenticating...' : 'Enter workspace'}
@@ -650,27 +752,28 @@ export default function LandingPage() {
 
       {/* GitHub Direct Authorization Modal */}
       {isGithubLoginOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div
-            className={`w-full max-w-md p-6 rounded-2xl border shadow-2xl relative space-y-4 ${
+            className={`w-full max-w-md p-6 rounded-3xl border shadow-2xl relative space-y-4 max-h-[calc(100vh-2rem)] overflow-y-auto ${
               isDark
                 ? 'bg-[#11141C] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
-                : 'bg-white border-[rgba(17,24,39,0.1)] text-[#111827]'
+                : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.1)] text-[#141418]'
             }`}
           >
-            <button
-              onClick={() => setIsGithubLoginOpen(false)}
-              className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#EEF0F5]"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-
-            <div>
-              <h3 className="text-base font-medium">GitHub account authorization</h3>
-              <p className={`text-xs mt-1 ${isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'}`}>
-                Sign in with your GitHub username and optional personal access token.
-              </p>
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-display text-xl">GitHub authorization</h3>
+                <p className={`text-xs mt-1 ${isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'}`}>
+                  Sign in with your GitHub username and optional personal access token.
+                </p>
+              </div>
+              <button
+                onClick={() => setIsGithubLoginOpen(false)}
+                className="p-1.5 rounded-full text-[#6E717C] hover:text-[#141418]"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -679,12 +782,12 @@ export default function LandingPage() {
                   key={preset}
                   type="button"
                   onClick={() => setGithubUsername(preset)}
-                  className={`h-8 px-3 rounded-lg text-xs font-mono border transition-colors duration-150 ${
+                  className={`h-8 px-3.5 rounded-full text-xs font-mono border transition-colors duration-150 ${
                     githubUsername === preset
-                      ? 'bg-[#1A1E28] border-[#3B82F6] text-[#EEF0F5]'
+                      ? 'bg-[#E6ECFA] border-[#3556A8] text-[#3556A8] font-semibold'
                       : isDark
-                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.1)] text-[#A3A9B8] hover:text-[#EEF0F5]'
-                      : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.1)] text-[#4B5565]'
+                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.1)] text-[#A3A9B8]'
+                      : 'bg-white border-[rgba(20,20,24,0.1)] text-[#6E717C]'
                   }`}
                 >
                   {preset}
@@ -694,41 +797,41 @@ export default function LandingPage() {
 
             <form onSubmit={handleGithubDirectLogin} className="space-y-3">
               <div>
-                <label className="block text-xs text-[#A3A9B8] mb-1">GitHub username</label>
+                <label className="block text-xs text-[#6E717C] mb-1">GitHub username</label>
                 <input
                   type="text"
                   value={githubUsername}
                   onChange={(e) => setGithubUsername(e.target.value)}
                   placeholder="BhuvanaBhupathi"
                   required
-                  className={`w-full border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none ${
+                  className={`w-full border rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none ${
                     isDark
-                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] focus:border-[#3B82F6]'
-                      : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.12)] text-[#111827] focus:border-[#2563EB]'
+                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
+                      : 'bg-white border-[rgba(20,20,24,0.12)] text-[#141418]'
                   }`}
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs text-[#A3A9B8]">Personal access token</label>
-                  <span className="text-xs font-mono text-[#7A8296]">Optional</span>
+                  <label className="block text-xs text-[#6E717C]">Personal access token</label>
+                  <span className="text-xs font-mono text-[#6E717C]">Optional</span>
                 </div>
                 <input
                   type="password"
                   value={githubToken}
                   onChange={(e) => setGithubToken(e.target.value)}
                   placeholder="Encrypted with AES-256-GCM at rest"
-                  className={`w-full border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none ${
+                  className={`w-full border rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none ${
                     isDark
-                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] focus:border-[#3B82F6]'
-                      : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.12)] text-[#111827] focus:border-[#2563EB]'
+                      ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
+                      : 'bg-white border-[rgba(20,20,24,0.12)] text-[#141418]'
                   }`}
                 />
               </div>
 
               {githubError && (
-                <div className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-[#E5484D] text-xs font-mono">
+                <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 text-xs font-mono">
                   {githubError}
                 </div>
               )}
@@ -736,14 +839,14 @@ export default function LandingPage() {
               <button
                 type="submit"
                 disabled={githubAuthLoading}
-                className={`w-full h-10 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors duration-150 ${
+                className={`w-full h-10 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-2 transition-colors ${
                   isDark
                     ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14]'
-                    : 'bg-[#111827] hover:bg-[#1F2937] text-white'
+                    : 'bg-[#141418] hover:bg-[#27272F] text-white'
                 }`}
               >
                 <span>{githubAuthLoading ? 'Authorizing...' : 'Continue to workspace'}</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </form>
           </div>
@@ -752,42 +855,43 @@ export default function LandingPage() {
 
       {/* Google Authentication Modal */}
       {isGoogleLoginOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div
-            className={`w-full max-w-md p-6 rounded-2xl border shadow-2xl relative space-y-4 ${
+            className={`w-full max-w-md p-6 rounded-3xl border shadow-2xl relative space-y-4 ${
               isDark
                 ? 'bg-[#11141C] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
-                : 'bg-white border-[rgba(17,24,39,0.1)] text-[#111827]'
+                : 'bg-[#FAF9F5] border-[rgba(20,20,24,0.1)] text-[#141418]'
             }`}
           >
-            <button
-              onClick={() => setIsGoogleLoginOpen(false)}
-              className="p-1.5 rounded-lg text-[#7A8296] hover:text-[#EEF0F5]"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-
-            <div>
-              <h3 className="text-base font-medium">Google sign in</h3>
-              <p className={`text-xs mt-1 ${isDark ? 'text-[#A3A9B8]' : 'text-[#4B5565]'}`}>
-                Authenticate via Google OAuth 2.0 or open a local Google workspace session.
-              </p>
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-display text-xl">Google sign in</h3>
+                <p className={`text-xs mt-1 ${isDark ? 'text-[#A3A9B8]' : 'text-[#6E717C]'}`}>
+                  Authenticate via Google OAuth 2.0 or open a local Google workspace session.
+                </p>
+              </div>
+              <button
+                onClick={() => setIsGoogleLoginOpen(false)}
+                className="p-1.5 rounded-full text-[#6E717C] hover:text-[#141418]"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
             </div>
 
             <button
               type="button"
               onClick={handleGoogleOAuthRedirect}
-              className={`w-full h-10 rounded-lg text-xs font-medium transition-colors duration-150 ${
+              className={`w-full h-10 rounded-full font-mono text-xs font-semibold uppercase tracking-[0.06em] transition-colors ${
                 isDark
                   ? 'bg-[#EEF0F5] hover:bg-white text-[#0B0D14]'
-                  : 'bg-[#111827] hover:bg-[#1F2937] text-white'
+                  : 'bg-[#141418] hover:bg-[#27272F] text-white'
               }`}
             >
               Continue with Google OAuth 2.0
             </button>
 
-            <div className="text-center text-xs text-[#7A8296]">Or local email session</div>
+            <div className="text-center text-xs text-[#6E717C]">Or local email session</div>
 
             <form onSubmit={handleGoogleLocalLogin} className="space-y-3">
               <input
@@ -796,10 +900,10 @@ export default function LandingPage() {
                 onChange={(e) => setGoogleEmail(e.target.value)}
                 placeholder="developer@gmail.com"
                 required
-                className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none ${
+                className={`w-full border rounded-xl px-3.5 py-2 text-xs focus:outline-none ${
                   isDark
-                    ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] focus:border-[#3B82F6]'
-                    : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.12)] text-[#111827] focus:border-[#2563EB]'
+                    ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
+                    : 'bg-white border-[rgba(20,20,24,0.12)] text-[#141418]'
                 }`}
               />
               <input
@@ -807,16 +911,16 @@ export default function LandingPage() {
                 value={googleName}
                 onChange={(e) => setGoogleName(e.target.value)}
                 placeholder="Full name (optional)"
-                className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none ${
+                className={`w-full border rounded-xl px-3.5 py-2 text-xs focus:outline-none ${
                   isDark
-                    ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5] focus:border-[#3B82F6]'
-                    : 'bg-[#F5F7FA] border-[rgba(17,24,39,0.12)] text-[#111827] focus:border-[#2563EB]'
+                    ? 'bg-[#0B0D14] border-[rgba(238,240,245,0.12)] text-[#EEF0F5]'
+                    : 'bg-white border-[rgba(20,20,24,0.12)] text-[#141418]'
                 }`}
               />
               <button
                 type="submit"
                 disabled={googleAuthLoading}
-                className="w-full h-10 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium transition-colors duration-150"
+                className="w-full h-10 rounded-full bg-[#3556A8] hover:bg-[#2A458A] text-white font-mono text-xs font-semibold uppercase tracking-[0.06em] transition-colors"
               >
                 {googleAuthLoading ? 'Signing in...' : 'Sign in locally'}
               </button>

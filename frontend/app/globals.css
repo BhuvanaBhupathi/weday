@@ -66,6 +66,11 @@ body {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+.font-display {
+  font-family: var(--font-display), var(--font-mono), monospace;
+  letter-spacing: -0.02em;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

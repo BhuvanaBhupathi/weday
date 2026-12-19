@@ -45,7 +45,8 @@
   * **Reporting & Weekly Planning Agents**: Automated Daily, Weekly, and Project Analysis reports with CSV export & printable PDF view, plus editable Draft Next-Week Plans requiring manager approval before publish.
 * **Realtime Mesh**: Socket.IO collaborative presence, multi-user cursor tracking, and instant state synchronization across team members.
 * **Client Presentation Portal**: Secure, immutable milestone snapshots allowing external clients to review progress and submit change requests without accessing internal developer discussions.
-* **Calibrated Ink-Slate Workspace UI (`unslop`)**: Redesigned landing hero (`hero-scene.jpg` + requirement-to-commit verification ledger), `Inter` + `IBM Plex Mono` (`tabular-nums`), horizontal `ScrollableHeader` slide bars across all toolbars, and sticky `X` close controls on every view, drawer, and modal.
+* **Calibrated Light Cloud-Lavender UI/UX**: Redesigned across all 8 core screens (`#F5F6FA` canvas, `#FFFFFF` cards, `#6C5CE7` violet accents + optional Dark theme toggle) — Landing hero (`Build. Collaborate. Ship Smarter.` with custom developer SVG artwork in `frontend/components/ui/weday-illustrations.tsx`), Overview Dashboard (5 KPI cards, Project Progress donut, Recent Activity feed, Weekly Overview chart), 5-column pastel Kanban Task Board, 8-agent AI Hub (`AgentBotIcon` + sparklines), Light Architecture Studio (`@xyflow/react`), Light Monaco Code Intelligence (`theme="light"`), 7-stage Traceability Center, and Reports & Analytics (`Development Activity` area chart, PDF print & CSV export), plus harmonized light `HomeView`, `PrdView`, `StageView`, `DecisionsView`, `ServerRail`, and `ScrollableHeader` slide/close bars.
+* **Automated Report Scheduling**: Per-Band recurring `DAILY` / `WEEKLY` / `NEXT_WEEK_PLAN` schedule management via NestJS `ScheduleModule` (`@Cron('0 * * * *')`), explicit IANA timezone support, duplicate-run guards, and in-app notifications.
 * **Standalone GitHub OAuth 2.0 Module (`github-oauth-app/`)**: Included production-ready React + Vite + Express + PostgreSQL + Prisma OAuth 2.0 reference app ([documentation](github-oauth-app/README.md)).
 
 ---
@@ -58,32 +59,31 @@
 
 | Area | Status | Details |
 |---|---|---|
-| **Database & Core Workspace API** | Complete | PostgreSQL 18 + Prisma 6 schema synced (`ConnectedAccount`, `CodeAnalysis`, `TestRun`, `TestCase`, `RiskAssessment`, `Report`, `WeeklyPlan`, `AgentExecution`, `AuditLog`). |
-| **Authentication & Security** | Complete | Google OAuth 2.0 + local Google login, GitHub OAuth & Direct Auth, AES-256-GCM encrypted token storage, prompt-injection sanitization, audit logging. |
-| **GitHub Integration Engine** | Complete | Selective repo links, branches, commits, PRs, issues, contributors, GitHub Actions workflows, zero-rate-limit public fallbacks. |
-| **8-Agent AI Orchestration** | Complete | Deterministic metrics + optional Gemini summaries, human-gated backlog tasks, CI failure diagnostics, confirmed vs heuristic risks, CSV/print reports, editable draft weekly plans. |
-| **Frontend Workspace UI/UX** | Complete | Unified Ink-Slate system across all workspace views, SVG trajectory charts, `ScrollableHeader` slide bars, and `X` close buttons on all views/drawers/modals. |
-| **Automated Backend Tests & Builds** | Complete | Backend `nest build` passing, Vitest unit suite passing (**14 suites / 91 tests**), Frontend `next build` + TypeScript passing cleanly. |
-| **External Cloud Secrets & E2E Tests** | Pending | Production `.env` keys (`GOOGLE_CLIENT_ID`, `GEMINI_API`, etc.) and Playwright E2E browser automation remain manual/pending. |
+| **Database & Core Workspace API** | Complete | PostgreSQL 16/18 + Prisma 6 schema & baseline migration `0001_init` (`ConnectedAccount`, `CodeAnalysis`, `TestRun`, `TestCase`, `RiskAssessment`, `Report`, `ReportSchedule`, `WeeklyPlan`, `AgentExecution`, `AuditLog`). |
+| **Authentication & Multi-Tenant RBAC** | Complete | Google OAuth 2.0 + local Google login, GitHub OAuth & Direct Auth, AES-256-GCM encrypted token storage, `BandMemberGuard` cross-tenant `403` enforcement, CSRF origin checks, Helmet CSP, and audit logging. |
+| **GitHub Integration & Traceability** | Complete | Selective repo links, branches, commits, PRs, issues, GitHub Actions sync, and evidence-verified Requirement Traceability Matrix (`VERIFIED` requires both code/commit/PR proof and passing tests). |
+| **8-Agent AI Orchestration & Scanners** | Complete | Deterministic metrics + static secret/dependency scanners + optional Gemini summaries (`<UNTRUSTED_REPO_DATA>` isolation), human-gated backlog tasks, CI failure diagnostics, confirmed vs heuristic risks, CSV/print reports, editable draft weekly plans. |
+| **Automated Report Scheduling & Realtime Mesh** | Complete | Hourly `ScheduleModule` cron (`ReportSchedulerService`) with per-Band timezones and duplicate prevention; Socket.IO room-scoped presence, live cursors, soft node locks, and `workspace:sync`. |
+| **Frontend Workspace UI/UX** | Complete | Unified Light Cloud-Lavender (`#F5F6FA` / `#FFFFFF` / `#6C5CE7`) system across Landing, Overview, Task Board, AI Hub, Architecture Studio, Code Intelligence, Traceability Center, Reports, PRD, Whiteboard, Decisions, and Collaborators views with `ScrollableHeader` slide/close bars. |
+| **Automated Tests, Builds & CI/CD** | Complete | Backend Vitest suite passing (**16 files / 102 tests**), Playwright E2E suite passing (**5/5 scenarios** in `e2e/weday.spec.ts`), `nest build` & `next build` passing, multi-stage Dockerfiles, and `.github/workflows/ci.yml`. |
+| **External Cloud Secrets** | Credential-Dependent | External Google OAuth redirect, live Gemini LLM narrative generation, and SMTP email alerts activate once production API keys (`GOOGLE_CLIENT_ID`, `GEMINI_API`, `EMAIL_API_KEY`) are supplied. |
 
 ### ✅ Completed Tasks
-- [x] Synced Prisma database schema (`friday_dev`) with authentication, intelligence, testing, risk, reporting, planning, and audit models.
-- [x] Implemented Google OAuth (`GET /api/auth/google`, `/callback`, `POST /api/auth/google-local`), GitHub Direct login, and `GET/DELETE /api/auth/accounts` with AES-256-GCM token encryption.
-- [x] Built `IntelligenceOrchestrator` coordinating all 8 AI agents with execution logs, role checks, prompt sanitizer, notifications, and audit trails.
-- [x] Built `OverviewView`, `IntelligenceView`, `TasksView` approval queue, and calibrated SVG pass-rate charts fed by live PostgreSQL data.
-- [x] Unified all workspace views (`Canvas`, `Stage`, `PRD`, `Architecture`, `Decisions`, `Code`, `Tasks`, `Traceability`, `Home`) onto Ink-Slate tokens with `ScrollableHeader` horizontal slide bars and close (`X`) controls.
-- [x] Verified backend unit tests (`91/91` passing) and Next.js / NestJS production builds (`exit 0`).
+- [x] Synced Prisma schema & generated baseline SQL migration (`backend/prisma/migrations/0001_init/migration.sql`) with authentication, intelligence, testing, risk, reporting, scheduling, planning, and audit models.
+- [x] Enforced global JWT auth + `BandMemberGuard` membership checks across Band-scoped controllers (`403` on cross-tenant requests), AES-256-GCM credential encryption, and HMAC-SHA256 webhook signature verification.
+- [x] Built `IntelligenceOrchestrator` coordinating all 8 AI agents with execution telemetry (`AgentExecution`), retry backoff, static secret/dependency scanning, prompt-injection sanitization, notifications, and audit trails.
+- [x] Implemented `ReportSchedulerService` (`@Cron('0 * * * *')`) and UI configuration (`Intelligence -> Reports -> Automated Report Schedule`).
+- [x] Redesigned all frontend views onto the Light Cloud-Lavender palette (`#F5F6FA` / `#FFFFFF` / `#6C5CE7`) with responsive KPI/chart grids, `weday-illustrations.tsx` SVGs, light Monaco code editor, light `ServerRail`, and harmonized Collaborators/PRD/Stage/Decisions workspaces.
+- [x] Verified backend Vitest tests (`16 files / 102 tests` passing), Playwright E2E browser suite (`5/5` passing), and Next.js / NestJS production builds (`exit 0`).
 
 ### 🟡 Partially Completed (Works Locally; Optional Cloud Credentials)
-- **Live Google Cloud OAuth Redirect:** Backend callback and signed `oauth_state` verification are implemented; local Google workspace sign-in (`POST /api/auth/google-local`) works offline, while live Google Cloud redirects await real `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`.
-- **LLM Narrative Code Analysis:** Deterministic code metrics and heuristics run out of the box; optional Gemini summaries activate automatically when `GEMINI_API` is provided.
-- **Email Alerts & Direct Binary PDF:** In-app notifications and CSV exports (`GET /reports/:id/csv`) are active server-side; PDF uses print-to-PDF and email delivery awaits an `EMAIL_API_KEY`.
+- **Live Google Cloud OAuth Redirect:** Backend callback and HMAC-signed `oauth_state` verification are implemented; local Google sign-in (`POST /api/auth/google-local`, disabled in production) works offline, while live Google Cloud redirects require `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`.
+- **LLM Narrative Code Analysis:** Deterministic code metrics and security/dependency scanners run out of the box; optional Gemini summaries activate automatically when `GEMINI_API` is provided.
+- **Email Alerts & Isolated Repo Runner:** In-app notifications and CSV exports (`GET /reports/:id/csv`) are active; SMTP email delivery requires `EMAIL_API_KEY`, and untrusted repo tests ingest via GitHub Actions / structured CI payloads rather than executing inside the backend process ([SECURITY.md](SECURITY.md)).
 
-### ⬜ Remaining Tasks
-- [ ] Configure real external OAuth/AI production keys (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API`, `EMAIL_API_KEY`) and replace development fallback secrets (`JWT_SECRET`, `TOKEN_ENCRYPTION_KEY`) before public deployment.
-- [ ] Add an automated Playwright E2E browser test suite covering full click-through flows in CI.
-- [ ] Wire optional recurring `@Cron` schedules for automated daily/weekly digest generation in `ScheduleModule`.
-- [ ] Optional isolated container runner (Docker/Firecracker) if running untrusted third-party repository test suites directly instead of syncing GitHub Actions / structured CI reports.
+### ⬜ Remaining Operational Steps (Pre-Deployment)
+- [ ] Configure production secrets (`JWT_SECRET`, `TOKEN_ENCRYPTION_KEY`, `GITHUB_WEBHOOK_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API`, `EMAIL_API_KEY`) in deployment environment variables (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+- [ ] Provision external managed PostgreSQL + Redis instances and run `npx prisma migrate deploy` when deploying beyond local embedded DB / Docker Compose.
 
 ---
 
@@ -195,11 +195,13 @@ weday/
 │   │   ├── database/         # PrismaService and database module
 │   │   └── modules/          # Auth, Bands, PRD, Stage, Architecture, GitHub, Tasks, etc.
 │   └── package.json
-├── frontend/                 # Next.js 16 App Router frontend (WE. branding)
+├── frontend/                 # Next.js 16 App Router frontend (Light Cloud-Lavender UI)
 │   ├── app/                  # Pages: / (Landing), /workspace, /client/[slug]
-│   ├── components/           # UI components, canvas nodes, file trees, views
-│   ├── lib/                  # Zustand store, API client, Socket.io hooks
+│   ├── components/           # UI components, illustrations, canvas nodes, file trees, views
+│   ├── lib/                  # Zustand stores, API client, Socket.io hooks
 │   └── package.json
+├── e2e/                      # Playwright end-to-end browser & API test suite (weday.spec.ts)
+├── .github/workflows/        # GitHub Actions CI pipeline (unit tests, builds, Playwright E2E)
 ├── github-oauth-app/         # Standalone GitHub OAuth 2.0 system (React + Vite + Express + Prisma)
 │   ├── backend/              # Express.js REST API, connect-pg-simple PG sessions, CSRF & OAuth state
 │   ├── frontend/             # React 19 + Vite + Tailwind CSS v4 (10 routed pages)
@@ -286,8 +288,21 @@ pnpm dev
 ```
 
 Or run them individually:
-* **Frontend**: `cd frontend && pnpm exec next dev -p 3001` (Runs on [http://localhost:3001](http://localhost:3001) when port `3000` is occupied; or `pnpm dev` for default port `3000`)
+* **Frontend**: `cd frontend && pnpm exec next dev -p 3001` (or `pnpm exec next start -p 3001` after `pnpm --filter frontend build`; runs on [http://localhost:3001](http://localhost:3001))
 * **Backend**: `cd backend && node dist/main.js` (Runs on [http://localhost:4000](http://localhost:4000))
+
+### 7. Run Tests & Production Builds
+
+```bash
+# Backend unit & integration tests (Vitest)
+pnpm --filter @friday/backend test
+
+# Production builds (all workspaces)
+pnpm build
+
+# End-to-end Playwright suite (with DB, backend on :4000, frontend on :3001 running)
+pnpm test:e2e
+```
 
 ---
 

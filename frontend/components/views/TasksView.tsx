@@ -260,37 +260,37 @@ export default function TasksView() {
       >
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <CheckSquare className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
-            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">Tasks</span>
+            <CheckSquare className="w-4 h-4 text-[#6C5CE7]" strokeWidth={1.5} />
+            <span className="text-sm font-semibold text-[#111827] whitespace-nowrap">Task Board</span>
           </div>
 
-          <div className="flex items-center bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] gap-1">
+          <div className="flex items-center bg-[#F3F4F6] p-0.5 rounded-full border border-[#E5E7EB] gap-1">
             <button
               onClick={() => setActiveSubTab('kanban')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                 activeSubTab === 'kanban'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Kanban
             </button>
             <button
               onClick={() => setActiveSubTab('milestones')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
                 activeSubTab === 'milestones'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Milestones ({milestones.length})
             </button>
             <button
               onClick={() => setActiveSubTab('coverage')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                 activeSubTab === 'coverage'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Coverage matrix
@@ -352,27 +352,27 @@ export default function TasksView() {
 
       {/* Alignment Metric Bar */}
       {alignment && (
-        <div className="bg-[#11141C] border-b border-[rgba(238,240,245,0.08)] px-4 py-2 flex items-center justify-between text-xs shrink-0">
-          <div className="flex items-center space-x-6">
+        <div className="bg-white border-b border-[#E5E7EB] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center space-x-2">
-              <span className="text-[#A3A9B8]">Requirement Coverage:</span>
-              <div className="w-28 bg-[#1A1E28] h-2 rounded-full overflow-hidden">
+              <span className="text-[#6B7280] font-medium">Requirement Coverage:</span>
+              <div className="w-28 bg-[#F3F4F6] h-2 rounded-full overflow-hidden border border-[#E5E7EB]">
                 <div
-                  className="bg-emerald-500 h-full transition-colors duration-150 duration-500"
+                  className="bg-[#16A34A] h-full transition-all duration-500"
                   style={{ width: `${alignment.coveragePercentage}%` }}
                 />
               </div>
-              <span className="font-mono font-medium text-emerald-400">
+              <span className="font-mono font-semibold text-[#16A34A]">
                 {alignment.coveragePercentage}%
               </span>
-              <span className="text-[#7A8296] font-mono">
+              <span className="text-[#6B7280] font-mono">
                 ({alignment.coveredRequirementsCount}/{alignment.totalRequirements} PRD reqs)
               </span>
             </div>
 
             {alignment.uncoveredRequirementsCount > 0 && (
-              <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#1A1E28] border border-zinc-700 text-[#A3A9B8] text-xs">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#D97706]" />
                 <span>
                   {alignment.uncoveredRequirementsCount} requirements lack implementation tasks
                 </span>
@@ -380,26 +380,26 @@ export default function TasksView() {
             )}
           </div>
 
-          <div className="flex items-center space-x-4 text-xs font-mono text-[#A3A9B8]">
-            <span>TODO: <strong className="text-[#EEF0F5]">{alignment.tasksByStatus?.TODO || 0}</strong></span>
-            <span>IN_PROGRESS: <strong className="text-[#EEF0F5]">{alignment.tasksByStatus?.IN_PROGRESS || 0}</strong></span>
-            <span>DONE: <strong className="text-emerald-400">{alignment.tasksByStatus?.DONE || 0}</strong></span>
+          <div className="flex items-center space-x-4 text-xs font-mono text-[#6B7280]">
+            <span>TODO: <strong className="text-[#111827]">{alignment.tasksByStatus?.TODO || 0}</strong></span>
+            <span>IN_PROGRESS: <strong className="text-[#5B4BDF]">{alignment.tasksByStatus?.IN_PROGRESS || 0}</strong></span>
+            <span>DONE: <strong className="text-[#16A34A]">{alignment.tasksByStatus?.DONE || 0}</strong></span>
           </div>
         </div>
       )}
 
       {/* AI-Recommended Backlog Tasks awaiting human approval */}
       {activeSubTab === 'kanban' && tasks.some((t) => t.isAiRecommended && !t.approvedAt) && (
-        <div className="bg-[#11141C] border-b border-[rgba(238,240,245,0.08)] px-6 py-4 space-y-3 shrink-0">
+        <div className="bg-[#F8F9FC] border-b border-[#E5E7EB] px-6 py-4 space-y-3 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[#EEF0F5] flex items-center gap-2 tabular-nums">
-              <ShieldCheck className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+            <span className="font-semibold text-[#111827] flex items-center gap-2 tabular-nums">
+              <ShieldCheck className="w-4 h-4 text-[#5B4BDF]" strokeWidth={1.5} />
               <span>
                 Proposed backlog tasks awaiting approval (
                 {tasks.filter((t) => t.isAiRecommended && !t.approvedAt).length})
               </span>
             </span>
-            <span className="text-xs text-[#7A8296]">
+            <span className="text-xs text-[#6B7280]">
               AI task recommendations remain in backlog until approved by an authorized member.
             </span>
           </div>
@@ -410,17 +410,17 @@ export default function TasksView() {
               .map((t) => (
                 <div
                   key={t.id}
-                  className="p-3 rounded-lg bg-[#0B0D14] border border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3 text-xs"
+                  className="p-3 rounded-xl bg-white border border-[#E5E7EB] shadow-xs flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-[#EEF0F5] truncate">{t.title}</p>
-                    <p className="text-xs text-[#7A8296] font-mono truncate mt-0.5">
+                    <p className="font-semibold text-[#111827] truncate">{t.title}</p>
+                    <p className="text-xs text-[#6B7280] font-mono truncate mt-0.5">
                       {t.category.toLowerCase().replace('_', ' ')} · {t.priority.toLowerCase()} · {t.estimatedEffort || 'TBD'}
                     </p>
                   </div>
                   <button
                     onClick={() => handleApproveAiTask(t.id)}
-                    className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] font-medium shrink-0 transition-colors duration-150"
+                    className="h-7 px-3 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white font-semibold shrink-0 transition-all duration-150 shadow-xs"
                   >
                     Approve
                   </button>

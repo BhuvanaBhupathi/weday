@@ -26,6 +26,25 @@ function timeAgo(dateInput?: string) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
+function formatActivityTitle(a: any): string {
+  if (a?.summary) return String(a.summary);
+  const payloadTitle =
+    a?.payload?.title || a?.payload?.name || a?.payload?.message || a?.payload?.summary;
+  const rawType = typeof a?.type === 'string' && a.type.trim() ? a.type : a?.action;
+  const prettyType = rawType
+    ? String(rawType)
+        .toLowerCase()
+        .replace(/_/g, ' ')
+        .replace(/^\w/, (c) => c.toUpperCase())
+    : 'Workspace event';
+  const actor = a?.user?.displayName || a?.user?.username;
+  if (payloadTitle) return `${prettyType}: ${payloadTitle}`;
+  if (a?.relatedArtifactType && actor) {
+    return `${actor} · ${prettyType} (${String(a.relatedArtifactType).toLowerCase()})`;
+  }
+  return actor ? `${actor} · ${prettyType}` : prettyType;
+}
+
 function getGreeting(): string {
   const hr = new Date().getHours();
   if (hr < 12) return 'Good Morning';
@@ -129,9 +148,9 @@ export default function OverviewView() {
     activities.length > 0
       ? activities.slice(0, 4).map((a: any) => ({
           id: a.id,
-          title: a.summary || `${a.action} · ${a.targetType}`,
+          title: formatActivityTitle(a),
           meta: timeAgo(a.createdAt),
-          tone: a.action?.includes('FAILED') ? 'warn' : 'ok',
+          tone: String(a.type || a.action || '').includes('FAIL') ? 'warn' : 'ok',
         }))
       : [
           ...recentCommits.slice(0, 2).map((c: any) => ({
@@ -152,27 +171,35 @@ export default function OverviewView() {
   const ringCirc = 2 * Math.PI * ringRadius;
   const progressOffset = ringCirc - (Math.min(100, Math.max(0, progressPct)) / 100) * ringCirc;
 
-  const miniRadius = 22;
+  const miniRadius = 21;
   const miniCirc = 2 * Math.PI * miniRadius;
   const healthOffset =
     healthPct != null ? miniCirc - (Math.min(100, Math.max(0, healthPct)) / 100) * miniCirc : miniCirc;
 
+  const greetingName = (user?.displayName || user?.username || 'Engineer').split(' ')[0];
+
   return (
-    <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-[#F5F6FA] text-[#111827] select-none">
-      <div className="max-w-[1440px] mx-auto space-y-6">
+    <div className="flex-1 p-5 md:p-7 overflow-y-auto bg-[#F5F6FA] text-[#111827] select-none">
+      <div className="max-w-[1440px] mx-auto space-y-5">
         {/* Top Greeting Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#111827]">
-              {getGreeting()}, {user?.displayName || user?.username || 'Engineer'}
+          <div className="min-w-0 space-y-0.5">
+            <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-[#111827] truncate">
+              {getGreeting()}, {greetingName}!
             </h1>
-            <p className="text-xs md:text-sm text-[#6B7280]">
+            <p className="text-xs md:text-sm text-[#6B7280] truncate">
               {activeBand?.name} · {intel?.repo?.fullName || 'No repository linked'} · PRD v
               {summary?.prd?.latestVersion ?? '1'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Subtle paper plane accent */}
+            <svg viewBox="0 0 84 36" className="hidden lg:block w-20 h-9 text-[#374151] opacity-80" fill="none">
+              <path d="M4 26C18 32 32 24 44 16" stroke="#9CA3AF" strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round" />
+              <path d="M78 6L46 18L58 22L78 6ZM58 22L60 31L66 24" stroke="#1E293B" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+
             {bands.length > 0 && (
               <select
                 value={activeBand?.id || ''}
@@ -180,7 +207,7 @@ export default function OverviewView() {
                   const found = bands.find((b) => b.id === e.target.value);
                   if (found) setActiveBand(found);
                 }}
-                className="h-9 px-3 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] outline-none focus:border-[#6C5CE7]"
+                className="h-9 px-3.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] outline-none focus:border-[#6C5CE7]"
               >
                 {bands.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -191,7 +218,7 @@ export default function OverviewView() {
             )}
             <button
               onClick={() => setIsNewModalOpen(true)}
-              className="h-9 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#6C5CE7]/25 transition-all"
+              className="h-9 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#6C5CE7]/25 transition-all whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Project</span>
@@ -200,86 +227,77 @@ export default function OverviewView() {
         </div>
 
         {/* 5 Crisp White KPI Cards matching Template Screen 2 */}
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#5B4BDF] flex items-center justify-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#5B4BDF] flex items-center justify-center shrink-0">
                 <FolderKanban className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280]">Total Projects</span>
+              <span className="text-xs font-medium text-[#6B7280] truncate">Total Projects</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{bands.length}</p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">Active workspaces</p>
+              <p className="text-2xl font-bold tabular-nums text-[#111827]">{bands.length}</p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">Active workspaces</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-[#F0F7FF] border border-[#DBEAFE] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0">
                 <CheckSquare className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280]">Active Tasks</span>
+              <span className="text-xs font-medium text-[#6B7280] truncate">Active Tasks</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{activeCount}</p>
-              <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
+              <p className="text-2xl font-bold tabular-nums text-[#111827]">{activeCount}</p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
                 {widgets.aiRecommendedPending ?? 0} awaiting approval
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280]">Completed Tasks</span>
+              <span className="text-xs font-medium text-[#6B7280] truncate">Completed Tasks</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{completedCount}</p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">
+              <p className="text-2xl font-bold tabular-nums text-[#111827]">{completedCount}</p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
                 {tasks.length} total tracked
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-[#FFF5F5] border border-[#FFE4E6] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280]">Failed Tests</span>
+              <span className="text-xs font-medium text-[#6B7280] truncate">Failed Tests</span>
             </div>
             <div>
               <p
-                className={`text-2xl font-semibold tabular-nums ${
+                className={`text-2xl font-bold tabular-nums ${
                   failedTestsCount > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
                 }`}
               >
                 {failedTestsCount}
               </p>
-              <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
+              <p className="text-[11px] font-mono text-[#DC2626]/80 mt-0.5 truncate">
                 Across {testRuns.length} CI runs
               </p>
             </div>
           </div>
 
-          <div className="col-span-2 md:col-span-1 p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-[#6B7280]">Project Health</p>
-              <p className="text-2xl font-semibold tabular-nums text-[#111827] mt-1.5">
-                {healthPct != null ? `${healthPct}%` : '--'}
-              </p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">
-                {openRisks.length} open risks
-              </p>
-            </div>
-            <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90 shrink-0">
-              <circle cx="28" cy="28" r={miniRadius} fill="none" stroke="#E5E7EB" strokeWidth="5" />
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3 min-w-0 overflow-hidden">
+            <svg width="52" height="52" viewBox="0 0 52 52" className="-rotate-90 shrink-0">
+              <circle cx="26" cy="26" r={miniRadius} fill="none" stroke="#E5E7EB" strokeWidth="5" />
               <circle
-                cx="28"
-                cy="28"
+                cx="26"
+                cy="26"
                 r={miniRadius}
                 fill="none"
                 stroke="#22C55E"
@@ -289,6 +307,15 @@ export default function OverviewView() {
                 strokeDashoffset={healthOffset}
               />
             </svg>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-[#6B7280] truncate">Project Health</p>
+              <p className="text-2xl font-bold tabular-nums text-[#111827] leading-tight mt-0.5">
+                {healthPct != null ? `${healthPct}%` : '--'}
+              </p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
+                {openRisks.length} open risks
+              </p>
+            </div>
           </div>
         </div>
 
@@ -407,34 +434,34 @@ export default function OverviewView() {
           </div>
 
           {/* 3. Weekly Overview */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
-            <div className="flex items-center justify-between mb-3">
-              <div>
+          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px] overflow-hidden">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-[#111827]">Weekly Overview</h2>
-                <p className="text-[11px] text-[#6B7280]">Commits, tasks &amp; test runs (7d)</p>
+                <p className="text-[11px] text-[#6B7280] truncate">Commits, tasks &amp; test runs (7d)</p>
               </div>
-              <button onClick={() => setActiveTab('intelligence')} className="text-xs text-[#5B4BDF] hover:underline font-medium">
+              <button onClick={() => setActiveTab('intelligence')} className="text-xs text-[#5B4BDF] hover:underline font-medium shrink-0 whitespace-nowrap">
                 AI Hub
               </button>
             </div>
 
-            <div className="flex-1 flex items-end justify-between gap-2.5 pt-4 pb-1 px-1">
+            <div className="flex-1 grid grid-cols-7 gap-2 items-end pt-3 pb-1">
               {dayNames.map((day, idx) => {
                 const count = dayCounts[idx];
                 const isPeak = count > 0 && idx === peakDayIdx;
-                const heightPct = count > 0 ? Math.max(18, Math.round((count / maxDayCount) * 100)) : 8;
+                const heightPct = count > 0 ? Math.max(18, Math.round((count / maxDayCount) * 100)) : 10;
                 return (
-                  <div key={day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                  <div key={day} className="flex flex-col items-center gap-1.5 h-full justify-end min-w-0">
                     {isPeak ? (
-                      <span className="px-1.5 py-0.5 rounded bg-[#111827] text-white text-[10px] font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-[#111827] text-white text-[10px] font-mono leading-none">
                         {count}
                       </span>
                     ) : (
-                      <span className="text-[10px] font-mono text-[#6B7280] h-4">
+                      <span className="text-[10px] font-mono text-[#6B7280] h-4 leading-none flex items-center">
                         {count > 0 ? count : ''}
                       </span>
                     )}
-                    <div className="w-full max-w-[26px] h-28 bg-[#F5F6FA] rounded-lg flex items-end p-0.5 overflow-hidden border border-[#E5E7EB]">
+                    <div className="w-full max-w-[24px] h-28 bg-[#F5F6FA] rounded-lg flex items-end p-0.5 overflow-hidden border border-[#E5E7EB]">
                       <div
                         className={`w-full rounded-md transition-all ${
                           isPeak

@@ -71,7 +71,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   activeDmUser: null,
   activeTab: 'canvas',
   activeFilePath: null,
-  isRightPanelOpen: true,
+  isRightPanelOpen: false,
   isLeftExplorerOpen: true,
   activeChannelId: null,
   inspectionContext: null,

@@ -20,11 +20,11 @@ const TldrawComponent = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#0B0D14] text-[#A3A9B8] space-y-2">
-        <div className="w-9 h-9 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.1)] flex items-center justify-center">
-          <Paintbrush className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#F5F6FA] text-[#4B5563] space-y-2">
+        <div className="w-10 h-10 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center shadow-xs">
+          <Paintbrush className="w-4 h-4 text-[#6C5CE7]" strokeWidth={1.5} />
         </div>
-        <p className="text-xs font-mono text-[#7A8296]">Loading planning whiteboard</p>
+        <p className="text-xs font-mono text-[#6B7280]">Loading planning whiteboard</p>
       </div>
     ),
   },
@@ -167,19 +167,19 @@ export default function StageView() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-text">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] overflow-hidden select-text">
       {/* Top Toolbar (Slide Bar + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
         closeLabel="Close Whiteboard"
       >
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-[#EEF0F5] font-medium text-sm">
-            <Paintbrush className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
+          <div className="flex items-center gap-2 text-[#111827] font-semibold text-sm">
+            <Paintbrush className="w-4 h-4 text-[#6C5CE7]" strokeWidth={1.5} />
             <span>Whiteboard</span>
           </div>
 
-          <span className="text-[rgba(238,240,245,0.15)]">|</span>
+          <span className="text-[#E5E7EB]">|</span>
 
           <div className="flex items-center gap-1.5">
             {boards.map((b) => {
@@ -188,13 +188,13 @@ export default function StageView() {
                 <button
                   key={b.id}
                   onClick={() => setActiveBoard(b)}
-                  className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 border ${
+                  className={`h-7 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 border ${
                     isActive
-                      ? 'bg-[#1A1E28] text-[#EEF0F5] border-[rgba(238,240,245,0.16)]'
-                      : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60 border-transparent'
+                      ? 'bg-[#EEF2FF] text-[#5B4BDF] border-[#C7D2FE] font-semibold'
+                      : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] border-transparent'
                   }`}
                 >
-                  <Layout className="w-3.5 h-3.5 text-[#7A8296]" strokeWidth={1.5} />
+                  <Layout className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>{b.name}</span>
                 </button>
               );
@@ -203,7 +203,7 @@ export default function StageView() {
 
           <button
             onClick={() => setIsCreateBoardOpen(true)}
-            className="p-1.5 rounded-md text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28] transition-colors duration-150"
+            className="p-1.5 rounded-full text-[#6B7280] hover:text-[#5B4BDF] hover:bg-[#EEF2FF] transition-colors duration-150"
             title="Create new board"
           >
             <Plus className="w-4 h-4" strokeWidth={1.5} />
@@ -212,7 +212,7 @@ export default function StageView() {
 
         <div className="flex items-center gap-2 shrink-0">
           {saveStatus && (
-            <span className="text-xs text-[#4CC38A] flex items-center gap-1 font-mono">
+            <span className="text-xs text-[#16A34A] flex items-center gap-1 font-mono">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{saveStatus}</span>
             </span>
@@ -221,7 +221,7 @@ export default function StageView() {
           <button
             onClick={loadStage}
             disabled={isLoading}
-            className="h-7 px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] disabled:opacity-50"
+            className="h-7 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] disabled:opacity-50"
             title="Refresh whiteboard"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -230,7 +230,7 @@ export default function StageView() {
 
           <button
             onClick={handleManualSave}
-            className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 transition-colors duration-150"
+            className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 shadow-xs"
           >
             <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Save board</span>
@@ -239,12 +239,12 @@ export default function StageView() {
       </ScrollableHeader>
 
       {/* Main Canvas Area */}
-      <div className="flex-1 relative w-full h-full overflow-hidden bg-[#0B0D14]">
+      <div className="flex-1 relative w-full h-full overflow-hidden bg-white">
         {activeBoard ? (
           <TldrawComponent key={activeBoard.id} onMount={handleMount} />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center h-full text-[#7A8296] space-y-2">
-            <Layout className="w-8 h-8 text-[#7A8296]" />
+          <div className="flex-1 flex flex-col items-center justify-center h-full text-[#6B7280] space-y-2">
+            <Layout className="w-8 h-8 text-[#9CA3AF]" />
             <p className="text-sm">No active board selected</p>
           </div>
         )}
@@ -252,16 +252,16 @@ export default function StageView() {
 
       {/* Modal: Create Board */}
       {isCreateBoardOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center justify-between pb-2 border-b border-[rgba(238,240,245,0.12)]">
-              <span className="text-sm font-medium text-white flex items-center space-x-2">
-                <Layout className="w-4 h-4 text-[#A3A9B8]" />
+        <div className="fixed inset-0 z-50 bg-[#111827]/40 backdrop-blur-sm flex items-center justify-center p-4 select-none">
+          <div className="bg-white border border-[#E5E7EB] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
+              <span className="text-sm font-semibold text-[#111827] flex items-center space-x-2">
+                <Layout className="w-4 h-4 text-[#6C5CE7]" />
                 <span>New Stage Board</span>
               </span>
               <button
                 onClick={() => setIsCreateBoardOpen(false)}
-                className="text-[#A3A9B8] hover:text-white text-xs"
+                className="text-[#6B7280] hover:text-[#111827] text-xs"
               >
                 ✕
               </button>
@@ -269,7 +269,7 @@ export default function StageView() {
 
             <form onSubmit={handleCreateBoard} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
+                <label className="block text-xs font-medium uppercase text-[#6B7280] mb-1">
                   Board Name
                 </label>
                 <input
@@ -278,12 +278,12 @@ export default function StageView() {
                   onChange={(e) => setNewBoardName(e.target.value)}
                   placeholder="e.g. User Journey, Checkout Flow"
                   required
-                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-[#F8F9FC] border border-[#E5E7EB] rounded-lg px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:border-[#6C5CE7]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase text-[#A3A9B8] mb-1">
+                <label className="block text-xs font-medium uppercase text-[#6B7280] mb-1">
                   Description
                 </label>
                 <textarea
@@ -291,22 +291,22 @@ export default function StageView() {
                   onChange={(e) => setNewBoardDesc(e.target.value)}
                   placeholder="Purpose of this planning board..."
                   rows={2}
-                  className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-zinc-400 resize-none"
+                  className="w-full bg-[#F8F9FC] border border-[#E5E7EB] rounded-lg px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:border-[#6C5CE7] resize-none"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end space-x-2 border-t border-[rgba(238,240,245,0.12)]">
+              <div className="pt-2 flex justify-end space-x-2 border-t border-[#E5E7EB]">
                 <button
                   type="button"
                   onClick={() => setIsCreateBoardOpen(false)}
-                  className="px-3 py-1.5 rounded-lg bg-[#1A1E28] text-xs text-[#A3A9B8] hover:bg-[#232836]"
+                  className="px-3 py-1.5 rounded-full bg-[#F8F9FC] border border-[#E5E7EB] text-xs text-[#4B5563] hover:bg-[#F3F4F6]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!newBoardName.trim()}
-                  className="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white shadow-md disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-xs font-semibold text-white shadow-sm disabled:opacity-50"
                 >
                   Create Board
                 </button>

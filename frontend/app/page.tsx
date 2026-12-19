@@ -257,11 +257,11 @@ export default function LandingPage() {
                 <span>WEday · AI-Powered Software Workspace</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-[56px] font-semibold tracking-[-0.03em] leading-[1.08]">
-                Build. Collaborate.
+              <h1 className="text-4xl sm:text-5xl md:text-[54px] font-semibold tracking-[-0.03em] leading-[1.1]">
+                <span className={isDark ? 'text-[#CBD5E1]' : 'text-[#374151]'}>Build. Collaborate.</span>
                 <br />
-                Ship{' '}
-                <span className="relative inline-block italic text-[#5B4BDF]">
+                <span className={isDark ? 'text-white' : 'text-[#111827]'}>Ship </span>
+                <span className={`relative inline-block italic font-medium ${isDark ? 'text-white' : 'text-[#1E293B]'}`}>
                   Smarter.
                   <svg
                     viewBox="0 0 210 16"
@@ -272,7 +272,7 @@ export default function LandingPage() {
                   >
                     <path
                       d="M3 11C52 3 140 2 206 10"
-                      stroke="#6C5CE7"
+                      stroke="#8B7EFF"
                       strokeWidth="3.5"
                       strokeLinecap="round"
                     />

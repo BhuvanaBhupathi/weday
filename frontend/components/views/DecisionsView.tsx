@@ -186,7 +186,7 @@ export default function DecisionsView() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] overflow-hidden select-none">
       {/* Top Toolbar (Slide Bar + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -194,39 +194,39 @@ export default function DecisionsView() {
       >
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
-            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">
+            <Scale className="w-4 h-4 text-[#6C5CE7]" strokeWidth={1.5} />
+            <span className="text-sm font-semibold text-[#111827] whitespace-nowrap">
               Governance and decisions
             </span>
           </div>
 
-          <div className="flex items-center bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] gap-1">
+          <div className="flex items-center bg-[#F3F4F6] p-0.5 rounded-full border border-[#E5E7EB] gap-1">
             <button
               onClick={() => setActiveSubTab('decisions')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
                 activeSubTab === 'decisions'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Decisions ({decisions.length})
             </button>
             <button
               onClick={() => setActiveSubTab('change_requests')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
                 activeSubTab === 'change_requests'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Change requests ({changeRequests.length})
             </button>
             <button
               onClick={() => setActiveSubTab('questions_assumptions')}
-              className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
+              className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 tabular-nums ${
                 activeSubTab === 'questions_assumptions'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               Questions and assumptions ({questions.length + assumptions.length})
@@ -238,7 +238,7 @@ export default function DecisionsView() {
           {activeSubTab === 'decisions' && (
             <button
               onClick={() => setIsDecisionModalOpen(true)}
-              className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+              className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Record decision</span>
@@ -248,7 +248,7 @@ export default function DecisionsView() {
           {activeSubTab === 'change_requests' && (
             <button
               onClick={() => setIsCrModalOpen(true)}
-              className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+              className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New change request</span>
@@ -259,14 +259,14 @@ export default function DecisionsView() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsQuestionModalOpen(true)}
-                className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+                className="h-7 px-3 rounded-full bg-white hover:bg-[#F3F4F6] text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
+                <HelpCircle className="w-3.5 h-3.5 text-[#5B4BDF]" />
                 <span>Ask question</span>
               </button>
               <button
                 onClick={() => setIsAssumptionModalOpen(true)}
-                className="h-7 px-2.5 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+                className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-xs"
               >
                 <Lightbulb className="w-3.5 h-3.5" />
                 <span>Log assumption</span>
@@ -277,16 +277,16 @@ export default function DecisionsView() {
       </ScrollableHeader>
 
       {/* Main Content View */}
-      <div className="flex-1 p-6 overflow-y-auto bg-[#0B0D14]">
+      <div className="flex-1 p-6 overflow-y-auto bg-[#F5F6FA]">
         {/* SUB-VIEW 1: DECISIONS LOG */}
         {activeSubTab === 'decisions' && (
           <div className="space-y-4 max-w-5xl mx-auto">
             <div>
-              <h2 className="text-sm font-medium text-white flex items-center space-x-2">
-                <Scale className="w-4 h-4 text-[#A3A9B8]" />
+              <h2 className="text-sm font-semibold text-[#111827] flex items-center space-x-2">
+                <Scale className="w-4 h-4 text-[#6C5CE7]" />
                 <span>Architectural & Scope Decisions Log (ADRs)</span>
               </h2>
-              <p className="text-xs text-[#A3A9B8] mt-0.5">
+              <p className="text-xs text-[#6B7280] mt-0.5">
                 Explicit technical decisions with stable identifiers (DEC-xxx), immutable history, and requirement links.
               </p>
             </div>
@@ -295,36 +295,36 @@ export default function DecisionsView() {
               {decisions.map((dec) => (
                 <div
                   key={dec.id}
-                  className="p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] shadow-sm space-y-2 select-text"
+                  className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-2 select-text"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center space-x-3">
-                      <span className="font-mono text-xs font-medium px-2 py-0.5 rounded bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]">
+                      <span className="font-mono text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]">
                         {dec.identifier}
                       </span>
-                      <h3 className="text-sm font-semibold text-white">{dec.title}</h3>
+                      <h3 className="text-sm font-semibold text-[#111827]">{dec.title}</h3>
                     </div>
 
                     <div className="flex items-center space-x-2">
                       {dec.requirement && (
                         <button
                           onClick={() => setActiveTab('prd')}
-                          className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] hover:bg-[#232836] transition-colors"
+                          className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB] hover:bg-[#EEF2FF] hover:text-[#5B4BDF] transition-colors"
                         >
                           {dec.requirement.identifier}
                         </button>
                       )}
-                      <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                      <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
                         {dec.status}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-sm text-[#A3A9B8] leading-relaxed pl-1">{dec.rationale}</p>
+                  <p className="text-sm text-[#4B5563] leading-relaxed pl-1">{dec.rationale}</p>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[rgba(238,240,245,0.08)] text-xs text-[#7A8296] font-mono">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#F3F4F6] text-xs text-[#6B7280] font-mono">
                     <div className="flex items-center space-x-2">
-                      <UserIcon className="w-3.5 h-3.5 text-[#A3A9B8]" />
+                      <UserIcon className="w-3.5 h-3.5 text-[#9CA3AF]" />
                       <span>Decided by {dec.decidedBy?.displayName || 'Admin'}</span>
                     </div>
                     <span>{new Date(dec.createdAt).toLocaleDateString()}</span>
@@ -333,10 +333,10 @@ export default function DecisionsView() {
               ))}
 
               {decisions.length === 0 && (
-                <div className="p-8 text-center text-[#7A8296] border border-dashed border-[rgba(238,240,245,0.12)] rounded-xl">
-                  <Scale className="w-8 h-8 text-[#7A8296] mx-auto mb-2" />
-                  <p className="text-sm font-medium">No decisions recorded yet</p>
-                  <p className="text-xs text-[#7A8296] mt-1">
+                <div className="p-8 text-center text-[#6B7280] bg-white border border-dashed border-[#E5E7EB] rounded-2xl">
+                  <Scale className="w-8 h-8 text-[#9CA3AF] mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-[#111827]">No decisions recorded yet</p>
+                  <p className="text-xs text-[#6B7280] mt-1">
                     Record technology choices, library selections, and architecture rules.
                   </p>
                 </div>
@@ -349,11 +349,11 @@ export default function DecisionsView() {
         {activeSubTab === 'change_requests' && (
           <div className="space-y-4 max-w-5xl mx-auto">
             <div>
-              <h2 className="text-sm font-medium text-white flex items-center space-x-2">
-                <GitPullRequest className="w-4 h-4 text-[#A3A9B8]" />
+              <h2 className="text-sm font-semibold text-[#111827] flex items-center space-x-2">
+                <GitPullRequest className="w-4 h-4 text-[#6C5CE7]" />
                 <span>Change Requests & Scope Control (CR-xxx)</span>
               </h2>
-              <p className="text-xs text-[#A3A9B8] mt-0.5">
+              <p className="text-xs text-[#6B7280] mt-0.5">
                 Formal mechanism to govern client or internal scope adjustments. Approved requests automatically update requirements state.
               </p>
             </div>
@@ -362,45 +362,45 @@ export default function DecisionsView() {
               {changeRequests.map((cr) => (
                 <div
                   key={cr.id}
-                  className="p-4 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] shadow-sm space-y-3 select-text"
+                  className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-3 select-text"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center space-x-3">
-                      <span className="font-mono text-xs font-medium px-2 py-0.5 rounded bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]">
+                      <span className="font-mono text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]">
                         {cr.identifier}
                       </span>
-                      <h3 className="text-sm font-semibold text-white">{cr.title}</h3>
-                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] uppercase">
+                      <h3 className="text-sm font-semibold text-[#111827]">{cr.title}</h3>
+                      <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#F3F4F6] text-[#4B5563] uppercase">
                         {cr.source}
                       </span>
                     </div>
 
                     <div className="flex items-center space-x-2">
                       {cr.targetRequirement && (
-                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB]">
                           Targets {cr.targetRequirement.identifier}
                         </span>
                       )}
-                      <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                      <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
                         {cr.status}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-sm text-[#A3A9B8] leading-relaxed pl-1">{cr.description}</p>
+                  <p className="text-sm text-[#4B5563] leading-relaxed pl-1">{cr.description}</p>
 
                   {cr.reviewNotes && (
-                    <div className="bg-[#1A1E28] p-2.5 rounded-lg border border-[rgba(238,240,245,0.12)] text-xs text-[#A3A9B8]">
-                      <span className="font-semibold text-[#A3A9B8] block text-xs uppercase font-mono">
+                    <div className="bg-[#F8F9FC] p-2.5 rounded-xl border border-[#E5E7EB] text-xs text-[#4B5563]">
+                      <span className="font-semibold text-[#6B7280] block text-xs uppercase font-mono">
                         Review Notes:
                       </span>
                       {cr.reviewNotes}
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[rgba(238,240,245,0.08)] text-xs text-[#7A8296] font-mono">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#F3F4F6] text-xs text-[#6B7280] font-mono">
                     <div className="flex items-center space-x-2">
-                      <UserIcon className="w-3.5 h-3.5 text-[#A3A9B8]" />
+                      <UserIcon className="w-3.5 h-3.5 text-[#9CA3AF]" />
                       <span>Requested by {cr.author?.displayName || 'User'}</span>
                     </div>
 
@@ -408,16 +408,16 @@ export default function DecisionsView() {
                       <div className="flex items-center space-x-2">
                         <button
                           onClick={() => handleReviewCr(cr.id, 'APPROVED')}
-                          className="px-3 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-sans font-semibold text-xs flex items-center space-x-1"
+                          className="px-3 py-1 rounded-full bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] font-sans font-semibold text-xs flex items-center space-x-1"
                         >
-                          <Check className="w-3 h-3 text-emerald-400" />
+                          <Check className="w-3 h-3" />
                           <span>Approve</span>
                         </button>
                         <button
                           onClick={() => handleReviewCr(cr.id, 'REJECTED')}
-                          className="px-3 py-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] font-sans font-semibold text-xs flex items-center space-x-1"
+                          className="px-3 py-1 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] font-sans font-semibold text-xs flex items-center space-x-1"
                         >
-                          <X className="w-3 h-3 text-rose-400" />
+                          <X className="w-3 h-3" />
                           <span>Reject</span>
                         </button>
                       </div>
@@ -427,10 +427,10 @@ export default function DecisionsView() {
               ))}
 
               {changeRequests.length === 0 && (
-                <div className="p-8 text-center text-[#7A8296] border border-dashed border-[rgba(238,240,245,0.12)] rounded-xl">
-                  <GitPullRequest className="w-8 h-8 text-[#7A8296] mx-auto mb-2" />
-                  <p className="text-sm font-medium">No change requests active</p>
-                  <p className="text-xs text-[#7A8296] mt-1">
+                <div className="p-8 text-center text-[#6B7280] bg-white border border-dashed border-[#E5E7EB] rounded-2xl">
+                  <GitPullRequest className="w-8 h-8 text-[#9CA3AF] mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-[#111827]">No change requests active</p>
+                  <p className="text-xs text-[#6B7280] mt-1">
                     Formalize client scope changes or architecture adjustments here.
                   </p>
                 </div>
@@ -445,13 +445,13 @@ export default function DecisionsView() {
             {/* Questions Column */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-white flex items-center space-x-2">
-                  <HelpCircle className="w-4 h-4 text-[#A3A9B8]" />
+                <h3 className="text-sm font-semibold text-[#111827] flex items-center space-x-2">
+                  <HelpCircle className="w-4 h-4 text-[#6C5CE7]" />
                   <span>Open Questions ({questions.length})</span>
                 </h3>
                 <button
                   onClick={() => setIsQuestionModalOpen(true)}
-                  className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold"
+                  className="px-3 py-1 rounded-full bg-white hover:bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE] text-xs font-semibold"
                 >
                   + Question
                 </button>
@@ -461,22 +461,22 @@ export default function DecisionsView() {
                 {questions.map((q) => (
                   <div
                     key={q.id}
-                    className="p-3.5 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-2"
+                    className="p-3.5 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-semibold text-white">{q.title}</h4>
-                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                      <h4 className="text-sm font-semibold text-[#111827]">{q.title}</h4>
+                      <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB]">
                         {q.status}
                       </span>
                     </div>
                     {q.description && (
-                      <p className="text-xs text-[#A3A9B8] leading-relaxed">{q.description}</p>
+                      <p className="text-xs text-[#6B7280] leading-relaxed">{q.description}</p>
                     )}
                     {q.status !== 'ANSWERED' && (
                       <div className="pt-1 flex justify-end">
                         <button
                           onClick={() => handleAnswerQuestion(q.id)}
-                          className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium"
+                          className="px-3 py-1 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5B4BDF] text-xs font-semibold"
                         >
                           Mark Answered
                         </button>
@@ -490,13 +490,13 @@ export default function DecisionsView() {
             {/* Assumptions Column */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-white flex items-center space-x-2">
-                  <Lightbulb className="w-4 h-4 text-[#A3A9B8]" />
+                <h3 className="text-sm font-semibold text-[#111827] flex items-center space-x-2">
+                  <Lightbulb className="w-4 h-4 text-[#D97706]" />
                   <span>Project Assumptions ({assumptions.length})</span>
                 </h3>
                 <button
                   onClick={() => setIsAssumptionModalOpen(true)}
-                  className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold"
+                  className="px-3 py-1 rounded-full bg-white hover:bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE] text-xs font-semibold"
                 >
                   + Assumption
                 </button>
@@ -506,16 +506,16 @@ export default function DecisionsView() {
                 {assumptions.map((a) => (
                   <div
                     key={a.id}
-                    className="p-3.5 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-2"
+                    className="p-3.5 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-semibold text-white">{a.title}</h4>
+                      <h4 className="text-sm font-semibold text-[#111827]">{a.title}</h4>
                       <button
                         onClick={() => handleToggleValidateAssumption(a.id, a.isValidated)}
-                        className={`text-xs font-mono px-2 py-0.5 rounded flex items-center space-x-1 transition-colors ${
+                        className={`text-xs font-mono px-2.5 py-0.5 rounded-full flex items-center space-x-1 transition-colors ${
                           a.isValidated
-                            ? 'bg-[#1A1E28] text-emerald-400 border border-emerald-800/40'
-                            : 'bg-[#1A1E28] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)]'
+                            ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
+                            : 'bg-[#F8F9FC] text-[#6B7280] hover:text-[#111827] border border-[#E5E7EB]'
                         }`}
                       >
                         {a.isValidated ? (
@@ -529,7 +529,7 @@ export default function DecisionsView() {
                       </button>
                     </div>
                     {a.description && (
-                      <p className="text-xs text-[#A3A9B8] leading-relaxed">{a.description}</p>
+                      <p className="text-xs text-[#6B7280] leading-relaxed">{a.description}</p>
                     )}
                   </div>
                 ))}

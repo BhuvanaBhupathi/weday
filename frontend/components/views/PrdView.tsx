@@ -617,7 +617,7 @@ export default function PrdView() {
   }, [requirements, statusFilter, searchQuery]);
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] overflow-hidden select-none">
       {/* Top Action Bar (Slide Bar + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -625,19 +625,19 @@ export default function PrdView() {
       >
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-2 shrink-0">
-            <FileText className="w-4 h-4 text-[#7A8296] shrink-0" strokeWidth={1.5} />
-            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">
+            <FileText className="w-4 h-4 text-[#6C5CE7] shrink-0" strokeWidth={1.5} />
+            <span className="text-sm font-semibold text-[#111827] whitespace-nowrap">
               Product requirements
             </span>
           </div>
 
-          <div className="flex items-center bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] gap-1 shrink-0">
+          <div className="flex items-center bg-[#F3F4F6] p-0.5 rounded-full border border-[#E5E7EB] gap-1 shrink-0">
             <button
               onClick={() => setActiveMode('document')}
-              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
+              className={`h-7 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'document'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -645,10 +645,10 @@ export default function PrdView() {
             </button>
             <button
               onClick={() => setActiveMode('requirements')}
-              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
+              className={`h-7 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'requirements'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               <ListFilter className="w-3.5 h-3.5 shrink-0" />
@@ -656,10 +656,10 @@ export default function PrdView() {
             </button>
             <button
               onClick={() => setActiveMode('map')}
-              className={`h-7 px-3 rounded-md text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
+              className={`h-7 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 ${
                 activeMode === 'map'
-                  ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                  : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                  ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
               <Network className="w-3.5 h-3.5 shrink-0" />
@@ -670,7 +670,7 @@ export default function PrdView() {
 
         <div className="flex items-center gap-2 shrink-0">
           {successMessage && (
-            <span className="text-xs text-[#4CC38A] flex items-center gap-1 font-mono whitespace-nowrap">
+            <span className="text-xs text-[#16A34A] flex items-center gap-1 font-mono whitespace-nowrap">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>{successMessage}</span>
             </span>
@@ -679,7 +679,7 @@ export default function PrdView() {
           <button
             onClick={handleRefreshDiagram}
             disabled={isRefreshing}
-            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
+            className="h-7 px-3 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -687,17 +687,17 @@ export default function PrdView() {
 
           <button
             onClick={() => setIsSketchModalOpen(true)}
-            className="h-7 px-3 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
+            className="h-7 px-3 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5B4BDF] border border-[#C7D2FE] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
             title="Press Cmd/Ctrl+K"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>Draft with AI</span>
-            <kbd className="px-1 text-xs font-mono bg-[#0B0D14] rounded text-[#7A8296]">⌘K</kbd>
+            <kbd className="px-1 text-[10px] font-mono bg-white/80 rounded text-[#5B4BDF] border border-[#C7D2FE]">⌘K</kbd>
           </button>
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="h-7 px-2.5 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
+            className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all duration-150 shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
             <span>New requirement</span>
@@ -706,27 +706,27 @@ export default function PrdView() {
           <button
             onClick={handleAnalyzeAi}
             disabled={isAnalyzing || !content.trim()}
-            className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
+            className="h-7 px-3 rounded-full bg-white hover:bg-[#F3F4F6] text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
           >
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[#6C5CE7] shrink-0" />
             <span>{isAnalyzing ? 'Analyzing...' : 'Analyze PRD'}</span>
           </button>
         </div>
       </ScrollableHeader>
 
       {/* Main Workspace Area based on Active Mode */}
-      <div className="flex-1 flex overflow-hidden bg-[#0B0D14]">
+      <div className="flex-1 flex overflow-hidden bg-[#F5F6FA]">
         {/* MODE 1: LIVING DOCUMENT VIEW */}
         {activeMode === 'document' && (
           <div className="flex-1 flex overflow-hidden">
             {/* Left Column: Version History */}
             <div
               style={{ width: `${historyWidth}px` }}
-              className="border-r border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
+              className="border-r border-[#E5E7EB] bg-white flex flex-col shrink-0 select-none"
             >
-              <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] flex items-center justify-between">
-                <span className="text-xs font-medium uppercase  text-[#A3A9B8] flex items-center space-x-1.5">
-                  <History className="w-3.5 h-3.5" />
+              <div className="p-3 border-b border-[#E5E7EB] bg-[#F8F9FC] flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase text-[#4B5563] flex items-center space-x-1.5">
+                  <History className="w-3.5 h-3.5 text-[#6C5CE7]" />
                   <span>Version History ({versions.length})</span>
                 </span>
               </div>
@@ -742,22 +742,22 @@ export default function PrdView() {
                         setContent(v.content);
                         setTitle(v.title);
                       }}
-                      className={`w-full text-left p-2.5 rounded-lg transition-colors duration-150 ${
+                      className={`w-full text-left p-2.5 rounded-xl transition-colors duration-150 border ${
                         isSelected
-                          ? 'bg-[#1A1E28] text-white border border-zinc-600'
-                          : 'text-[#A3A9B8] hover:bg-[#1A1E28] hover:text-white'
+                          ? 'bg-[#EEF2FF] text-[#5B4BDF] border-[#C7D2FE]'
+                          : 'text-[#4B5563] border-transparent hover:bg-[#F5F6FA] hover:text-[#111827]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium font-mono">v{v.versionNumber}</span>
-                        <span className="text-xs text-[#7A8296] font-mono">
+                        <span className="text-sm font-semibold font-mono">v{v.versionNumber}</span>
+                        <span className="text-xs text-[#6B7280] font-mono">
                           {new Date(v.createdAt).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="text-xs text-[#A3A9B8] mt-1 truncate">
+                      <p className="text-xs text-[#4B5563] mt-1 truncate">
                         {v.changeSummary || 'Requirement update'}
                       </p>
-                      <p className="text-xs text-[#7A8296] mt-0.5">
+                      <p className="text-xs text-[#6B7280] mt-0.5">
                         by {v.createdBy?.displayName || 'User'}
                       </p>
                     </button>
@@ -765,7 +765,7 @@ export default function PrdView() {
                 })}
 
                 {versions.length === 0 && (
-                  <p className="text-xs text-[#7A8296] text-center py-6">No versions recorded yet</p>
+                  <p className="text-xs text-[#6B7280] text-center py-6">No versions recorded yet</p>
                 )}
               </div>
             </div>
@@ -773,18 +773,18 @@ export default function PrdView() {
             {/* Drag Handle between History and Editor */}
             <div
               onMouseDown={startHistoryResize}
-              className="w-1 bg-[#1A1E28] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+              className="w-1 bg-[#E5E7EB] hover:bg-[#6C5CE7] cursor-col-resize active:bg-[#5B4BDF] transition-colors shrink-0 z-10"
               title="Drag to resize history"
             />
 
             {/* Center: Living PRD Document Editor */}
-            <div className="flex-1 flex flex-col min-w-0 bg-[#0B0D14]">
-              <div className="flex-1 flex flex-col p-4 bg-[#0B0D14] overflow-hidden">
+            <div className="flex-1 flex flex-col min-w-0 bg-[#F5F6FA]">
+              <div className="flex-1 flex flex-col p-4 bg-[#F5F6FA] overflow-hidden">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-[#A3A9B8] uppercase ">
+                  <span className="text-xs font-mono font-semibold text-[#4B5563] uppercase">
                     PRD Content (Markdown Specification)
                   </span>
-                  <span className="text-xs text-[#7A8296] font-mono">
+                  <span className="text-xs text-[#6B7280] font-mono">
                     {requirements.length} linked requirements in this Band
                   </span>
                 </div>
@@ -794,27 +794,27 @@ export default function PrdView() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="# 1. Problem Statement&#10;&#10;Describe the software planning challenges...&#10;&#10;# 2. Product Objectives&#10;- Unify fragmented workflows&#10;&#10;# 3. Living Requirements&#10;FR-001 Authentication Flow&#10;FR-002 Realtime Presence"
-                    className="flex-1 w-full bg-[#07080D] border border-[rgba(238,240,245,0.12)] rounded-xl p-4 text-sm font-inconsolata font-mono text-[#EEF0F5] leading-relaxed placeholder-zinc-600 focus:outline-none focus:border-zinc-500 resize-none"
+                    className="flex-1 w-full bg-white border border-[#E5E7EB] rounded-2xl p-5 text-sm font-inconsolata font-mono text-[#111827] leading-relaxed placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7] resize-none shadow-xs"
                   />
 
                   {!content.trim() && (
-                    <div className="absolute inset-0 bg-[#07080D]/95 backdrop-blur-md rounded-xl flex flex-col items-center justify-center p-6 text-center border border-[rgba(238,240,245,0.12)] z-10">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/10">
-                        <Sparkles className="w-7 h-7 text-emerald-400 animate-pulse" />
+                    <div className="absolute inset-0 bg-white/95 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-6 text-center border border-[#E5E7EB] z-10">
+                      <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center mb-4">
+                        <Sparkles className="w-7 h-7 text-[#5B4BDF]" />
                       </div>
-                      <h3 className="text-lg font-semibold text-white mb-2">
+                      <h3 className="text-lg font-semibold text-[#111827] mb-2">
                         What are we building today?
                       </h3>
-                      <p className="text-xs text-[#A3A9B8] max-w-md mb-5 leading-relaxed">
-                        Start with a simple sketch or raw problem description. Gemini will synthesize a full PRD, living requirements, PRD lineage map, and initial system architecture.
+                      <p className="text-xs text-[#6B7280] max-w-md mb-5 leading-relaxed">
+                        Start with a simple sketch or raw problem description. WEday will synthesize a full PRD, living requirements, PRD lineage map, and initial system architecture.
                       </p>
                       <button
                         onClick={() => setIsSketchModalOpen(true)}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-medium text-xs flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-colors duration-150 hover:scale-[1.02] active:scale-[0.98]"
+                        className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white font-semibold text-xs flex items-center space-x-2 shadow-sm transition-all duration-150"
                       >
                         <Sparkles className="w-4 h-4" />
                         <span>Formulate with AI</span>
-                        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-black/25 rounded text-black/90 font-medium ml-1">
+                        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-white/20 rounded text-white font-medium ml-1">
                           ⌘K
                         </kbd>
                       </button>
@@ -824,7 +824,7 @@ export default function PrdView() {
                             `# ${activeBand?.name || 'Project'} PRD\n\n## 1. Problem Statement\n\n## 2. Target Audience\n\n## 3. Core Capabilities\n\n## 4. Key Functional Requirements\n`
                           )
                         }
-                        className="mt-4 text-xs text-[#7A8296] hover:text-[#A3A9B8] underline underline-offset-4 transition-colors"
+                        className="mt-4 text-xs text-[#6B7280] hover:text-[#111827] underline underline-offset-4 transition-colors"
                       >
                         or start writing from a blank template
                       </button>
@@ -833,21 +833,21 @@ export default function PrdView() {
                 </div>
 
                 {/* Bottom Save Bar */}
-                <div className="mt-3 pt-3 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between select-none">
+                <div className="mt-3 pt-3 border-t border-[#E5E7EB] flex items-center justify-between select-none">
                   <div className="flex items-center space-x-2 flex-1 max-w-md mr-4">
                     <input
                       type="text"
                       value={changeSummary}
                       onChange={(e) => setChangeSummary(e.target.value)}
                       placeholder="Version change summary (e.g. Added real-time sync requirements)..."
-                      className="w-full bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                      className="w-full bg-white border border-[#E5E7EB] rounded-full px-4 py-2 text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7]"
                     />
                   </div>
 
                   <button
                     onClick={handleSaveVersion}
                     disabled={isSaving || !content.trim()}
-                    className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-white flex items-center space-x-1.5 disabled:opacity-50 transition-colors duration-150"
+                    className="px-5 py-2 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-sm font-semibold text-white flex items-center space-x-1.5 disabled:opacity-50 transition-all duration-150 shadow-sm"
                   >
                     <Save className="w-4 h-4" />
                     <span>{isSaving ? 'Saving...' : 'Save New Version'}</span>
@@ -858,40 +858,40 @@ export default function PrdView() {
 
             {/* Right: AI Blueprint / Suggestions Panel */}
             {aiAnalysis && (
-              <div className="w-80 bg-[#07080D] flex flex-col shrink-0 overflow-y-auto p-4 space-y-4 border-l border-[rgba(238,240,245,0.08)]">
-                <div className="flex items-center justify-between text-xs font-medium text-[#EEF0F5] pb-2 border-b border-[rgba(238,240,245,0.08)]">
+              <div className="w-80 bg-white flex flex-col shrink-0 overflow-y-auto p-4 space-y-4 border-l border-[#E5E7EB]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#111827] pb-2 border-b border-[#E5E7EB]">
                   <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#7A8296]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#6C5CE7]" />
                     <span>AI architecture blueprint</span>
                   </span>
                   <button
                     onClick={() => setAiAnalysis(null)}
                     title="Close AI blueprint panel"
                     aria-label="Close AI blueprint panel"
-                    className="p-1 rounded text-[#7A8296] hover:text-white hover:bg-[#1A1E28]"
+                    className="p-1 rounded text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]"
                   >
                     <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-medium text-[#A3A9B8] uppercase  mb-1">
+                  <h4 className="text-xs font-semibold text-[#6B7280] uppercase mb-1">
                     Executive Summary
                   </h4>
-                  <p className="text-sm text-[#A3A9B8] leading-relaxed">{aiAnalysis.summary}</p>
+                  <p className="text-sm text-[#4B5563] leading-relaxed">{aiAnalysis.summary}</p>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-medium text-[#A3A9B8] uppercase  mb-2">
+                  <h4 className="text-xs font-semibold text-[#6B7280] uppercase mb-2">
                     Key Features Extracted
                   </h4>
                   <div className="space-y-1.5">
                     {aiAnalysis.keyFeatures?.map((feat: string, idx: number) => (
                       <div
                         key={idx}
-                        className="text-xs text-[#A3A9B8] p-2.5 rounded bg-[#11141C] border border-[rgba(238,240,245,0.12)] flex items-start space-x-2"
+                        className="text-xs text-[#111827] p-2.5 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex items-start space-x-2"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -900,7 +900,7 @@ export default function PrdView() {
 
                 <button
                   onClick={() => setActiveMode('requirements')}
-                  className="w-full py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white flex items-center justify-center space-x-1.5 transition-colors duration-150"
+                  className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-xs font-semibold text-white flex items-center justify-center space-x-1.5 transition-all duration-150 shadow-xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Convert into Structured Requirements</span>
@@ -916,18 +916,18 @@ export default function PrdView() {
             {/* Left: Requirements List & Filter */}
             <div
               style={{ width: `${reqListWidth}px` }}
-              className="border-r border-[rgba(238,240,245,0.08)] bg-[#07080D] flex flex-col shrink-0 select-none"
+              className="border-r border-[#E5E7EB] bg-white flex flex-col shrink-0 select-none"
             >
               {/* Filter / Search toolbar */}
-              <div className="p-3 border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] space-y-2">
+              <div className="p-3 border-b border-[#E5E7EB] bg-[#F8F9FC] space-y-2">
                 <div className="relative">
-                  <Search className="w-4 h-4 text-[#7A8296] absolute left-2.5 top-2.5" />
+                  <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search requirements (e.g. FR-001)..."
-                    className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+                    className="w-full bg-white border border-[#E5E7EB] rounded-full pl-9 pr-3 py-1.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7]"
                   />
                 </div>
 
@@ -936,10 +936,10 @@ export default function PrdView() {
                     <button
                       key={st}
                       onClick={() => setStatusFilter(st)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono font-semibold transition-colors duration-150 shrink-0 ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-mono font-semibold transition-colors duration-150 shrink-0 ${
                         statusFilter === st
-                          ? 'bg-[#232836] text-white border border-zinc-600'
-                          : 'text-[#A3A9B8] hover:text-white'
+                          ? 'bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]'
+                          : 'text-[#6B7280] hover:text-[#111827]'
                       }`}
                     >
                       {st}
@@ -956,29 +956,29 @@ export default function PrdView() {
                     <div
                       key={req.id}
                       onClick={() => setSelectedRequirement(req)}
-                      className={`p-3 rounded-xl border transition-colors duration-150 cursor-pointer ${
+                      className={`p-3 rounded-2xl border transition-colors duration-150 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1A1E28] border-zinc-500 shadow-md'
-                          : 'bg-[#11141C] border-[rgba(238,240,245,0.12)] hover:border-zinc-600'
+                          ? 'bg-[#EEF2FF]/60 border-[#6C5CE7] shadow-xs'
+                          : 'bg-white border-[#E5E7EB] hover:border-[#C7D2FE]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                        <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]">
                           {req.identifier}
                         </span>
                         <div className="flex items-center space-x-1.5">
-                          <span className="text-xs font-mono px-1.5 py-0.5 rounded uppercase font-semibold bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                          <span className="text-xs font-mono px-2 py-0.5 rounded-full uppercase font-semibold bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]">
                             {req.status}
                           </span>
                         </div>
                       </div>
 
-                      <h4 className="text-sm font-medium text-white mt-2 truncate">{req.title}</h4>
-                      <p className="text-xs text-[#A3A9B8] mt-1 line-clamp-2 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-[#111827] mt-2 truncate">{req.title}</h4>
+                      <p className="text-xs text-[#6B7280] mt-1 line-clamp-2 leading-relaxed">
                         {req.description}
                       </p>
 
-                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[rgba(238,240,245,0.08)] text-xs text-[#7A8296]">
+                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#F3F4F6] text-xs text-[#6B7280]">
                         <span>{req.acceptanceCriteria?.length || 0} criteria</span>
                         <span className="font-mono">Priority: {req.priority}</span>
                       </div>
@@ -987,11 +987,11 @@ export default function PrdView() {
                 })}
 
                 {filteredRequirements.length === 0 && (
-                  <div className="p-8 text-center text-[#7A8296] space-y-2">
+                  <div className="p-8 text-center text-[#6B7280] space-y-2">
                     <p className="text-sm">No requirements match filter</p>
                     <button
                       onClick={() => setIsCreateModalOpen(true)}
-                      className="px-3 py-1.5 rounded bg-zinc-800 text-white text-xs font-semibold"
+                      className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold"
                     >
                       Create First Requirement
                     </button>
@@ -1003,22 +1003,22 @@ export default function PrdView() {
             {/* Drag Handle between Requirements List and Inspector */}
             <div
               onMouseDown={startReqListResize}
-              className="w-1 bg-[#1A1E28] hover:bg-zinc-500 cursor-col-resize active:bg-white transition-colors shrink-0 z-10"
+              className="w-1 bg-[#E5E7EB] hover:bg-[#6C5CE7] cursor-col-resize active:bg-[#5B4BDF] transition-colors shrink-0 z-10"
               title="Drag to resize list"
             />
 
             {/* Right: Requirement Detail Inspector */}
-            <div className="flex-1 flex flex-col bg-[#0B0D14] overflow-y-auto p-6">
+            <div className="flex-1 flex flex-col bg-[#F5F6FA] overflow-y-auto p-6">
               {selectedRequirement ? (
                 <div className="max-w-3xl w-full space-y-6">
                   {/* Title & Stable Identifier Banner */}
-                  <div className="p-5 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-3">
+                  <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2.5">
-                        <span className="text-sm font-mono font-medium px-2.5 py-1 rounded-md bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]">
+                        <span className="text-sm font-mono font-semibold px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]">
                           {selectedRequirement.identifier}
                         </span>
-                        <span className="text-xs font-mono px-2 py-0.5 rounded-md font-semibold uppercase bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+                        <span className="text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold uppercase bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]">
                           {selectedRequirement.status}
                         </span>
                       </div>
@@ -1030,9 +1030,9 @@ export default function PrdView() {
                             onClick={() =>
                               handleUpdateRequirementStatus(selectedRequirement.id, 'APPROVED')
                             }
-                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium flex items-center space-x-1"
+                            className="px-3 py-1.5 rounded-full bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] text-xs font-semibold flex items-center space-x-1"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Approve</span>
                           </button>
                         )}
@@ -1041,26 +1041,26 @@ export default function PrdView() {
                             onClick={() =>
                               handleUpdateRequirementStatus(selectedRequirement.id, 'REVIEW_REQUIRED')
                             }
-                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium flex items-center space-x-1"
+                            className="px-3 py-1.5 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-semibold flex items-center space-x-1"
                           >
-                            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                            <AlertTriangle className="w-3.5 h-3.5" />
                             <span>Request Review</span>
                           </button>
                         )}
                       </div>
                     </div>
 
-                    <h2 className="text-xl font-medium text-white">{selectedRequirement.title}</h2>
-                    <p className="text-sm text-[#A3A9B8] leading-relaxed font-sans">
+                    <h2 className="text-xl font-bold text-[#111827]">{selectedRequirement.title}</h2>
+                    <p className="text-sm text-[#4B5563] leading-relaxed font-sans">
                       {selectedRequirement.description}
                     </p>
                   </div>
 
                   {/* Acceptance Criteria Checklist */}
-                  <div className="p-5 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-[rgba(238,240,245,0.08)]">
-                      <span className="text-xs font-medium text-[#A3A9B8] uppercase  flex items-center space-x-1.5">
-                        <CheckSquare className="w-4 h-4 text-[#A3A9B8]" />
+                  <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
+                      <span className="text-xs font-semibold text-[#4B5563] uppercase flex items-center space-x-1.5">
+                        <CheckSquare className="w-4 h-4 text-[#6C5CE7]" />
                         <span>Acceptance Criteria</span>
                       </span>
                       <span className="text-xs text-[#7A8296] font-mono">

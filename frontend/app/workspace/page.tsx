@@ -49,8 +49,8 @@ export default function WorkspacePage() {
   }, [activeBand?.id]);
 
   // Column Resizing States for Band Workspace
-  const [leftExplorerWidth, setLeftExplorerWidth] = useState(260);
-  const [rightPanelWidth, setRightPanelWidth] = useState(260);
+  const [leftExplorerWidth, setLeftExplorerWidth] = useState(228);
+  const [rightPanelWidth, setRightPanelWidth] = useState(256);
   const isDraggingLeftRef = useRef(false);
   const isDraggingRightRef = useRef(false);
   const dragStartXRef = useRef(0);
@@ -125,12 +125,14 @@ export default function WorkspacePage() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[#000000] flex flex-col items-center justify-center space-y-4 select-none">
-        <div className="flex items-center space-x-0.5">
-          <span className="font-inconsolata font-black text-3xl tracking-tighter text-white">WE</span>
-          <span className="w-2 h-2 rounded-full bg-[#C4B5FD] shadow-[0_0_8px_#C4B5FD] mt-1" />
+      <div className="h-screen w-screen bg-[#F5F6FA] flex flex-col items-center justify-center space-y-4 select-none">
+        <div className="flex items-center space-x-2">
+          <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7C6FF6] to-[#5B4BDF] flex items-center justify-center text-white font-bold text-sm shadow-sm">
+            ✦
+          </span>
+          <span className="font-semibold text-2xl tracking-tight text-[#111827]">WEday</span>
         </div>
-        <div className="w-5 h-5 rounded-full border-2 border-zinc-800 border-t-zinc-300 animate-spin" />
+        <div className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] border-t-[#6C5CE7] animate-spin" />
       </div>
     );
   }
@@ -138,17 +140,19 @@ export default function WorkspacePage() {
   // Not logged in: prompt login
   if (!user) {
     return (
-      <div className="h-screen w-screen bg-[#000000] flex flex-col items-center justify-center p-4">
-        <div className="p-8 rounded-2xl bg-[#0c0c0c] border border-zinc-800 text-center max-w-sm w-full space-y-4 shadow-2xl">
-          <div className="flex items-center justify-center space-x-1 mx-auto">
-            <span className="font-inconsolata font-black text-3xl tracking-tighter text-white">WE</span>
-            <span className="w-2 h-2 rounded-full bg-[#C4B5FD] shadow-[0_0_8px_#C4B5FD] mt-1" />
+      <div className="h-screen w-screen bg-[#F5F6FA] flex flex-col items-center justify-center p-4">
+        <div className="p-8 rounded-2xl bg-white border border-[#E5E7EB] text-center max-w-sm w-full space-y-4 shadow-xl">
+          <div className="flex items-center justify-center space-x-2 mx-auto">
+            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7C6FF6] to-[#5B4BDF] flex items-center justify-center text-white font-bold text-sm shadow-sm">
+              ✦
+            </span>
+            <span className="font-semibold text-2xl tracking-tight text-[#111827]">WEday</span>
           </div>
-          <h2 className="text-xl font-bold text-white tracking-tight">Welcome to WEday</h2>
-          <p className="text-sm text-zinc-400">Authentication required to access the collaborative workspace.</p>
+          <h2 className="text-xl font-bold text-[#111827] tracking-tight">Welcome to WEday</h2>
+          <p className="text-sm text-[#6B7280]">Authentication required to access the collaborative workspace.</p>
           <a
             href="/"
-            className="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-bold text-white transition-colors"
+            className="block w-full py-2.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-sm font-semibold text-white transition-all shadow-sm"
           >
             Go to Landing Page
           </a>
@@ -211,7 +215,7 @@ export default function WorkspacePage() {
               <>
                 <div
                   onMouseDown={startRightResize}
-                  className="w-1 bg-[rgba(238,240,245,0.06)] hover:bg-[#3B82F6]/60 cursor-col-resize active:bg-[#3B82F6] transition-colors duration-150 shrink-0 z-10"
+                  className="w-1 bg-[#E5E7EB] hover:bg-[#6C5CE7]/60 cursor-col-resize active:bg-[#6C5CE7] transition-colors duration-150 shrink-0 z-10"
                   title="Drag to resize crew panel"
                 />
                 <CrewPanel width={rightPanelWidth} />

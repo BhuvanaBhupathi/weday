@@ -463,24 +463,24 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
 
       {/* Delete Project Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
+        <div className="fixed inset-0 z-50 bg-[#111827]/40 backdrop-blur-sm flex items-center justify-center p-4 select-none">
+          <div className="bg-white border border-[#E5E7EB] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-fade-in">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/25 flex items-center justify-center text-[#E5484D] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626] shrink-0">
                 <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-medium text-[#EEF0F5]">Delete project</h3>
-                <p className="text-xs text-[#7A8296]">This action cannot be undone.</p>
+                <h3 className="text-base font-semibold text-[#111827]">Delete project</h3>
+                <p className="text-xs text-[#6B7280]">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="text-sm text-[#A3A9B8] leading-relaxed">
-              Delete <strong className="text-[#EEF0F5] font-medium">{activeBand?.name}</strong> and all associated PRDs, canvases, tasks, and discussions?
+            <p className="text-sm text-[#4B5563] leading-relaxed">
+              Delete <strong className="text-[#111827] font-semibold">{activeBand?.name}</strong> and all associated PRDs, canvases, tasks, and discussions?
             </p>
 
             {deleteError && (
-              <div className="p-3 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-xs text-[#E5484D]">
+              <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#DC2626]">
                 {deleteError}
               </div>
             )}
@@ -493,7 +493,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                   setDeleteError(null);
                 }}
                 disabled={isDeleting}
-                className="h-9 px-3.5 rounded-lg text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] border border-[rgba(238,240,245,0.1)] hover:bg-[#1A1E28] transition-colors duration-150"
+                className="h-9 px-3.5 rounded-full text-xs font-medium text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] hover:bg-[#F3F4F6] transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -501,7 +501,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 type="button"
                 onClick={handleDeleteBand}
                 disabled={isDeleting}
-                className="h-9 px-4 rounded-lg bg-[#E5484D] hover:bg-[#DC2626] text-white text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 disabled:opacity-50"
+                className="h-9 px-4 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 disabled:opacity-50"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>{isDeleting ? 'Deleting...' : 'Delete project'}</span>

@@ -411,48 +411,48 @@ export default function TraceabilityView() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D14] overflow-y-auto p-6 space-y-6 select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] overflow-y-auto p-6 space-y-6 select-none">
       {/* Header Banner */}
-      <div className="p-5 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2 text-xs font-mono uppercase  text-[#A3A9B8] mb-1">
-            <GitBranch className="w-4 h-4 text-[#A3A9B8]" />
+          <div className="flex items-center space-x-2 text-xs font-mono uppercase text-[#6C5CE7] mb-1">
+            <GitBranch className="w-4 h-4 text-[#6C5CE7]" />
             <span>Project Memory & Git Traceability</span>
           </div>
-          <h2 className="text-xl font-medium text-white">Codebase, Roadmap & Traceability Chain</h2>
-          <p className="text-sm text-[#A3A9B8] mt-1 max-w-xl">
-            Direct GitHub synchronization for codebase browsing, commit history, branch tracking, pull request audits, and implementation roadmap. Zero external apps or installations required.
+          <h2 className="text-xl font-bold text-[#111827]">Traceability Center</h2>
+          <p className="text-sm text-[#6B7280] mt-1 max-w-xl">
+            Track requirement to delivery across codebase browsing, commit history, branch tracking, pull request audits, and test verification.
           </p>
         </div>
 
         {/* GitHub Connection Status */}
         <div className="flex items-center space-x-2.5">
           {repo ? (
-            <div className="flex items-center space-x-3 bg-[#1A1E28] px-3.5 py-2 rounded-lg border border-[rgba(238,240,245,0.12)]">
+            <div className="flex items-center space-x-3 bg-[#F8F9FC] px-3.5 py-2 rounded-full border border-[#E5E7EB]">
               <div className="flex items-center space-x-2">
-                <GithubIcon className="w-4 h-4 text-white" />
+                <GithubIcon className="w-4 h-4 text-[#111827]" />
                 <a
                   href={repo.htmlUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium text-sm text-white hover:underline flex items-center space-x-1"
+                  className="font-semibold text-sm text-[#111827] hover:text-[#5B4BDF] hover:underline flex items-center space-x-1"
                 >
                   <span>{repo.fullName}</span>
-                  <ExternalLink className="w-3 h-3 text-[#A3A9B8]" />
+                  <ExternalLink className="w-3 h-3 text-[#6B7280]" />
                 </a>
               </div>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="Live Webhook Active" />
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]" title="Live Webhook Active" />
               <button
                 onClick={loadGithubData}
                 disabled={isLoadingGithub}
-                className="p-1 rounded text-[#A3A9B8] hover:text-white transition-colors"
+                className="p-1 rounded-full text-[#6B7280] hover:text-[#111827] transition-colors"
                 title="Refresh GitHub Data"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingGithub ? 'animate-spin' : ''}`} />
               </button>
               <button
                 onClick={openConnectModal}
-                className="px-2 py-1 rounded text-xs text-[#A3A9B8] hover:text-white bg-[#1A1E28] hover:bg-[#232836] border border-[rgba(238,240,245,0.12)] transition-colors flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-full text-xs text-[#4B5563] hover:text-[#111827] bg-white hover:bg-[#F3F4F6] border border-[#E5E7EB] transition-colors flex items-center space-x-1"
                 title="Switch or manage connected GitHub repository"
               >
                 <Pencil className="w-3 h-3" />
@@ -462,7 +462,7 @@ export default function TraceabilityView() {
           ) : (
             <button
               onClick={openConnectModal}
-              className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium flex items-center space-x-2 transition-colors border border-zinc-700"
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white text-xs font-semibold flex items-center space-x-2 transition-all shadow-sm shadow-[#6C5CE7]/25"
             >
               <GithubIcon className="w-4 h-4" />
               <span>Connect GitHub Repository</span>
@@ -481,56 +481,56 @@ export default function TraceabilityView() {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => setSubTab('chain')}
-            className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
               subTab === 'chain'
-                ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
+                ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]'
             }`}
           >
             Traceability chain
           </button>
           <button
             onClick={() => setSubTab('plan')}
-            className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+            className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
               subTab === 'plan'
-                ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
+                ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]'
             }`}
           >
-            <CheckSquare className="w-3.5 h-3.5 text-[#7A8296]" />
+            <CheckSquare className="w-3.5 h-3.5" />
             <span>Implementation plan and roadmap</span>
           </button>
           <button
             onClick={() => setSubTab('commits')}
-            className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
+            className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
               subTab === 'commits'
-                ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
+                ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]'
             }`}
           >
-            <GitCommit className="w-3.5 h-3.5 text-[#7A8296]" />
+            <GitCommit className="w-3.5 h-3.5" />
             <span>Commits ({commits.length})</span>
           </button>
           <button
             onClick={() => setSubTab('branches')}
-            className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
+            className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
               subTab === 'branches'
-                ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
+                ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]'
             }`}
           >
-            <GitBranch className="w-3.5 h-3.5 text-[#7A8296]" />
+            <GitBranch className="w-3.5 h-3.5" />
             <span>Branches ({branches.length})</span>
           </button>
           <button
             onClick={() => setSubTab('pulls')}
-            className={`h-7 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
+            className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 tabular-nums ${
               subTab === 'pulls'
-                ? 'bg-[#1A1E28] text-[#EEF0F5]'
-                : 'text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1A1E28]/60'
+                ? 'bg-[#EEF2FF] text-[#5B4BDF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]'
             }`}
           >
-            <GitPullRequest className="w-3.5 h-3.5 text-[#7A8296]" />
+            <GitPullRequest className="w-3.5 h-3.5" />
             <span>Pull requests ({pulls.length})</span>
           </button>
         </div>
@@ -591,34 +591,34 @@ export default function TraceabilityView() {
         return (
         <div className="space-y-6">
           {/* 7-Stage Traceability Pipeline */}
-          <div className="p-6 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-white">Traceability Center</h3>
-                <p className="text-xs text-[#94A3B8]">Track requirement to delivery across 7 engineering gates</p>
+                <h3 className="text-sm font-semibold text-[#111827]">Traceability Pipeline</h3>
+                <p className="text-xs text-[#6B7280]">Track requirement to delivery across 7 engineering gates</p>
               </div>
-              <span className="text-xs font-mono text-[#A78BFA]">
+              <span className="text-xs font-mono text-[#5B4BDF] bg-[#EEF2FF] px-2.5 py-1 rounded-full">
                 {summary?.repository?.fullName || 'Connect repository to sync commits & CI'}
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#080912] border border-[rgba(255,255,255,0.06)] overflow-x-auto gap-2">
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F8F9FC] border border-[#E5E7EB] overflow-x-auto gap-2">
               {stages.map((st, idx) => (
                 <React.Fragment key={st.label}>
-                  <div className="flex flex-col items-center p-3 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.18)] w-32 text-center shrink-0">
-                    <div className="relative w-9 h-9 rounded-xl bg-[#171B2C] flex items-center justify-center mb-2 border border-[rgba(255,255,255,0.08)]">
+                  <div className="flex flex-col items-center p-3 rounded-xl bg-white border border-[#E5E7EB] shadow-xs w-32 text-center shrink-0">
+                    <div className="relative w-9 h-9 rounded-xl bg-[#F3F4F6] flex items-center justify-center mb-2 border border-[#E5E7EB]">
                       {st.icon}
                       {st.active && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] border-2 border-[#10121E] absolute -top-1 -right-1" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] border-2 border-white absolute -top-1 -right-1" />
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-white">{st.label}</span>
-                    <span className="text-[11px] text-[#94A3B8] mt-0.5 font-mono truncate max-w-full">
+                    <span className="text-xs font-semibold text-[#111827]">{st.label}</span>
+                    <span className="text-[11px] text-[#6B7280] mt-0.5 font-mono truncate max-w-full">
                       {st.sub}
                     </span>
                   </div>
                   {idx < stages.length - 1 && (
-                    <ArrowRight className="w-4 h-4 text-[#64748B] shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[#9CA3AF] shrink-0" />
                   )}
                 </React.Fragment>
               ))}
@@ -627,56 +627,56 @@ export default function TraceabilityView() {
 
           {/* Dual Coverage Overview Cards matching Screen 7 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-3">
+            <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-[#94A3B8]">Coverage Overview</span>
-                <span className="text-xs font-mono text-[#A78BFA] tabular-nums">
+                <span className="text-xs font-medium text-[#6B7280]">Coverage Overview</span>
+                <span className="text-xs font-mono text-[#5B4BDF] tabular-nums">
                   {covStats?.implementedUntestedCount ?? 0} implemented untested
                 </span>
               </div>
-              <p className="text-3xl font-semibold text-white tabular-nums">{covPct}%</p>
-              <div className="w-full h-2.5 rounded-full bg-[#080912] overflow-hidden border border-[rgba(255,255,255,0.06)]">
+              <p className="text-3xl font-bold text-[#111827] tabular-nums">{covPct}%</p>
+              <div className="w-full h-2.5 rounded-full bg-[#F3F4F6] overflow-hidden border border-[#E5E7EB]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#22D3EE]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF]"
                   style={{ width: `${covPct}%` }}
                 />
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between">
-              <span className="text-xs text-[#94A3B8]">Requirements Tracked</span>
+            <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm flex flex-col justify-between">
+              <span className="text-xs font-medium text-[#6B7280]">Requirements Tracked</span>
               <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-3xl font-semibold text-white tabular-nums">
+                <span className="text-3xl font-bold text-[#111827] tabular-nums">
                   {verifiedReqs} / {totalReqs}
                 </span>
-                <span className="text-xs font-mono text-[#22C55E]">verified with code + passing tests</span>
+                <span className="text-xs font-medium text-[#16A34A]">verified with code + passing tests</span>
               </div>
-              <p className="text-xs text-[#64748B] font-mono mt-2">
+              <p className="text-xs text-[#6B7280] font-mono mt-2">
                 {covStats?.inProgressCount ?? 0} in progress · {covStats?.unlinkedCount ?? 0} unlinked
               </p>
             </div>
           </div>
 
           {/* Requirement-to-Code Traceability Matrix */}
-          <div className="p-5 rounded-2xl bg-[#07080D] border border-[rgba(238,240,245,0.08)]">
+          <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-xs font-medium uppercase text-[#A3A9B8]">
+                <h3 className="text-xs font-semibold uppercase text-[#4B5563]">
                   Requirement Traceability Matrix (Evidence-Verified)
                 </h3>
-                <p className="text-xs text-[#7A8296] mt-0.5">
+                <p className="text-xs text-[#6B7280] mt-0.5">
                   Tracks PRD Requirements -&gt; Architecture -&gt; Tasks -&gt; Code/Commits/PRs -&gt; Passing Tests. Requirements are only marked Verified when implementation and passing test evidence both exist.
                 </p>
               </div>
               {summary?.coverageStats && (
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                  <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
                     Verified: {summary.coverageStats.verifiedCount}/{summary.coverageStats.totalRequirements}
                   </span>
-                  <span className="px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <span className="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
                     Untested: {summary.coverageStats.implementedUntestedCount}
                   </span>
-                  <span className="px-2.5 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.1)]">
+                  <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]">
                     Unlinked: {summary.coverageStats.unlinkedCount}
                   </span>
                 </div>
@@ -688,47 +688,47 @@ export default function TraceabilityView() {
                 {summary.requirementMatrix.map((req: any) => {
                   const statusBadge =
                     req.evidenceStatus === 'VERIFIED'
-                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                      ? 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]'
                       : req.evidenceStatus === 'IMPLEMENTED_UNTESTED'
-                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                      ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
                       : req.evidenceStatus === 'IN_PROGRESS'
-                      ? 'bg-violet-500/15 text-violet-300 border-violet-500/30'
-                      : 'bg-rose-500/10 text-rose-400 border-rose-500/25';
+                      ? 'bg-[#EEF2FF] text-[#5B4BDF] border-[#C7D2FE]'
+                      : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
 
                   return (
                     <div
                       key={req.id}
-                      className="p-3.5 rounded-xl bg-[#11141C] border border-[rgba(238,240,245,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                      className="p-3.5 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-mono text-[#7A8296]">{req.identifier}</span>
-                          <span className="text-sm font-medium text-[#EEF0F5] truncate">{req.title}</span>
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-mono border ${statusBadge}`}>
+                          <span className="text-xs font-mono text-[#6B7280]">{req.identifier}</span>
+                          <span className="text-sm font-semibold text-[#111827] truncate">{req.title}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusBadge}`}>
                             {req.evidenceStatus.replace(/_/g, ' ')}
                           </span>
                         </div>
                         {Array.isArray(req.missingEvidence) && req.missingEvidence.length > 0 && (
-                          <div className="text-[11px] text-[#7A8296] font-mono mt-1">
+                          <div className="text-[11px] text-[#6B7280] font-mono mt-1">
                             Missing evidence: {req.missingEvidence.join(', ')}
                           </div>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono shrink-0 text-[#A3A9B8]">
-                        <span className="px-2 py-1 rounded bg-[#1A1E28] border border-[rgba(238,240,245,0.08)]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono shrink-0 text-[#4B5563]">
+                        <span className="px-2 py-1 rounded-lg bg-white border border-[#E5E7EB]">
                           Tasks {req.completedTasksCount}/{req.linkedTasksCount}
                         </span>
-                        <span className="px-2 py-1 rounded bg-[#1A1E28] border border-[rgba(238,240,245,0.08)]">
+                        <span className="px-2 py-1 rounded-lg bg-white border border-[#E5E7EB]">
                           Commits {req.linkedCommitsCount}
                         </span>
-                        <span className="px-2 py-1 rounded bg-[#1A1E28] border border-[rgba(238,240,245,0.08)]">
+                        <span className="px-2 py-1 rounded-lg bg-white border border-[#E5E7EB]">
                           PRs {req.linkedPrsCount}
                         </span>
                         <span
-                          className={`px-2 py-1 rounded border ${
+                          className={`px-2 py-1 rounded-lg border ${
                             req.hasPassingTestEvidence
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                              : 'bg-[#1A1E28] text-[#7A8296] border-[rgba(238,240,245,0.08)]'
+                              ? 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]'
+                              : 'bg-white text-[#6B7280] border-[#E5E7EB]'
                           }`}
                         >
                           {req.hasPassingTestEvidence ? 'Tests Verified' : 'No Test Proof'}
@@ -739,15 +739,15 @@ export default function TraceabilityView() {
                 })}
               </div>
             ) : (
-              <div className="text-center py-6 text-[#7A8296] text-sm">
+              <div className="text-center py-6 text-[#6B7280] text-sm">
                 Add PRD Requirements and reference requirement IDs (e.g. FR-001) in Tasks, Commits, or PRs to populate live traceability coverage.
               </div>
             )}
           </div>
 
           {/* Active Links */}
-          <div className="p-5 rounded-2xl bg-[#07080D] border border-[rgba(238,240,245,0.08)]">
-            <h3 className="text-xs font-medium uppercase  text-[#A3A9B8] mb-3">
+          <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-sm">
+            <h3 className="text-xs font-semibold uppercase text-[#4B5563] mb-3">
               Active Traceability Links
             </h3>
 
@@ -755,22 +755,22 @@ export default function TraceabilityView() {
               {relationships.map((rel) => (
                 <div
                   key={rel.id}
-                  className="p-3 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.08)] flex items-center justify-between text-sm text-[#A3A9B8]"
+                  className="p-3 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex items-center justify-between text-sm text-[#4B5563]"
                 >
                   <div className="flex items-center space-x-3">
-                    <span className="flex items-center space-x-1 font-mono text-[#EEF0F5] font-medium">
+                    <span className="flex items-center space-x-1 font-mono text-[#111827] font-medium">
                       {artifactIcons[rel.fromType]}
                       <span>{rel.fromType}</span>
                     </span>
-                    <span className="text-[#7A8296]">→</span>
-                    <span className="font-mono text-emerald-400 font-semibold">{rel.relationshipType}</span>
-                    <span className="text-[#7A8296]">→</span>
-                    <span className="flex items-center space-x-1 font-mono text-[#EEF0F5] font-medium">
+                    <span className="text-[#9CA3AF]">→</span>
+                    <span className="font-mono text-[#16A34A] font-semibold">{rel.relationshipType}</span>
+                    <span className="text-[#9CA3AF]">→</span>
+                    <span className="flex items-center space-x-1 font-mono text-[#111827] font-medium">
                       {artifactIcons[rel.toType]}
                       <span>{rel.toType}</span>
                     </span>
                   </div>
-                  <span className="text-xs text-[#7A8296] font-mono">
+                  <span className="text-xs text-[#6B7280] font-mono">
                     {new Date(rel.createdAt).toLocaleDateString()}
                   </span>
                 </div>

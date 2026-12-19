@@ -299,29 +299,29 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
   return (
     <aside
       style={{ width: width ? `${width}px` : undefined }}
-      className="w-64 bg-[#0B0D18] border-r border-[rgba(139,92,246,0.14)] flex flex-col shrink-0 select-none overflow-hidden"
+      className="w-64 bg-white border-r border-[#E5E7EB] flex flex-col shrink-0 select-none overflow-hidden"
     >
       {/* WEday Brand & Active Band Header */}
-      <div className="h-14 border-b border-[rgba(139,92,246,0.14)] px-4 flex items-center justify-between bg-[#0B0D18] shrink-0">
+      <div className="h-14 border-b border-[#E5E7EB] px-4 flex items-center justify-between bg-white shrink-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm shadow-violet-500/25">
-            W
+          <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#7C6FF6] to-[#5B4BDF] flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm shadow-[#6C5CE7]/25">
+            ✦
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-xs text-[#F8FAFC] truncate">
+            <h2 className="font-semibold text-xs text-[#111827] truncate">
               {activeBand?.name || 'WEday'}
             </h2>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[11px] text-[#64748B] font-mono tabular-nums">
+              <span className="text-[11px] text-[#6B7280] font-mono tabular-nums">
                 {activeBand?.joinCode}
               </span>
               <button
                 onClick={copyJoinCode}
-                className="text-[#64748B] hover:text-[#F8FAFC] transition-colors p-0.5"
+                className="text-[#6B7280] hover:text-[#111827] transition-colors p-0.5"
                 title="Copy invite code"
               >
                 {copiedCode ? (
-                  <Check className="w-3 h-3 text-[#22C55E]" strokeWidth={1.5} />
+                  <Check className="w-3 h-3 text-[#16A34A]" strokeWidth={1.5} />
                 ) : (
                   <Copy className="w-3 h-3" strokeWidth={1.5} />
                 )}
@@ -333,7 +333,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
         {!isProtectedBand && activeBand && (
           <button
             onClick={() => setIsDeleteModalOpen(true)}
-            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#171B2C] transition-colors ml-2 shrink-0"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors ml-2 shrink-0"
             title="Delete project"
           >
             <Trash2 className="w-4 h-4" strokeWidth={1.5} />
@@ -344,16 +344,16 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
       {/* Scrollable Navigation + Repository Tree */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
         <div>
-          <p className="px-2 pb-2 text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+          <p className="px-2 pb-2 text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
             Workspace
           </p>
           <div className="space-y-1">
             <button
               onClick={() => setIsHomeView(true)}
-              className="w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs text-[#94A3B8] hover:text-white hover:bg-[#10121E] transition-colors"
+              className="w-full h-8 px-2.5 rounded-xl flex items-center gap-2.5 text-xs text-[#4B5565] hover:text-[#111827] hover:bg-[#F5F6FA] transition-colors"
             >
               <span className="w-4 flex items-center justify-center shrink-0">
-                <Folder className="w-4 h-4 text-[#64748B]" strokeWidth={1.5} />
+                <Folder className="w-4 h-4 text-[#6B7280]" strokeWidth={1.5} />
               </span>
               <span className="truncate">Projects</span>
             </button>
@@ -363,14 +363,14 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full h-8 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors border ${
+                  className={`w-full h-8 px-2.5 rounded-xl flex items-center gap-2.5 text-xs transition-colors border ${
                     isActive
-                      ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/35 text-white font-medium'
-                      : 'border-transparent text-[#94A3B8] hover:text-white hover:bg-[#10121E]'
+                      ? 'bg-[#EEF2FF] border-[#C7D2FE] text-[#5B4BDF] font-semibold'
+                      : 'border-transparent text-[#4B5565] hover:text-[#111827] hover:bg-[#F5F6FA]'
                   }`}
                 >
                   <span className="w-4 flex items-center justify-center shrink-0">
-                    {item.icon(`w-4 h-4 ${isActive ? 'text-[#A78BFA]' : 'text-[#64748B]'}`)}
+                    {item.icon(`w-4 h-4 ${isActive ? 'text-[#5B4BDF]' : 'text-[#6B7280]'}`)}
                   </span>
                   <span className="truncate">{item.label}</span>
                 </button>
@@ -379,19 +379,19 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
           </div>
         </div>
 
-        {/* Repository Explorer Section (24px separation from section above) */}
-        <div className="mt-6 pt-4 border-t border-[rgba(238,240,245,0.08)]">
+        {/* Repository Explorer Section */}
+        <div className="mt-6 pt-4 border-t border-[#E5E7EB]">
           <div className="flex items-center justify-between px-2 pb-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium text-[#7A8296]">Repository files</span>
+              <span className="text-xs font-medium text-[#6B7280]">Repository files</span>
               {isLoadingTree && (
-                <RefreshCw className="w-3.5 h-3.5 text-[#7A8296] animate-spin" strokeWidth={1.5} />
+                <RefreshCw className="w-3.5 h-3.5 text-[#6B7280] animate-spin" strokeWidth={1.5} />
               )}
             </div>
             {connectedRepo ? (
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-xs font-mono text-[#4CC38A] hover:underline truncate max-w-[110px]"
+                className="text-xs font-mono text-[#16A34A] hover:underline truncate max-w-[110px]"
                 title={connectedRepo.fullName}
               >
                 {connectedRepo.name || connectedRepo.fullName}
@@ -399,7 +399,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
             ) : (
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-xs text-[#3B82F6] hover:underline"
+                className="text-xs text-[#5B4BDF] hover:underline font-medium"
               >
                 Connect
               </button>
@@ -408,16 +408,16 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
 
           {connectedRepo && branches.length > 0 && (
             <div className="px-1 pb-2">
-              <div className="flex items-center justify-between gap-1.5 bg-[#11141C] border border-[rgba(238,240,245,0.08)] rounded-lg px-2.5 h-8 text-xs text-[#EEF0F5]">
+              <div className="flex items-center justify-between gap-1.5 bg-[#F5F6FA] border border-[#E5E7EB] rounded-lg px-2.5 h-8 text-xs text-[#111827]">
                 <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  <GitBranch className="w-3.5 h-3.5 text-[#7A8296] shrink-0" strokeWidth={1.5} />
+                  <GitBranch className="w-3.5 h-3.5 text-[#6B7280] shrink-0" strokeWidth={1.5} />
                   <select
                     value={selectedBranch}
                     onChange={(e) => handleBranchChange(e.target.value)}
-                    className="bg-transparent text-xs text-[#EEF0F5] outline-none w-full cursor-pointer truncate font-mono"
+                    className="bg-transparent text-xs text-[#111827] outline-none w-full cursor-pointer truncate font-mono"
                   >
                     {branches.map((b) => (
-                      <option key={b.name} value={b.name} className="bg-[#11141C] text-[#EEF0F5]">
+                      <option key={b.name} value={b.name} className="bg-white text-[#111827]">
                         {b.name}
                       </option>
                     ))}
@@ -425,7 +425,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 </div>
                 <button
                   onClick={() => fetchTree()}
-                  className="text-[#7A8296] hover:text-[#EEF0F5] p-0.5 transition-colors duration-150"
+                  className="text-[#6B7280] hover:text-[#111827] p-0.5 transition-colors"
                   title="Refresh repository files"
                 >
                   <RefreshCw
@@ -441,8 +441,8 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
             {connectedRepo && gitTree.length > 0 ? (
               renderTree(gitTree)
             ) : (
-              <div className="px-2 py-4 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.06)] space-y-2">
-                <p className="text-xs text-[#A3A9B8]">
+              <div className="px-3 py-3 rounded-xl bg-[#F5F6FA] border border-[#E5E7EB] space-y-1.5">
+                <p className="text-xs text-[#6B7280]">
                   {connectedRepo
                     ? 'No files loaded for this branch'
                     : 'No repository linked to this project'}
@@ -450,7 +450,7 @@ export default function IdeFileTree({ width }: IdeFileTreeProps) {
                 {!connectedRepo && (
                   <button
                     onClick={() => setActiveTab('traceability')}
-                    className="text-xs font-medium text-[#3B82F6] hover:underline"
+                    className="text-xs font-medium text-[#5B4BDF] hover:underline"
                   >
                     Link a GitHub repository
                   </button>

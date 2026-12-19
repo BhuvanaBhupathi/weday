@@ -41,7 +41,6 @@ export default function OverviewView() {
   const [concerns, setConcerns] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
 
-  // + New Project modal state
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -110,7 +109,6 @@ export default function OverviewView() {
   const recentCommits = intel?.recentCommits || [];
   const testRuns = intel?.testingAnalytics?.runs || [];
 
-  // Weekly 7-day real activity histogram (Mon..Sun of current window)
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayCounts = [0, 0, 0, 0, 0, 0, 0];
   const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -119,14 +117,14 @@ export default function OverviewView() {
     if (!dt) return;
     const ms = new Date(dt).getTime();
     if (ms >= weekCutoff) {
-      const jsDay = new Date(ms).getDay(); // 0=Sun..6=Sat
+      const jsDay = new Date(ms).getDay();
       const monIdx = jsDay === 0 ? 6 : jsDay - 1;
       dayCounts[monIdx] += 1;
     }
   });
   const maxDayCount = Math.max(1, ...dayCounts);
+  const peakDayIdx = dayCounts.indexOf(Math.max(...dayCounts));
 
-  // Build real timeline items if activity log is sparse
   const timelineItems =
     activities.length > 0
       ? activities.slice(0, 4).map((a: any) => ({
@@ -160,15 +158,15 @@ export default function OverviewView() {
     healthPct != null ? miniCirc - (Math.min(100, Math.max(0, healthPct)) / 100) * miniCirc : miniCirc;
 
   return (
-    <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-[#080912] text-[#F8FAFC] select-none">
+    <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-[#F5F6FA] text-[#111827] select-none">
       <div className="max-w-[1440px] mx-auto space-y-6">
-        {/* Top Greeting & Actions */}
+        {/* Top Greeting Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#111827]">
               {getGreeting()}, {user?.displayName || user?.username || 'Engineer'}
             </h1>
-            <p className="text-xs md:text-sm text-[#94A3B8]">
+            <p className="text-xs md:text-sm text-[#6B7280]">
               {activeBand?.name} · {intel?.repo?.fullName || 'No repository linked'} · PRD v
               {summary?.prd?.latestVersion ?? '1'}
             </p>
@@ -182,10 +180,10 @@ export default function OverviewView() {
                   const found = bands.find((b) => b.id === e.target.value);
                   if (found) setActiveBand(found);
                 }}
-                className="h-9 px-3 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.2)] text-xs text-[#F8FAFC] outline-none focus:border-[#8B5CF6]"
+                className="h-9 px-3 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] outline-none focus:border-[#6C5CE7]"
               >
                 {bands.map((b) => (
-                  <option key={b.id} value={b.id} className="bg-[#10121E]">
+                  <option key={b.id} value={b.id}>
                     {b.name}
                   </option>
                 ))}
@@ -193,7 +191,7 @@ export default function OverviewView() {
             )}
             <button
               onClick={() => setIsNewModalOpen(true)}
-              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-violet-900/40 transition-all"
+              className="h-9 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#6C5CE7]/25 transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Project</span>
@@ -201,84 +199,84 @@ export default function OverviewView() {
           </div>
         </div>
 
-        {/* 5 KPI Cards Row matching Reference Screen 2 */}
+        {/* 5 Crisp White KPI Cards matching Template Screen 2 */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-          <div className="p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center text-[#A78BFA]">
+              <span className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#5B4BDF] flex items-center justify-center">
                 <FolderKanban className="w-4 h-4" />
               </span>
-              <span className="text-xs text-[#94A3B8]">Total Projects</span>
+              <span className="text-xs font-medium text-[#6B7280]">Total Projects</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-white">{bands.length}</p>
-              <p className="text-[11px] font-mono text-[#64748B] mt-0.5">Active workspaces</p>
+              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{bands.length}</p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">Active workspaces</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center text-[#60A5FA]">
+              <span className="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
                 <CheckSquare className="w-4 h-4" />
               </span>
-              <span className="text-xs text-[#94A3B8]">Active Tasks</span>
+              <span className="text-xs font-medium text-[#6B7280]">Active Tasks</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-white">{activeCount}</p>
-              <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
+              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{activeCount}</p>
+              <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
                 {widgets.aiRecommendedPending ?? 0} awaiting approval
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/30 flex items-center justify-center text-[#22C55E]">
+              <span className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
-              <span className="text-xs text-[#94A3B8]">Completed Tasks</span>
+              <span className="text-xs font-medium text-[#6B7280]">Completed Tasks</span>
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-white">{completedCount}</p>
-              <p className="text-[11px] font-mono text-[#22C55E] mt-0.5">
+              <p className="text-2xl font-semibold tabular-nums text-[#111827]">{completedCount}</p>
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">
                 {tasks.length} total tracked
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B]">
+              <span className="w-9 h-9 rounded-xl bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </span>
-              <span className="text-xs text-[#94A3B8]">Failed Tests</span>
+              <span className="text-xs font-medium text-[#6B7280]">Failed Tests</span>
             </div>
             <div>
               <p
                 className={`text-2xl font-semibold tabular-nums ${
-                  failedTestsCount > 0 ? 'text-[#EF4444]' : 'text-white'
+                  failedTestsCount > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
                 }`}
               >
                 {failedTestsCount}
               </p>
-              <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
+              <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
                 Across {testRuns.length} CI runs
               </p>
             </div>
           </div>
 
-          <div className="col-span-2 md:col-span-1 p-4 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex items-center justify-between gap-3">
+          <div className="col-span-2 md:col-span-1 p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs text-[#94A3B8]">Project Health</p>
-              <p className="text-2xl font-semibold tabular-nums text-white mt-1.5">
+              <p className="text-xs font-medium text-[#6B7280]">Project Health</p>
+              <p className="text-2xl font-semibold tabular-nums text-[#111827] mt-1.5">
                 {healthPct != null ? `${healthPct}%` : '--'}
               </p>
-              <p className="text-[11px] font-mono text-[#22C55E] mt-0.5">
+              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5">
                 {openRisks.length} open risks
               </p>
             </div>
             <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90 shrink-0">
-              <circle cx="28" cy="28" r={miniRadius} fill="none" stroke="#1E2235" strokeWidth="5" />
+              <circle cx="28" cy="28" r={miniRadius} fill="none" stroke="#E5E7EB" strokeWidth="5" />
               <circle
                 cx="28"
                 cy="28"
@@ -294,16 +292,13 @@ export default function OverviewView() {
           </div>
         </div>
 
-        {/* Lower 3-Panel Row: Project Progress Donut | Recent Activity | Weekly Overview */}
+        {/* Lower 3 White Cards: Project Progress | Recent Activity | Weekly Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* 1. Project Progress Donut */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between min-h-[260px]">
+          {/* 1. Project Progress */}
+          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Project Progress</h2>
-              <button
-                onClick={() => setActiveTab('tasks')}
-                className="text-xs text-[#A78BFA] hover:underline"
-              >
+              <h2 className="text-sm font-semibold text-[#111827]">Project Progress</h2>
+              <button onClick={() => setActiveTab('tasks')} className="text-xs text-[#5B4BDF] hover:underline font-medium">
                 Task Board
               </button>
             </div>
@@ -312,34 +307,34 @@ export default function OverviewView() {
               <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 112 112" className="w-28 h-28 -rotate-90">
                   <defs>
-                    <linearGradient id="wedayDonutGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#8B5CF6" />
-                      <stop offset="100%" stopColor="#22D3EE" />
+                    <linearGradient id="wedayLightDonut" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#6C5CE7" />
+                      <stop offset="100%" stopColor="#38BDF8" />
                     </linearGradient>
                   </defs>
-                  <circle cx="56" cy="56" r={ringRadius} fill="none" stroke="#1A1E30" strokeWidth="10" />
+                  <circle cx="56" cy="56" r={ringRadius} fill="none" stroke="#EEF2FF" strokeWidth="10" />
                   <circle
                     cx="56"
                     cy="56"
                     r={ringRadius}
                     fill="none"
-                    stroke="url(#wedayDonutGrad)"
+                    stroke="url(#wedayLightDonut)"
                     strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={ringCirc}
                     strokeDashoffset={progressOffset}
                   />
                 </svg>
-                <span className="absolute text-xl font-semibold tabular-nums text-white">
+                <span className="absolute text-xl font-semibold tabular-nums text-[#111827]">
                   {progressPct}%
                 </span>
               </div>
 
               <div className="space-y-1">
-                <p className="text-sm font-medium text-white">Overall Progress</p>
+                <p className="text-sm font-semibold text-[#111827]">Overall Progress</p>
                 <p
-                  className={`text-xs font-mono ${
-                    failedTestsCount > 0 ? 'text-[#F59E0B]' : 'text-[#22C55E]'
+                  className={`text-xs font-mono font-medium ${
+                    failedTestsCount > 0 ? 'text-[#D97706]' : 'text-[#16A34A]'
                   }`}
                 >
                   {tasks.length === 0
@@ -348,15 +343,15 @@ export default function OverviewView() {
                     ? 'Attention Needed'
                     : 'On Track'}
                 </p>
-                <p className="text-xs text-[#94A3B8] pt-1">
-                  {completedCount}/{tasks.length} tasks completed · {concerns.length} open gates
+                <p className="text-xs text-[#6B7280] pt-1">
+                  {completedCount}/{tasks.length} tasks done · {concerns.length} open gates
                 </p>
               </div>
             </div>
 
             <button
               onClick={() => setActiveTab('traceability')}
-              className="w-full h-9 rounded-xl bg-[#0B0D18] hover:bg-[#171B2C] border border-[rgba(255,255,255,0.08)] text-xs text-[#94A3B8] hover:text-white flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full h-9 rounded-full bg-[#F5F6FA] hover:bg-[#EEF2FF] border border-[#E5E7EB] text-xs font-medium text-[#4B5565] hover:text-[#5B4BDF] flex items-center justify-center gap-1.5 transition-colors"
             >
               <span>Inspect Traceability Matrix</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -364,12 +359,12 @@ export default function OverviewView() {
           </div>
 
           {/* 2. Recent Activity */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between min-h-[260px]">
+          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-white">Recent Activity</h2>
+              <h2 className="text-sm font-semibold text-[#111827]">Recent Activity</h2>
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-xs text-[#94A3B8] hover:text-white flex items-center gap-1"
+                className="text-xs text-[#5B4BDF] hover:underline font-medium flex items-center gap-1"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3 h-3" />
@@ -380,15 +375,15 @@ export default function OverviewView() {
               {timelineItems.map((item: any) => (
                 <div
                   key={item.id}
-                  className="p-2.5 rounded-xl bg-[#0B0D18] border border-[rgba(255,255,255,0.06)] flex items-center gap-3"
+                  className="p-2.5 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex items-center gap-3"
                 >
                   <span
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                       item.tone === 'git'
-                        ? 'bg-[#3B82F6]/15 text-[#60A5FA]'
+                        ? 'bg-[#EEF2FF] text-[#5B4BDF]'
                         : item.tone === 'warn'
-                        ? 'bg-[#F59E0B]/15 text-[#F59E0B]'
-                        : 'bg-[#22C55E]/15 text-[#22C55E]'
+                        ? 'bg-[#FEF3C7] text-[#D97706]'
+                        : 'bg-[#DCFCE7] text-[#16A34A]'
                     }`}
                   >
                     {item.tone === 'git' ? (
@@ -398,30 +393,27 @@ export default function OverviewView() {
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-[#F8FAFC] truncate">{item.title}</p>
-                    <p className="text-[11px] font-mono text-[#64748B]">{item.meta || 'Recent'}</p>
+                    <p className="text-xs font-medium text-[#111827] truncate">{item.title}</p>
+                    <p className="text-[11px] font-mono text-[#6B7280]">{item.meta || 'Recent'}</p>
                   </div>
                 </div>
               ))}
               {timelineItems.length === 0 && (
-                <div className="h-full flex items-center justify-center text-xs text-[#64748B] py-8">
-                  No activity recorded in this Band yet
+                <div className="h-full flex items-center justify-center text-xs text-[#6B7280] py-8">
+                  No activity recorded yet
                 </div>
               )}
             </div>
           </div>
 
-          {/* 3. Weekly Overview Bar Chart */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] flex flex-col justify-between min-h-[260px]">
+          {/* 3. Weekly Overview */}
+          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h2 className="text-sm font-semibold text-white">Weekly Overview</h2>
-                <p className="text-[11px] text-[#64748B]">Real commits, tasks &amp; test runs (7d)</p>
+                <h2 className="text-sm font-semibold text-[#111827]">Weekly Overview</h2>
+                <p className="text-[11px] text-[#6B7280]">Commits, tasks &amp; test runs (7d)</p>
               </div>
-              <button
-                onClick={() => setActiveTab('intelligence')}
-                className="text-xs text-[#A78BFA] hover:underline"
-              >
+              <button onClick={() => setActiveTab('intelligence')} className="text-xs text-[#5B4BDF] hover:underline font-medium">
                 AI Hub
               </button>
             </div>
@@ -429,23 +421,32 @@ export default function OverviewView() {
             <div className="flex-1 flex items-end justify-between gap-2.5 pt-4 pb-1 px-1">
               {dayNames.map((day, idx) => {
                 const count = dayCounts[idx];
-                const heightPct = count > 0 ? Math.max(16, Math.round((count / maxDayCount) * 100)) : 8;
+                const isPeak = count > 0 && idx === peakDayIdx;
+                const heightPct = count > 0 ? Math.max(18, Math.round((count / maxDayCount) * 100)) : 8;
                 return (
                   <div key={day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                    <span className="text-[10px] font-mono text-[#94A3B8] tabular-nums">
-                      {count > 0 ? count : ''}
-                    </span>
-                    <div className="w-full max-w-[26px] h-32 bg-[#0B0D18] rounded-lg flex items-end p-0.5 overflow-hidden border border-[rgba(255,255,255,0.05)]">
+                    {isPeak ? (
+                      <span className="px-1.5 py-0.5 rounded bg-[#111827] text-white text-[10px] font-mono">
+                        {count}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-mono text-[#6B7280] h-4">
+                        {count > 0 ? count : ''}
+                      </span>
+                    )}
+                    <div className="w-full max-w-[26px] h-28 bg-[#F5F6FA] rounded-lg flex items-end p-0.5 overflow-hidden border border-[#E5E7EB]">
                       <div
                         className={`w-full rounded-md transition-all ${
-                          count > 0
-                            ? 'bg-gradient-to-t from-[#6D28D9] to-[#A78BFA]'
-                            : 'bg-[#171B2C]'
+                          isPeak
+                            ? 'bg-gradient-to-t from-[#5B4BDF] to-[#8B5CF6]'
+                            : count > 0
+                            ? 'bg-[#C7D2FE]'
+                            : 'bg-[#E5E7EB]'
                         }`}
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-mono text-[#64748B]">{day}</span>
+                    <span className="text-[11px] font-mono text-[#6B7280]">{day}</span>
                   </div>
                 );
               })}
@@ -453,43 +454,32 @@ export default function OverviewView() {
           </div>
         </div>
 
-        {/* Open Risks Strip (when risks exist) */}
+        {/* Open Risks Strip */}
         {openRisks.length > 0 && (
-          <div className="p-5 rounded-2xl bg-[#10121E] border border-[rgba(139,92,246,0.16)] space-y-3">
+          <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
-                <h2 className="text-sm font-semibold text-white">Active Project Risks ({openRisks.length})</h2>
+                <ShieldAlert className="w-4 h-4 text-[#D97706]" />
+                <h2 className="text-sm font-semibold text-[#111827]">Active Project Risks ({openRisks.length})</h2>
               </div>
               <button
                 onClick={() => setActiveTab('intelligence')}
-                className="text-xs text-[#A78BFA] hover:underline flex items-center gap-1"
+                className="text-xs text-[#5B4BDF] hover:underline font-medium flex items-center gap-1"
               >
                 <span>Open Risk Engine</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {openRisks.slice(0, 3).map((risk: any) => (
-                <div
-                  key={risk.id}
-                  className="p-3 rounded-xl bg-[#0B0D18] border border-[rgba(255,255,255,0.06)] flex items-start justify-between gap-2"
-                >
+                <div key={risk.id} className="p-3 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-white truncate">{risk.title}</p>
-                    <p className="text-[11px] font-mono text-[#64748B] truncate mt-0.5">
+                    <p className="text-xs font-medium text-[#111827] truncate">{risk.title}</p>
+                    <p className="text-[11px] font-mono text-[#6B7280] truncate mt-0.5">
                       {risk.affectedComponent} · {risk.isConfirmed ? 'confirmed' : 'observation'}
                     </p>
                   </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
-                      risk.severity === 'CRITICAL'
-                        ? 'bg-[#EF4444]/15 text-[#EF4444]'
-                        : risk.severity === 'HIGH'
-                        ? 'bg-[#F59E0B]/15 text-[#F59E0B]'
-                        : 'bg-[#171B2C] text-[#94A3B8]'
-                    }`}
-                  >
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 bg-[#FEF3C7] text-[#D97706]">
                     {risk.severity}
                   </span>
                 </div>
@@ -501,17 +491,17 @@ export default function OverviewView() {
 
       {/* New Project Modal */}
       {isNewModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#10121E] border border-[rgba(139,92,246,0.28)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E5E7EB] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-white">Create New Project Band</h3>
-              <button onClick={() => setIsNewModalOpen(false)} className="text-[#94A3B8] hover:text-white">
+              <h3 className="text-base font-semibold text-[#111827]">Create New Project Band</h3>
+              <button onClick={() => setIsNewModalOpen(false)} className="text-[#6B7280] hover:text-[#111827]">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateProject} className="space-y-3">
               <div>
-                <label className="block text-xs text-[#94A3B8] mb-1">Project Name</label>
+                <label className="block text-xs text-[#4B5565] mb-1">Project Name</label>
                 <input
                   type="text"
                   value={newName}
@@ -519,31 +509,31 @@ export default function OverviewView() {
                   placeholder="e.g. WEday Core v2"
                   required
                   autoFocus
-                  className="w-full bg-[#080912] border border-[rgba(139,92,246,0.2)] rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[#8B5CF6]"
+                  className="w-full bg-[#F5F6FA] border border-[#E5E7EB] rounded-xl px-3.5 py-2 text-xs text-[#111827] outline-none focus:border-[#6C5CE7]"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#94A3B8] mb-1">Description (optional)</label>
+                <label className="block text-xs text-[#4B5565] mb-1">Description (optional)</label>
                 <textarea
                   rows={2}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Project scope and engineering objectives"
-                  className="w-full bg-[#080912] border border-[rgba(139,92,246,0.2)] rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[#8B5CF6]"
+                  className="w-full bg-[#F5F6FA] border border-[#E5E7EB] rounded-xl px-3.5 py-2 text-xs text-[#111827] outline-none focus:border-[#6C5CE7]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsNewModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-[rgba(255,255,255,0.1)] text-xs text-[#94A3B8] hover:text-white"
+                  className="h-9 px-4 rounded-full border border-[#E5E7EB] text-xs text-[#4B5565]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating || !newName.trim()}
-                  className="h-9 px-5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white text-xs font-semibold disabled:opacity-50"
+                  className="h-9 px-5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold disabled:opacity-50"
                 >
                   {creating ? 'Creating...' : 'Create Project'}
                 </button>

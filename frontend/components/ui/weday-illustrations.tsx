@@ -2,271 +2,218 @@
 
 import React from 'react';
 
-export function WedayHexMark({ className = 'w-5 h-5' }: { className?: string }) {
+interface LogoProps {
+  className?: string;
+}
+
+/**
+ * Rounded violet sparkle badge matching WEday's Light Cloud-Lavender brand mark.
+ */
+export function WedaySparkLogo({ className = 'w-8 h-8' }: LogoProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="WEday Logo"
+    >
+      <defs>
+        <linearGradient id="wedaySparkGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8B7EFF" />
+          <stop offset="100%" stopColor="#5B4BDF" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#wedaySparkGrad)" />
       <path
-        d="M12 2.5L20 7.1V16.9L12 21.5L4 16.9V7.1L12 2.5Z"
-        fill="#A5B4FC"
-        stroke="#141418"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
+        d="M18 8.5L20.1 15.9L27.5 18L20.1 20.1L18 27.5L15.9 20.1L8.5 18L15.9 15.9L18 8.5Z"
+        fill="#FFFFFF"
       />
-      <circle cx="12" cy="9.5" r="1.6" fill="#141418" />
-      <path
-        d="M9.5 14.8C9.5 13.4 10.6 12.4 12 12.4C13.4 12.4 14.5 13.4 14.5 14.8"
-        stroke="#141418"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
+      <circle cx="26.5" cy="9.5" r="1.5" fill="#E0E7FF" />
     </svg>
   );
 }
 
 /**
- * 1. Plan it. — Checklist pill stack on soft periwinkle-aqua panel + clipboard character
+ * Playful ink-line hero illustration: developer at laptop, rising rocket, `</>` badge,
+ * checkmark pill, and soft cloud-lavender backdrop.
  */
-export function PlanIllustration() {
+export function HeroDeveloperIllustration({ className = 'w-full max-w-[520px] mx-auto' }: LogoProps) {
   return (
-    <div className="relative h-44 w-full select-none flex items-end">
-      <div
-        className="w-[78%] h-36 rounded-2xl p-3 flex flex-col justify-center gap-2 border border-[rgba(20,20,24,0.06)]"
-        style={{ background: 'linear-gradient(135deg, #B5B8F8 0%, #99F0FF 100%)' }}
-      >
-        {['FR-01 Auth Spec', 'FR-02 Repo Sync', 'FR-03 QA Gate'].map((item) => (
-          <div
-            key={item}
-            className="h-7 px-3 rounded-full bg-white/95 border border-[rgba(20,20,24,0.08)] flex items-center gap-2.5 shadow-[0_1px_2px_rgba(20,20,24,0.05)]"
-          >
-            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none">
-              <polygon
-                points="8,1.5 14,5.8 11.7,13 4.3,13 2,5.8"
-                stroke="#141418"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-[11px] font-mono text-[#141418] truncate">{item}</span>
-          </div>
-        ))}
-      </div>
+    <svg
+      viewBox="0 0 520 380"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      role="img"
+      aria-label="Developer collaborating with WEday AI agents"
+    >
+      {/* Soft lavender cloud backdrop */}
+      <ellipse cx="280" cy="215" rx="200" ry="135" fill="#EEF2FF" />
+      <ellipse cx="185" cy="180" rx="95" ry="75" fill="#F5F3FF" />
+      <circle cx="395" cy="125" r="46" fill="#E0E7FF" opacity="0.65" />
 
-      <svg
-        viewBox="0 0 120 140"
-        className="w-28 h-36 -ml-8 relative z-10 shrink-0"
-        fill="none"
-        aria-hidden="true"
-      >
+      {/* Dashed trajectory arc */}
+      <path
+        d="M118 148C145 96 205 64 268 78"
+        stroke="#A5B4FC"
+        strokeWidth="2"
+        strokeDasharray="5 6"
+        strokeLinecap="round"
+      />
+
+      {/* Rocket */}
+      <g transform="translate(150 42) rotate(32)">
         <path
-          d="M36 42C33 25 46 14 62 15C76 16 86 24 85 40C89 35 90 27 83 22C80 12 65 8 53 12C45 7 35 12 37 21C29 22 27 32 34 38Z"
-          fill="#141418"
-        />
-        <circle cx="36" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <circle cx="84" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <path
-          d="M39 40C39 58 47 67 60 67C73 67 81 58 81 40C74 42 68 39 63 33C59 38 48 41 39 40Z"
+          d="M22 4C30 14 33 28 31 44H13C11 28 14 14 22 4Z"
           fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
+          stroke="#1E293B"
+          strokeWidth="2.4"
           strokeLinejoin="round"
         />
-        <circle cx="51" cy="49" r="2.2" fill="#141418" />
-        <circle cx="69" cy="49" r="2.2" fill="#141418" />
-        <path d="M56 57C58.5 59.5 61.5 59.5 64 57" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <path
-          d="M33 96C34 78 44 70 60 70C76 70 86 78 87 96V128H33V96Z"
+        <path d="M13 31L5 41L13 42Z" fill="#C7D2FE" stroke="#1E293B" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M31 31L39 41L31 42Z" fill="#C7D2FE" stroke="#1E293B" strokeWidth="2.2" strokeLinejoin="round" />
+        <circle cx="22" cy="23" r="4.5" fill="#6C5CE7" stroke="#1E293B" strokeWidth="2" />
+        <path d="M18 45L22 54L26 45" stroke="#6C5CE7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+
+      {/* Floating </> code card */}
+      <g transform="translate(66 154)">
+        <rect
+          x="0"
+          y="0"
+          width="74"
+          height="50"
+          rx="14"
           fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
+          stroke="#1E293B"
+          strokeWidth="2.4"
+        />
+        <text
+          x="37"
+          y="32"
+          textAnchor="middle"
+          fill="#5B4BDF"
+          fontSize="18"
+          fontWeight="700"
+          fontFamily="monospace"
+        >
+          &lt;/&gt;
+        </text>
+      </g>
+
+      {/* Floating check badge */}
+      <g transform="translate(392 104)">
+        <circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.4" />
+        <path
+          d="M15 24.5L21 30.5L33 18.5"
+          stroke="#16A34A"
+          strokeWidth="3"
+          strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <rect x="63" y="82" width="32" height="40" rx="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <rect x="72" y="78" width="14" height="7" rx="2" fill="#141418" />
-        <path d="M69 94L72 97L77 91" stroke="#141418" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1="81" y1="94" x2="89" y2="94" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <path d="M69 104L72 107L77 101" stroke="#141418" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1="81" y1="104" x2="89" y2="104" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <rect x="69" y="112" width="6" height="5" rx="1" stroke="#141418" strokeWidth="1.8" />
-        <line x1="81" y1="115" x2="89" y2="115" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="57" cy="96" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.2" />
-        <line x1="59" y1="95" x2="66" y2="92" stroke="#141418" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
-    </div>
+      </g>
+
+      {/* Developer torso & head */}
+      <circle cx="308" cy="148" r="42" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.6" />
+      {/* Hair */}
+      <path
+        d="M266 146C265 112 292 94 322 100C345 104 358 122 352 146C342 132 325 126 306 128C288 130 276 138 266 146Z"
+        fill="#1E293B"
+      />
+      <path
+        d="M292 102C298 92 316 90 324 98"
+        stroke="#1E293B"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      {/* Eyes & smile */}
+      <circle cx="295" cy="152" r="3" fill="#1E293B" />
+      <circle cx="321" cy="152" r="3" fill="#1E293B" />
+      <path
+        d="M299 166C304 172 312 172 317 166"
+        stroke="#1E293B"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Shoulders */}
+      <path
+        d="M242 252C246 210 274 196 308 196C342 196 370 210 374 252"
+        fill="#FFFFFF"
+        stroke="#1E293B"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+
+      {/* Laptop */}
+      <rect
+        x="156"
+        y="224"
+        width="156"
+        height="104"
+        rx="14"
+        fill="#FFFFFF"
+        stroke="#1E293B"
+        strokeWidth="2.6"
+      />
+      <rect
+        x="166"
+        y="234"
+        width="136"
+        height="84"
+        rx="8"
+        fill="#F8FAFC"
+        stroke="#CBD5E1"
+        strokeWidth="1.5"
+      />
+      {/* Spark on laptop lid */}
+      <path
+        d="M234 258L237.2 268.8L248 272L237.2 275.2L234 286L230.8 275.2L220 272L230.8 268.8L234 258Z"
+        fill="#6C5CE7"
+      />
+      {/* Desk line */}
+      <path d="M126 328H394" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" />
+
+      {/* Sparkle dots */}
+      <path d="M98 108L100 114L106 116L100 118L98 124L96 118L90 116L96 114L98 108Z" fill="#6C5CE7" />
+      <path d="M438 228L440 233L445 235L440 237L438 242L436 237L431 235L436 233L438 228Z" fill="#6C5CE7" />
+      <circle cx="422" cy="274" r="4" fill="#A5B4FC" />
+      <circle cx="118" cy="276" r="4" fill="#C7D2FE" />
+    </svg>
   );
 }
 
-/**
- * 2. Build it. — Advancing execution pill on pastel card + coder at laptop
- */
-export function BuildIllustration() {
-  return (
-    <div className="relative h-44 w-full select-none flex items-end">
-      <div
-        className="w-[70%] h-32 rounded-2xl p-3 flex items-end border border-[rgba(20,20,24,0.06)] relative"
-        style={{ background: 'linear-gradient(135deg, #B5B8F8 0%, #99F0FF 100%)' }}
-      >
-        <div className="w-[106%] h-9 px-4 rounded-full bg-white border border-[rgba(20,20,24,0.1)] flex items-center justify-between shadow-sm translate-x-4">
-          <span className="text-[11px] font-mono text-[#6E717C]">branch/feat-oauth</span>
-          <span className="text-base font-medium text-[#141418]">-&gt;</span>
-        </div>
-      </div>
-
-      <svg
-        viewBox="0 0 120 140"
-        className="w-28 h-36 -ml-4 relative z-10 shrink-0"
-        fill="none"
-        aria-hidden="true"
-      >
-        <line x1="25" y1="30" x2="31" y2="36" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <line x1="21" y1="40" x2="29" y2="41" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <path
-          d="M39 45C36 28 49 18 65 19C79 20 88 28 87 43C91 38 92 30 85 25C82 15 67 11 55 15C47 10 38 15 40 24C32 25 30 35 37 41Z"
-          fill="#141418"
-        />
-        <path
-          d="M42 43C42 60 50 68 62 68C74 68 82 60 82 43C75 45 69 42 64 36C60 41 50 44 42 43Z"
-          fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
-        />
-        <circle cx="53" cy="52" r="2.2" fill="#141418" />
-        <circle cx="71" cy="52" r="2.2" fill="#141418" />
-        <path d="M59 59C61 61 64 61 66 59" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <path
-          d="M35 94C36 78 46 72 62 72C78 72 88 78 89 94V128H35V94Z"
-          fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M27 89H97L91 122H33L27 89Z"
-          fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-        <circle cx="34" cy="108" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.2" />
-        <circle cx="90" cy="108" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.2" />
-      </svg>
-    </div>
-  );
+interface AgentBotIconProps {
+  accent?: string;
+  className?: string;
 }
 
 /**
- * 3. Review it. — Dual pastel verification panels + analytical reviewer character
+ * Crisp outlined bot badge icon used across the 8 AI Agent Center cards.
  */
-export function ReviewIllustration() {
+export function AgentBotIcon({ accent = '#6C5CE7', className = 'w-10 h-10 shrink-0' }: AgentBotIconProps) {
   return (
-    <div className="relative h-44 w-full select-none flex items-end justify-center">
-      <div className="w-full h-32 grid grid-cols-2 gap-3 items-end">
-        <div
-          className="h-30 rounded-2xl border border-[rgba(20,20,24,0.06)]"
-          style={{ background: 'linear-gradient(135deg, #B5B8F8 0%, #99F0FF 100%)' }}
-        />
-        <div
-          className="h-30 rounded-2xl border border-[rgba(20,20,24,0.06)]"
-          style={{ background: 'linear-gradient(135deg, #99F0FF 0%, #B5B8F8 100%)' }}
-        />
-      </div>
-
-      <svg
-        viewBox="0 0 120 140"
-        className="w-32 h-38 absolute bottom-0 z-10"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M36 42C33 24 47 13 62 14C76 15 86 24 85 40C89 35 90 27 83 22C80 11 65 7 53 11C45 6 35 12 37 21C29 22 27 32 34 38Z"
-          fill="#141418"
-        />
-        <circle cx="36" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <circle cx="84" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <path
-          d="M39 40C39 58 47 67 60 67C73 67 81 58 81 40C74 42 68 39 63 33C59 38 48 41 39 40Z"
+    <div
+      className={`${className} rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center`}
+    >
+      <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="14" y1="3" x2="14" y2="7" stroke={accent} strokeWidth="2" strokeLinecap="round" />
+        <circle cx="14" cy="3" r="1.5" fill={accent} />
+        <rect
+          x="5"
+          y="7"
+          width="18"
+          height="14"
+          rx="5"
           fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
+          stroke="#1E293B"
+          strokeWidth="1.8"
         />
-        <line x1="47" y1="45" x2="54" y2="47" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <line x1="73" y1="45" x2="66" y2="47" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="51" cy="51" r="2.2" fill="#141418" />
-        <circle cx="69" cy="51" r="2.2" fill="#141418" />
-        <line x1="56" y1="59" x2="63" y2="59" stroke="#141418" strokeWidth="2" strokeLinecap="round" />
-        <path
-          d="M30 98C31 79 42 71 60 71C78 71 89 79 90 98V128H30V98Z"
-          fill="#141418"
-          stroke="#141418"
-          strokeWidth="2.5"
-        />
-        <path d="M51 72L60 89L69 72Z" fill="#FFFFFF" />
-        <line x1="42" y1="86" x2="42" y2="124" stroke="#FFFFFF" strokeWidth="2" opacity="0.6" />
-        <line x1="78" y1="86" x2="78" y2="124" stroke="#FFFFFF" strokeWidth="2" opacity="0.6" />
-        <circle cx="56" cy="70" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.2" />
-      </svg>
-    </div>
-  );
-}
-
-/**
- * 4. Ship it. — Verified completed rows + celebrating flag character
- */
-export function ShipIllustration() {
-  return (
-    <div className="relative h-44 w-full select-none flex items-end">
-      <div
-        className="w-[78%] h-36 rounded-2xl p-3 flex flex-col justify-center gap-2 border border-[rgba(20,20,24,0.06)]"
-        style={{ background: 'linear-gradient(135deg, #B5B8F8 0%, #99F0FF 100%)' }}
-      >
-        {['Tests Verified', 'Risk Cleared', 'PR Merged'].map((item) => (
-          <div
-            key={item}
-            className="h-7 px-3 rounded-full bg-white/95 border border-[rgba(20,20,24,0.08)] flex items-center justify-between shadow-[0_1px_2px_rgba(20,20,24,0.05)]"
-          >
-            <span className="text-[11px] font-mono text-[#141418] truncate">{item}</span>
-            <span className="w-3 h-3 rounded-[3px] bg-[#141418] shrink-0" />
-          </div>
-        ))}
-      </div>
-
-      <svg
-        viewBox="0 0 130 140"
-        className="w-30 h-36 -ml-8 relative z-10 shrink-0"
-        fill="none"
-        aria-hidden="true"
-      >
-        <line x1="75" y1="125" x2="90" y2="55" stroke="#141418" strokeWidth="3" strokeLinecap="round" />
-        <g transform="rotate(14 88 58)">
-          <rect x="86" y="54" width="32" height="22" rx="2" fill="#FFFFFF" stroke="#141418" strokeWidth="2.4" />
-          <rect x="86" y="54" width="8" height="7.5" fill="#141418" />
-          <rect x="102" y="54" width="8" height="7.5" fill="#141418" />
-          <rect x="94" y="61.5" width="8" height="7.5" fill="#141418" />
-          <rect x="110" y="61.5" width="8" height="7.5" fill="#141418" />
-          <rect x="86" y="69" width="8" height="7" fill="#141418" />
-          <rect x="102" y="69" width="8" height="7" fill="#141418" />
-        </g>
-
-        <path
-          d="M36 42C33 25 46 14 62 15C76 16 86 24 85 40C89 35 90 27 83 22C80 12 65 8 53 12C45 7 35 12 37 21C29 22 27 32 34 38Z"
-          fill="#141418"
-        />
-        <circle cx="36" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <circle cx="84" cy="48" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.5" />
-        <path
-          d="M39 40C39 58 47 67 60 67C73 67 81 58 81 40C74 42 68 39 63 33C59 38 48 41 39 40Z"
-          fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
-        />
-        <path d="M47 49C49 46 53 46 55 49" stroke="#141418" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M65 49C67 46 71 46 73 49" stroke="#141418" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M54 55H66C66 61 54 61 54 55Z" fill="#141418" />
-        <path
-          d="M33 96C34 78 44 70 60 70C76 70 86 78 87 96V128H33V96Z"
-          fill="#FFFFFF"
-          stroke="#141418"
-          strokeWidth="2.5"
-        />
-        <circle cx="79" cy="100" r="5" fill="#FFFFFF" stroke="#141418" strokeWidth="2.2" />
+        <circle cx="10.5" cy="13.5" r="1.7" fill={accent} />
+        <circle cx="17.5" cy="13.5" r="1.7" fill={accent} />
+        <path d="M10.5 17.5H17.5" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="3" y1="12" x2="5" y2="12" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="23" y1="12" x2="25" y2="12" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     </div>
   );

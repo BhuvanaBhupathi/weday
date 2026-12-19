@@ -17,9 +17,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'WEday — AI-Powered Collaborative Engineering Workspace',
+  title: 'WEday — Collaborative Software Engineering Workspace',
   description:
-    'Build Smarter. Develop Together. Connect requirements, architecture, source code, CI testing, and AI intelligence in one workspace.',
+    'Build. Collaborate. Ship Smarter. Connect requirements, system architecture, source code, CI testing, and AI intelligence in one workspace.',
 };
 
 export default function RootLayout({
@@ -28,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark h-full ${inter.variable} ${ibmPlexMono.variable}`}>
-      <body className="h-full w-full bg-[#080912] text-[#F8FAFC] antialiased font-sans overflow-x-hidden">
+    <html lang="en" className={`h-full ${inter.variable} ${ibmPlexMono.variable}`}>
+      <body className="h-full w-full bg-[#F5F6FA] text-[#111827] antialiased font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

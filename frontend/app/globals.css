@@ -1,7 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  /* Obsidian-Violet Engineering Workstation (Dark) */
+  /* Light Cloud-Lavender Editorial System (Default) */
+  --surface-rail: #ffffff;
+  --background: #f5f6fa;
+  --surface: #f5f6fa;
+  --surface-card: #ffffff;
+  --surface-raised: #eef0f7;
+  --foreground: #111827;
+  --foreground-secondary: #4b5565;
+  --foreground-muted: #6b7280;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-subtle: rgba(15, 23, 42, 0.05);
+  --border-focus: rgba(108, 92, 231, 0.4);
+
+  /* Indigo-Violet & Semantic Accents */
+  --accent: #6c5ce7;
+  --accent-hover: #5b4bdf;
+  --accent-cyan: #38bdf8;
+  --semantic-positive: #16a34a;
+  --semantic-warning: #d97706;
+  --semantic-negative: #dc2626;
+
+  /* Motion */
+  --ease-calibrated: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
   --surface-rail: #0b0d18;
   --background: #080912;
   --surface: #080912;
@@ -10,40 +35,9 @@
   --foreground: #f8fafc;
   --foreground-secondary: #94a3b8;
   --foreground-muted: #64748b;
-  --border: rgba(139, 92, 246, 0.14);
+  --border: rgba(139, 92, 246, 0.16);
   --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-focus: rgba(139, 92, 246, 0.4);
-
-  /* Violet & Cyan Accents + Semantic Roles */
-  --accent: #8b5cf6;
-  --accent-hover: #7c3aed;
-  --accent-cyan: #22d3ee;
-  --semantic-positive: #22c55e;
-  --semantic-warning: #f59e0b;
-  --semantic-negative: #ef4444;
-
-  /* Motion */
-  --ease-calibrated: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root[data-theme='light'] {
-  --surface-rail: #eceff4;
-  --background: #f5f7fa;
-  --surface: #f5f7fa;
-  --surface-card: #ffffff;
-  --surface-raised: #eceff4;
-  --foreground: #111827;
-  --foreground-secondary: #4b5565;
-  --foreground-muted: #6b7487;
-  --border: rgba(17, 24, 39, 0.08);
-  --border-subtle: rgba(17, 24, 39, 0.05);
-  --border-focus: rgba(17, 24, 39, 0.22);
-
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --semantic-positive: #16a34a;
-  --semantic-warning: #ca8a04;
-  --semantic-negative: #dc2626;
+  --border-focus: rgba(139, 92, 246, 0.45);
 }
 
 body {
@@ -74,13 +68,11 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Custom scrollbars — Ink ramp hairline */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -91,29 +83,24 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(238, 240, 245, 0.12);
+  background: rgba(15, 23, 42, 0.14);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(238, 240, 245, 0.22);
+  background: rgba(15, 23, 42, 0.25);
 }
 
-:root[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background: rgba(17, 24, 39, 0.14);
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(238, 240, 245, 0.14);
 }
 
-:root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(17, 24, 39, 0.24);
-}
-
-/* Server Rail indicator & icon transitions (no catch-all transition-all, no hue glows) */
 .server-pill {
   position: absolute;
   left: 0;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background-color: var(--foreground);
+  background-color: var(--accent);
   transition: height 160ms var(--ease-calibrated), opacity 160ms var(--ease-calibrated);
 }
 
@@ -125,7 +112,6 @@ body {
   from {
     opacity: 0;
   }
-
   to {
     opacity: 1;
   }

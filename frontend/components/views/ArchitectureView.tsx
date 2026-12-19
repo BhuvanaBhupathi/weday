@@ -60,18 +60,18 @@ import type {
 } from '@friday/types';
 
 const NODE_THEMES: Record<string, { border: string; bg: string; text: string; badge: string }> = {
-  frontend: { border: 'rgba(59, 130, 246, 0.45)', bg: '#10121E', text: '#F8FAFC', badge: '#3B82F6' },
-  page: { border: 'rgba(96, 165, 250, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#60A5FA' },
-  backend: { border: 'rgba(139, 92, 246, 0.5)', bg: '#10121E', text: '#F8FAFC', badge: '#8B5CF6' },
-  module: { border: 'rgba(139, 92, 246, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#A78BFA' },
-  api: { border: 'rgba(34, 211, 238, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#22D3EE' },
-  service: { border: 'rgba(167, 139, 250, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#A78BFA' },
-  database: { border: 'rgba(34, 197, 94, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#22C55E' },
-  entity: { border: 'rgba(34, 197, 94, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#22C55E' },
-  queue: { border: 'rgba(245, 158, 11, 0.42)', bg: '#10121E', text: '#F8FAFC', badge: '#F59E0B' },
-  storage: { border: 'rgba(34, 211, 238, 0.35)', bg: '#10121E', text: '#F8FAFC', badge: '#22D3EE' },
-  auth: { border: 'rgba(239, 68, 68, 0.4)', bg: '#10121E', text: '#F8FAFC', badge: '#EF4444' },
-  default: { border: 'rgba(139, 92, 246, 0.28)', bg: '#10121E', text: '#F8FAFC', badge: '#94A3B8' },
+  frontend: { border: '#93C5FD', bg: '#EFF6FF', text: '#111827', badge: '#2563EB' },
+  page: { border: '#BAE6FD', bg: '#F0F9FF', text: '#111827', badge: '#0284C7' },
+  backend: { border: '#C7D2FE', bg: '#EEF2FF', text: '#111827', badge: '#5B4BDF' },
+  module: { border: '#DDD6FE', bg: '#F5F3FF', text: '#111827', badge: '#6C5CE7' },
+  api: { border: '#FDE68A', bg: '#FFFBEB', text: '#111827', badge: '#D97706' },
+  service: { border: '#DDD6FE', bg: '#F5F3FF', text: '#111827', badge: '#7C3AED' },
+  database: { border: '#A7F3D0', bg: '#ECFDF5', text: '#111827', badge: '#059669' },
+  entity: { border: '#A7F3D0', bg: '#ECFDF5', text: '#111827', badge: '#10B981' },
+  queue: { border: '#FDE68A', bg: '#FFFBEB', text: '#111827', badge: '#D97706' },
+  storage: { border: '#A5F3FC', bg: '#ECFEFF', text: '#111827', badge: '#0891B2' },
+  auth: { border: '#FECACA', bg: '#FEF2F2', text: '#111827', badge: '#DC2626' },
+  default: { border: '#E5E7EB', bg: '#FFFFFF', text: '#111827', badge: '#6B7280' },
 };
 
 interface ArchitectureNodeData extends Record<string, unknown> {
@@ -356,14 +356,14 @@ function ArchitectureCanvas() {
         },
         style: {
           background: theme.bg,
-          border: `1px solid ${status === 'UNRESOLVED' ? '#f59e0b' : status === 'AI_SUGGESTED' ? '#818cf8' : theme.border}`,
-          borderRadius: '12px',
+          border: `1.5px solid ${status === 'UNRESOLVED' ? '#F59E0B' : status === 'AI_SUGGESTED' ? '#6C5CE7' : theme.border}`,
+          borderRadius: '14px',
           padding: '14px',
           fontSize: '13px',
+          fontWeight: 600,
           width: 240,
-          color: '#ffffff',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-          backdropFilter: 'blur(12px)',
+          color: theme.text,
+          boxShadow: '0 4px 16px rgba(17, 24, 39, 0.06)',
         },
       };
     });
@@ -374,7 +374,7 @@ function ArchitectureCanvas() {
       target: e.target,
       label: e.label || '',
       animated: e.animated ?? true,
-      style: { stroke: '#4b5563', strokeWidth: 1.5 },
+      style: { stroke: '#9CA3AF', strokeWidth: 1.5 },
       data: {
         relationshipType: e.relationshipType,
         evidence: e.data?.evidence,
@@ -830,7 +830,7 @@ function ArchitectureCanvas() {
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#080912] overflow-hidden select-none font-sans">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] overflow-hidden select-none font-sans">
       {/* Top Main Toolbar (Horizontal Slide Bar + Pinned Actions + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -841,33 +841,33 @@ function ArchitectureCanvas() {
             <div className="relative">
               <button
                 onClick={() => setIsBoardsOpen((o) => !o)}
-                className="h-8 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)] text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="h-8 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
                 title="View, load, or manage saved Boards"
               >
-                <Bookmark className="w-3.5 h-3.5 text-[#3B82F6]" />
+                <Bookmark className="w-3.5 h-3.5 text-[#5B4BDF]" />
                 <span>Boards</span>
                 {boards.length > 0 && (
-                  <span className="text-xs text-[#7A8296] tabular-nums">{boards.length}</span>
+                  <span className="text-xs text-[#6B7280] tabular-nums">{boards.length}</span>
                 )}
               </button>
 
               {isBoardsOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setIsBoardsOpen(false)} />
-                  <div className="absolute right-0 top-full mt-2 z-50 w-72 bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-xl shadow-2xl overflow-hidden">
-                    <div className="px-3 py-2 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-white">Saved boards</span>
+                  <div className="absolute right-0 top-full mt-2 z-50 w-72 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl overflow-hidden">
+                    <div className="px-3 py-2 border-b border-[#E5E7EB] flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#111827]">Saved boards</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={handleSaveBoard}
-                          className="text-xs text-[#4CC38A] hover:underline font-medium"
+                          className="text-xs text-[#5B4BDF] hover:underline font-medium"
                           title="Save the current filtered view as a new Board"
                         >
                           + Save view
                         </button>
                         <button
                           onClick={() => setIsBoardsOpen(false)}
-                          className="p-1 rounded text-[#7A8296] hover:text-white"
+                          className="p-1 rounded text-[#6B7280] hover:text-[#111827]"
                           aria-label="Close boards menu"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -876,33 +876,33 @@ function ArchitectureCanvas() {
                     </div>
                     <div className="max-h-72 overflow-y-auto">
                       {boards.length === 0 ? (
-                        <p className="text-xs text-[#7A8296] p-4 text-center">
+                        <p className="text-xs text-[#6B7280] p-4 text-center">
                           No saved boards yet. Save the current view to create one.
                         </p>
                       ) : (
                         boards.map((b: any) => (
                           <div
                             key={b.id}
-                            className={`px-3 py-2 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-2 ${
-                              activeBoardName === b.name ? 'bg-[#1A1E28]' : 'hover:bg-[#1A1E28]/60'
+                            className={`px-3 py-2 border-b border-[#F3F4F6] flex items-center justify-between gap-2 ${
+                              activeBoardName === b.name ? 'bg-[#EEF2FF]' : 'hover:bg-[#F8F9FC]'
                             }`}
                           >
                             <div className="min-w-0">
-                              <p className="text-xs text-white truncate">{b.name}</p>
-                              <p className="text-xs text-[#7A8296]">
+                              <p className="text-xs font-medium text-[#111827] truncate">{b.name}</p>
+                              <p className="text-xs text-[#6B7280]">
                                 {String(b.viewMode || '').replace(/_/g, ' ')} · {b.layoutDirection}
                               </p>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 onClick={() => handleLoadBoard(b)}
-                                className="px-2 py-0.5 rounded bg-[#1A1E28] hover:bg-[#232836] text-xs text-[#EEF0F5]"
+                                className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] text-xs font-medium text-[#5B4BDF]"
                               >
                                 Load
                               </button>
                               <button
                                 onClick={() => handleDeleteBoard(b)}
-                                className="px-2 py-0.5 rounded bg-[#E5484D]/15 hover:bg-[#E5484D]/25 text-xs text-[#E5484D]"
+                                className="px-2 py-0.5 rounded bg-[#FEF2F2] hover:bg-[#FEE2E2] text-xs text-[#DC2626]"
                               >
                                 Delete
                               </button>
@@ -921,8 +921,8 @@ function ArchitectureCanvas() {
         <div className="flex items-center gap-3">
           {/* Title & Version Selector */}
           <div className="flex items-center gap-2 shrink-0">
-            <Network className="w-4 h-4 text-[#7A8296]" strokeWidth={1.5} />
-            <span className="text-sm font-medium text-[#EEF0F5] whitespace-nowrap">Architecture</span>
+            <Network className="w-4 h-4 text-[#6C5CE7]" strokeWidth={1.5} />
+            <span className="text-sm font-semibold text-[#111827] whitespace-nowrap">Architecture Studio</span>
 
             {versions.length > 1 ? (
               <select
@@ -931,7 +931,7 @@ function ArchitectureCanvas() {
                   const targetVer = versions.find((v) => v.versionNumber === Number(e.target.value));
                   if (targetVer) applyVersionToCanvas(targetVer);
                 }}
-                className="text-xs font-mono px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] focus:outline-none cursor-pointer"
+                className="text-xs font-mono px-2 py-1 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB] focus:outline-none cursor-pointer"
               >
                 {versions.map((v) => (
                   <option key={v.id} value={v.versionNumber}>
@@ -940,16 +940,16 @@ function ArchitectureCanvas() {
                 ))}
               </select>
             ) : (
-              <span className="text-xs font-mono px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)]">
+              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]">
                 v{currentVersionNumber}
               </span>
             )}
           </div>
 
-          <span className="text-[rgba(238,240,245,0.15)]">|</span>
+          <span className="text-[#E5E7EB]">|</span>
 
           {/* View Modes (single-line, never wrapping) */}
-          <div className="flex items-center gap-1 bg-[#11141C] p-0.5 rounded-lg border border-[rgba(238,240,245,0.1)] shrink-0">
+          <div className="flex items-center gap-1 bg-[#F3F4F6] p-0.5 rounded-full border border-[#E5E7EB] shrink-0">
             {[
               { id: 'system_overview', label: 'System' },
               { id: 'application_flow', label: 'Full graph' },
@@ -959,8 +959,8 @@ function ArchitectureCanvas() {
               <button
                 key={m.id}
                 onClick={() => handleChangeViewMode(m.id as ArchitectureViewMode)}
-                className={`h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                  viewMode === m.id ? 'bg-[#1A1E28] text-[#EEF0F5]' : 'text-[#A3A9B8] hover:text-[#EEF0F5]'
+                className={`h-7 px-3 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                  viewMode === m.id ? 'bg-[#6C5CE7] text-white shadow-sm' : 'text-[#4B5563] hover:text-[#111827]'
                 }`}
               >
                 {m.label}
@@ -977,7 +977,7 @@ function ArchitectureCanvas() {
                 setSelectedFeatureFlow(f);
                 applyFeatureFlow(f);
               }}
-              className="text-xs font-mono px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] focus:outline-none cursor-pointer max-w-[190px]"
+              className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB] focus:outline-none cursor-pointer max-w-[190px]"
             >
               {featureList.map((f) => (
                 <option key={f} value={f}>
@@ -989,11 +989,11 @@ function ArchitectureCanvas() {
 
           {/* Edge visibility filter */}
           <div className="flex items-center gap-1.5 shrink-0" title="Edge visibility mode">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#7A8296]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#6B7280]" />
             <select
               value={edgeVisibilityMode}
               onChange={(e) => setEdgeVisibilityMode(e.target.value as 'all' | 'dependencies' | 'data' | 'api')}
-              className="text-xs font-mono px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] border border-[rgba(238,240,245,0.12)] focus:outline-none cursor-pointer"
+              className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#F8F9FC] text-[#4B5563] border border-[#E5E7EB] focus:outline-none cursor-pointer"
             >
               <option value="all">All edges</option>
               <option value="dependencies">Dependencies</option>
@@ -1006,13 +1006,13 @@ function ArchitectureCanvas() {
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => handleLayout('TB')}
-              className="h-7 px-2.5 rounded-md text-xs bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.1)] whitespace-nowrap"
+              className="h-7 px-2.5 rounded-full text-xs bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] whitespace-nowrap"
             >
               Vertical
             </button>
             <button
               onClick={() => handleLayout('LR')}
-              className="h-7 px-2.5 rounded-md text-xs bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.1)] whitespace-nowrap"
+              className="h-7 px-2.5 rounded-full text-xs bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] whitespace-nowrap"
             >
               Horizontal
             </button>
@@ -1020,7 +1020,7 @@ function ArchitectureCanvas() {
               onClick={() => {
                 reactFlowInstance.fitView({ padding: 0.2, duration: 300 });
               }}
-              className="h-7 px-2.5 rounded-md text-xs bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.1)] whitespace-nowrap"
+              className="h-7 px-2.5 rounded-full text-xs bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] whitespace-nowrap"
             >
               Fit view
             </button>
@@ -1029,12 +1029,12 @@ function ArchitectureCanvas() {
           {/* Search, Coverage, Diff, Save, Approve, Reason */}
           <div className="flex items-center gap-1.5 shrink-0">
             {saveStatus && (
-              <span className="text-xs text-[#4CC38A] font-mono whitespace-nowrap">{saveStatus}</span>
+              <span className="text-xs text-[#16A34A] font-mono whitespace-nowrap">{saveStatus}</span>
             )}
 
             <button
               onClick={() => setIsSearchOpen(!isSearchOpen)}
-              className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.1)] text-xs flex items-center gap-1.5 whitespace-nowrap"
+              className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Search</span>
@@ -1043,9 +1043,9 @@ function ArchitectureCanvas() {
             {validationReport && (
               <button
                 onClick={() => setIsHealthModalOpen(true)}
-                className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] border border-[rgba(238,240,245,0.1)] text-xs flex items-center gap-1.5 whitespace-nowrap tabular-nums"
+                className="h-7 px-2.5 rounded-full bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap tabular-nums"
               >
-                <Activity className="w-3.5 h-3.5 text-[#4CC38A]" />
+                <Activity className="w-3.5 h-3.5 text-[#16A34A]" />
                 <span>Coverage {validationReport.requirementCoveragePercentage}%</span>
               </button>
             )}
@@ -1053,7 +1053,7 @@ function ArchitectureCanvas() {
             {versions.length > 1 && (
               <button
                 onClick={handleCompareVersions}
-                className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] border border-[rgba(238,240,245,0.1)] text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Diff</span>
@@ -1063,23 +1063,23 @@ function ArchitectureCanvas() {
             <button
               onClick={handleSaveVersion}
               disabled={isSaving || nodes.length === 0}
-              className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] border border-[rgba(238,240,245,0.1)] text-xs flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+              className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{isSaving ? 'Saving...' : 'Save version'}</span>
             </button>
 
             {isApproved ? (
-              <span className="h-7 px-2.5 rounded-md bg-[#4CC38A]/10 border border-[#4CC38A]/30 text-[#4CC38A] text-xs flex items-center gap-1.5 whitespace-nowrap">
+              <span className="h-7 px-2.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#16A34A] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Approved</span>
               </span>
             ) : (
               <button
                 onClick={handleApprove}
-                className="h-7 px-2.5 rounded-md bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] border border-[rgba(238,240,245,0.1)] text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#ECFDF5] text-[#4B5563] hover:text-[#16A34A] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#4CC38A]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" />
                 <span>Approve</span>
               </button>
             )}
@@ -1087,7 +1087,7 @@ function ArchitectureCanvas() {
             <button
               onClick={handleGenerateFromPrd}
               disabled={isGenerating}
-              className="h-7 px-3 rounded-md bg-[#EEF0F5] hover:bg-white text-[#0B0D14] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150 disabled:opacity-50"
+              className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all duration-150 disabled:opacity-50 shadow-sm shadow-[#6C5CE7]/25"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{isGenerating ? 'Reasoning...' : 'Reason from PRD'}</span>
@@ -1171,8 +1171,8 @@ function ArchitectureCanvas() {
       )}
 
       {/* Main Canvas & Context Panel */}
-      <div className="flex-1 flex overflow-hidden relative bg-[#0B0D14]">
-        <div className="flex-1 relative w-full h-full bg-[#0B0D14]">
+      <div className="flex-1 flex overflow-hidden relative bg-[#F8F9FC]">
+        <div className="flex-1 relative w-full h-full bg-[#F8F9FC]">
           <ReactFlow
             nodes={nodes}
             edges={displayEdges}
@@ -1186,22 +1186,22 @@ function ArchitectureCanvas() {
               closeContextMenu();
             }}
             fitView
-            className="bg-[#0B0D14]"
+            className="bg-[#F8F9FC]"
           >
-            <Background color="#202020" gap={22} size={1} />
-            <Controls className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] text-[#A3A9B8] fill-zinc-300" />
+            <Background color="#CBD5E1" gap={22} size={1} />
+            <Controls className="bg-white border border-[#E5E7EB] text-[#4B5563] shadow-sm" />
           </ReactFlow>
 
           {/* Empty State */}
           {nodes.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6">
-              <div className="p-8 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] max-w-lg text-center space-y-4 shadow-2xl backdrop-blur-md">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="p-8 rounded-2xl bg-white border border-[#E5E7EB] max-w-lg text-center space-y-4 shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#5B4BDF] flex items-center justify-center mx-auto">
                   <Network className="w-7 h-7" />
                 </div>
                 <div>
-                  <h4 className="text-base font-medium text-white mb-1">No Architecture Model Synthesized</h4>
-                  <p className="text-xs text-[#A3A9B8] leading-relaxed max-w-md mx-auto">
+                  <h4 className="text-base font-semibold text-[#111827] mb-1">No Architecture Model Synthesized</h4>
+                  <p className="text-xs text-[#6B7280] leading-relaxed max-w-md mx-auto">
                     Transform your product requirements into a minimal, traceable, evidence-grounded architecture.
                   </p>
                 </div>
@@ -1209,14 +1209,14 @@ function ArchitectureCanvas() {
                   <button
                     onClick={handleGenerateFromPrd}
                     disabled={isGenerating}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-medium text-xs flex items-center space-x-1.5 shadow-lg shadow-emerald-500/20 transition-colors duration-150 disabled:opacity-50"
+                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4F3FD9] text-white font-semibold text-xs flex items-center space-x-1.5 shadow-sm shadow-[#6C5CE7]/25 transition-all duration-150 disabled:opacity-50"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{isGenerating ? 'Synthesizing...' : 'Reason from PRD'}</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('prd')}
-                    className="px-3 py-2 rounded-xl bg-[#1A1E28] hover:bg-[#232836] text-xs font-semibold text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]"
+                    className="px-3.5 py-2 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-xs font-semibold text-[#111827] border border-[#E5E7EB]"
                   >
                     Open PRD
                   </button>
@@ -1230,76 +1230,76 @@ function ArchitectureCanvas() {
         {selectedNode && (
           <div
             onMouseDown={startInspectorResize}
-            className="w-1 bg-[#1A1E28] hover:bg-emerald-500 cursor-col-resize active:bg-emerald-400 transition-colors shrink-0 z-10"
+            className="w-1 bg-[#E5E7EB] hover:bg-[#6C5CE7] cursor-col-resize active:bg-[#5B4BDF] transition-colors shrink-0 z-10"
             title="Drag to resize inspector"
           />
         )}
 
-        {/* Context Information Panel */}
+        {/* Context Information Panel (Node Details) */}
         {selectedNode && (
           <div
             style={{ width: `${inspectorWidth}px` }}
-            className="border-l border-[rgba(238,240,245,0.08)] bg-[#090909] flex flex-col shrink-0 overflow-y-auto select-none"
+            className="border-l border-[#E5E7EB] bg-white flex flex-col shrink-0 overflow-y-auto select-none"
           >
             {/* Header */}
-            <div className="p-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
+            <div className="p-4 border-b border-[#E5E7EB] flex items-center justify-between">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs font-medium uppercase  text-[#A3A9B8]">
+                  <span className="text-xs font-semibold uppercase text-[#6C5CE7]">
                     {selectedNode.data.type}
                   </span>
                   {selectedNode.data.status && (
                     <span
-                      className={`text-xs font-medium px-1.5 py-0.5 rounded ${
+                      className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                         selectedNode.data.status === 'CONFIRMED'
-                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
                           : selectedNode.data.status === 'UNRESOLVED'
-                          ? 'bg-amber-950 text-amber-300 border border-amber-500/30'
-                          : 'bg-indigo-950 text-indigo-300 border border-indigo-500/30'
+                          ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                          : 'bg-[#EEF2FF] text-[#5B4BDF] border border-[#C7D2FE]'
                       }`}
                     >
                       {selectedNode.data.status}
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm font-medium text-white mt-1">{selectedNode.data.label}</h3>
+                <h3 className="text-sm font-semibold text-[#111827] mt-1">{selectedNode.data.label}</h3>
               </div>
               <button
                 onClick={() => handleSelectNode(null)}
-                className="text-[#7A8296] hover:text-white text-xs p-1"
+                className="text-[#6B7280] hover:text-[#111827] text-xs p-1 rounded-md hover:bg-[#F3F4F6]"
               >
                 ✕
               </button>
             </div>
 
             {/* Quick Actions Bar */}
-            <div className="px-4 py-2 border-b border-[rgba(238,240,245,0.08)] flex items-center space-x-2 bg-[#11141C]">
+            <div className="px-4 py-2 border-b border-[#E5E7EB] flex items-center space-x-2 bg-[#F8F9FC]">
               <button
                 onClick={() => enterInspectMode(selectedNode.id)}
-                className="px-2.5 py-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] text-xs font-semibold flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-full bg-white hover:bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] text-xs font-medium flex items-center space-x-1"
                 title="Isolate this component and direct neighbors"
               >
-                <Compass className="w-3 h-3 text-emerald-400" />
+                <Compass className="w-3 h-3 text-[#16A34A]" />
                 <span>Inspect</span>
               </button>
               <button
                 onClick={handleExpandConnectedNodes}
-                className="px-2.5 py-1 rounded bg-[#1A1E28] hover:bg-[#232836] text-[#A3A9B8] text-xs font-semibold flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-full bg-white hover:bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] text-xs font-medium flex items-center space-x-1"
                 title="Reveal one additional layer of connected nodes"
               >
-                <Layers className="w-3 h-3 text-blue-400" />
+                <Layers className="w-3 h-3 text-[#5B4BDF]" />
                 <span>+1 Layer</span>
               </button>
             </div>
 
             {/* Context Panel Tabs */}
-            <div className="flex border-b border-[rgba(238,240,245,0.08)] bg-[#11141C] text-xs font-semibold">
+            <div className="flex border-b border-[#E5E7EB] bg-[#F8F9FC] text-xs font-semibold">
               <button
                 onClick={() => setContextTab('overview')}
                 className={`flex-1 py-2.5 text-center border-b-2 transition-colors duration-150 ${
                   contextTab === 'overview'
-                    ? 'border-emerald-500 text-white'
-                    : 'border-transparent text-[#A3A9B8] hover:text-white'
+                    ? 'border-[#6C5CE7] text-[#5B4BDF] bg-white'
+                    : 'border-transparent text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
                 Overview
@@ -1311,8 +1311,8 @@ function ArchitectureCanvas() {
                 }}
                 className={`flex-1 py-2.5 text-center border-b-2 transition-colors duration-150 ${
                   contextTab === 'why'
-                    ? 'border-emerald-500 text-white'
-                    : 'border-transparent text-[#A3A9B8] hover:text-white'
+                    ? 'border-[#6C5CE7] text-[#5B4BDF] bg-white'
+                    : 'border-transparent text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
                 Why?
@@ -1324,8 +1324,8 @@ function ArchitectureCanvas() {
                 }}
                 className={`flex-1 py-2.5 text-center border-b-2 transition-colors duration-150 ${
                   contextTab === 'impact'
-                    ? 'border-emerald-500 text-white'
-                    : 'border-transparent text-[#A3A9B8] hover:text-white'
+                    ? 'border-[#6C5CE7] text-[#5B4BDF] bg-white'
+                    : 'border-transparent text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
                 Impact
@@ -1336,33 +1336,33 @@ function ArchitectureCanvas() {
             {contextTab === 'overview' && (
               <div className="p-4 space-y-4 text-xs">
                 <div>
-                  <label className="text-xs font-medium uppercase text-[#7A8296] ">
+                  <label className="text-xs font-medium uppercase text-[#6B7280]">
                     Technology Stack
                   </label>
-                  <div className="mt-1 font-mono text-[#EEF0F5] bg-[#1A1E28] p-2 rounded-lg border border-[#222]">
+                  <div className="mt-1 font-mono text-[#111827] bg-[#F8F9FC] p-2.5 rounded-xl border border-[#E5E7EB]">
                     {selectedNode.data.technology || 'Unspecified'}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium uppercase text-[#7A8296] ">
+                  <label className="text-xs font-medium uppercase text-[#6B7280]">
                     Description & Purpose
                   </label>
-                  <p className="mt-1 text-[#A3A9B8] leading-relaxed bg-[#1A1E28] p-2.5 rounded-lg border border-[#222]">
+                  <p className="mt-1 text-[#4B5563] leading-relaxed bg-[#F8F9FC] p-2.5 rounded-xl border border-[#E5E7EB]">
                     {selectedNode.data.purpose || selectedNode.data.description || 'No description provided.'}
                   </p>
                 </div>
 
                 {selectedNode.data.apis && selectedNode.data.apis.length > 0 && (
                   <div>
-                    <label className="text-xs font-medium uppercase text-[#7A8296] ">
+                    <label className="text-xs font-medium uppercase text-[#6B7280]">
                       APIs / Endpoints
                     </label>
                     <div className="mt-1 space-y-1">
                       {selectedNode.data.apis.map((api, i) => (
                         <div
                           key={i}
-                          className="font-mono text-xs text-emerald-300 bg-emerald-950/20 px-2 py-1 rounded border border-emerald-500/20"
+                          className="font-mono text-xs text-[#15803D] bg-[#ECFDF5] px-2.5 py-1 rounded-lg border border-[#A7F3D0]"
                         >
                           {api}
                         </div>
@@ -1373,7 +1373,7 @@ function ArchitectureCanvas() {
 
                 {selectedNode.data.sourceRequirements && selectedNode.data.sourceRequirements.length > 0 && (
                   <div>
-                    <label className="text-xs font-medium uppercase text-[#7A8296]  flex items-center space-x-1">
+                    <label className="text-xs font-medium uppercase text-[#6B7280] flex items-center space-x-1">
                       <LinkIcon className="w-3 h-3" />
                       <span>Linked Requirements</span>
                     </label>
@@ -1382,7 +1382,7 @@ function ArchitectureCanvas() {
                         <button
                           key={reqId}
                           onClick={() => setActiveTab('prd')}
-                          className="px-2 py-0.5 rounded bg-[#1A1E28] hover:bg-[#2c2c2c] text-[#A3A9B8] text-xs border border-[#333] transition-colors"
+                          className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5B4BDF] text-xs font-medium border border-[#C7D2FE] transition-colors"
                         >
                           {reqId}
                         </button>
@@ -1390,6 +1390,14 @@ function ArchitectureCanvas() {
                     </div>
                   </div>
                 )}
+
+                <button
+                  onClick={() => setActiveTab('code')}
+                  className="w-full h-9 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-xs font-semibold text-[#5B4BDF] transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <span>View Code</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             )}
 
@@ -1397,44 +1405,44 @@ function ArchitectureCanvas() {
             {contextTab === 'why' && (
               <div className="p-4 space-y-4 text-xs">
                 {isLoadingWhy ? (
-                  <div className="text-center py-8 text-[#7A8296]">Tracing backward provenance...</div>
+                  <div className="text-center py-8 text-[#6B7280]">Tracing backward provenance...</div>
                 ) : (
                   <>
-                    <div className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/20 space-y-2">
-                      <div className="font-medium text-emerald-300 flex items-center space-x-1.5">
+                    <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
+                      <div className="font-semibold text-[#15803D] flex items-center space-x-1.5">
                         <HelpCircle className="w-3.5 h-3.5" />
                         <span>Why does this component exist?</span>
                       </div>
-                      <p className="text-[#EEF0F5] leading-relaxed">
+                      <p className="text-[#111827] leading-relaxed">
                         {whyTracingData?.why?.reason || selectedNode.data.reason || 'Derived to satisfy core application user flow.'}
                       </p>
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium uppercase text-[#7A8296] ">
+                      <label className="text-xs font-medium uppercase text-[#6B7280]">
                         Evidence / Trace Provenance
                       </label>
-                      <p className="mt-1 text-[#A3A9B8] bg-[#1A1E28] p-2.5 rounded-lg border border-[#222]">
+                      <p className="mt-1 text-[#4B5563] bg-[#F8F9FC] p-2.5 rounded-xl border border-[#E5E7EB]">
                         {whyTracingData?.why?.evidence || selectedNode.data.evidence || 'Ground truth identified from PRD requirements.'}
                       </p>
                     </div>
 
                     {whyTracingData?.traceChain && (
-                      <div className="space-y-2 pt-2 border-t border-[rgba(238,240,245,0.08)]">
-                        <span className="text-xs font-medium uppercase text-[#7A8296] ">
+                      <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+                        <span className="text-xs font-medium uppercase text-[#6B7280]">
                           Backward Lineage
                         </span>
                         <div className="space-y-1.5">
-                          <div className="p-2 rounded bg-[#1A1E28] border border-[#222]">
-                            <span className="text-xs text-[#7A8296] block">User Need / Specification</span>
-                            <span className="text-[#EEF0F5]">{whyTracingData.traceChain.userNeed}</span>
+                          <div className="p-2.5 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB]">
+                            <span className="text-xs text-[#6B7280] block">User Need / Specification</span>
+                            <span className="text-[#111827] font-medium">{whyTracingData.traceChain.userNeed}</span>
                           </div>
                           <div className="flex justify-center">
-                            <ArrowRight className="w-3 h-3 text-[#7A8296] rotate-90" />
+                            <ArrowRight className="w-3 h-3 text-[#6B7280] rotate-90" />
                           </div>
-                          <div className="p-2 rounded bg-[#1A1E28] border border-[#222]">
-                            <span className="text-xs text-[#7A8296] block">Architecture Component</span>
-                            <span className="text-emerald-400 font-medium">{selectedNode.data.label}</span>
+                          <div className="p-2.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE]">
+                            <span className="text-xs text-[#6B7280] block">Architecture Component</span>
+                            <span className="text-[#5B4BDF] font-semibold">{selectedNode.data.label}</span>
                           </div>
                         </div>
                       </div>
@@ -1448,42 +1456,42 @@ function ArchitectureCanvas() {
             {contextTab === 'impact' && (
               <div className="p-4 space-y-4 text-xs">
                 {isLoadingImpact ? (
-                  <div className="text-center py-8 text-[#7A8296]">Calculating system impact...</div>
+                  <div className="text-center py-8 text-[#6B7280]">Calculating system impact...</div>
                 ) : (
                   <>
-                    <div className="p-3 rounded-lg bg-[#1A1E28] border border-[#222] space-y-2">
-                      <div className="font-medium text-white flex items-center space-x-1.5">
-                        <Activity className="w-3.5 h-3.5 text-[#A3A9B8]" />
+                    <div className="p-3 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] space-y-2">
+                      <div className="font-semibold text-[#111827] flex items-center space-x-1.5">
+                        <Activity className="w-3.5 h-3.5 text-[#5B4BDF]" />
                         <span>Downstream Dependent Components</span>
                       </div>
                       {impactData?.impact?.dependentComponents && impactData.impact.dependentComponents.length > 0 ? (
                         <div className="space-y-1">
                           {impactData.impact.dependentComponents.map((d: any) => (
-                            <div key={d.nodeId} className="px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8]">
+                            <div key={d.nodeId} className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-[#111827]">
                               {d.label}
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[#7A8296] italic">No downstream dependencies.</p>
+                        <p className="text-[#6B7280] italic">No downstream dependencies.</p>
                       )}
                     </div>
 
-                    <div className="p-3 rounded-lg bg-[#1A1E28] border border-[#222] space-y-2">
-                      <span className="font-medium text-white block">Affected Requirements</span>
+                    <div className="p-3 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] space-y-2">
+                      <span className="font-semibold text-[#111827] block">Affected Requirements</span>
                       {impactData?.impact?.affectedRequirements && impactData.impact.affectedRequirements.length > 0 ? (
                         <div className="space-y-1">
                           {impactData.impact.affectedRequirements.map((r: any) => (
-                            <div key={r.id} className="text-[#A3A9B8] flex items-center justify-between">
+                            <div key={r.id} className="text-[#374151] flex items-center justify-between">
                               <span>
                                 {r.identifier} — {r.title}
                               </span>
-                              <span className="text-xs text-[#7A8296]">{r.priority}</span>
+                              <span className="text-xs text-[#6B7280]">{r.priority}</span>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[#7A8296] italic">No direct requirement bindings.</p>
+                        <p className="text-[#6B7280] italic">No direct requirement bindings.</p>
                       )}
                     </div>
                   </>
@@ -1496,39 +1504,39 @@ function ArchitectureCanvas() {
 
       {/* Validation Health Modal */}
       {isHealthModalOpen && validationReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl select-none">
-            <div className="flex items-center justify-between pb-3 border-b border-[#222]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4">
+          <div className="bg-white border border-[#E5E7EB] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl select-none">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center space-x-2">
-                <Activity className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-base font-medium text-white">Architecture Health & Traceability</h3>
+                <Activity className="w-5 h-5 text-[#16A34A]" />
+                <h3 className="text-base font-semibold text-[#111827]">Architecture Health & Traceability</h3>
               </div>
-              <button onClick={() => setIsHealthModalOpen(false)} className="text-[#A3A9B8] hover:text-white">
+              <button onClick={() => setIsHealthModalOpen(false)} className="text-[#6B7280] hover:text-[#111827]">
                 ✕
               </button>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.12)]">
-                <span className="text-xs font-medium uppercase text-[#7A8296]">Requirement Coverage</span>
-                <p className="text-xl font-medium text-emerald-400 mt-1">
+              <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
+                <span className="text-xs font-medium uppercase text-[#6B7280]">Requirement Coverage</span>
+                <p className="text-xl font-bold text-[#16A34A] mt-1">
                   {validationReport.requirementCoveragePercentage}%
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.12)]">
-                <span className="text-xs font-medium uppercase text-[#7A8296]">Traceability</span>
-                <p className="text-xl font-medium text-blue-400 mt-1">{validationReport.traceabilityRating}</p>
+              <div className="p-3 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE]">
+                <span className="text-xs font-medium uppercase text-[#6B7280]">Traceability</span>
+                <p className="text-xl font-bold text-[#5B4BDF] mt-1">{validationReport.traceabilityRating}</p>
               </div>
-              <div className="p-3 rounded-xl bg-[#1A1E28] border border-[rgba(238,240,245,0.12)]">
-                <span className="text-xs font-medium uppercase text-[#7A8296]">Unresolved</span>
-                <p className="text-xl font-medium text-amber-400 mt-1">{validationReport.unresolvedComponents}</p>
+              <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">
+                <span className="text-xs font-medium uppercase text-[#6B7280]">Unresolved</span>
+                <p className="text-xl font-bold text-[#D97706] mt-1">{validationReport.unresolvedComponents}</p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-medium uppercase text-[#A3A9B8] ">Architecture Warnings</h4>
+              <h4 className="text-xs font-semibold uppercase text-[#6B7280]">Architecture Warnings</h4>
               {validationReport.warnings.length === 0 ? (
-                <p className="text-xs text-emerald-400 bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-500/20">
+                <p className="text-xs text-[#15803D] bg-[#ECFDF5] p-2.5 rounded-lg border border-[#A7F3D0]">
                   Zero architecture complexity or traceability warnings detected.
                 </p>
               ) : (
@@ -1538,10 +1546,10 @@ function ArchitectureCanvas() {
                       key={idx}
                       className={`p-2.5 rounded-lg text-xs flex items-start space-x-2 border ${
                         w.severity === 'CRITICAL'
-                          ? 'bg-red-950/30 border-red-500/30 text-red-300'
+                          ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
                           : w.severity === 'WARNING'
-                          ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
-                          : 'bg-zinc-900 border-zinc-800 text-[#A3A9B8]'
+                          ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                          : 'bg-[#F8F9FC] border-[#E5E7EB] text-[#4B5563]'
                       }`}
                     >
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1555,7 +1563,7 @@ function ArchitectureCanvas() {
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setIsHealthModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#222] hover:bg-[#333] text-xs font-semibold text-white"
+                className="px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-xs font-semibold text-white"
               >
                 Close Report
               </button>

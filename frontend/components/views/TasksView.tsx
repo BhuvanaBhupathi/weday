@@ -235,11 +235,11 @@ export default function TasksView() {
   }
 
   const columns = [
-    { id: 'BACKLOG', label: 'Refine', dotColor: 'bg-[#8B5CF6]', headerAccent: 'border-t-[#8B5CF6]', next: 'TODO', prev: null },
-    { id: 'TODO', label: 'To Do', dotColor: 'bg-[#3B82F6]', headerAccent: 'border-t-[#3B82F6]', next: 'IN_PROGRESS', prev: 'BACKLOG' },
-    { id: 'IN_PROGRESS', label: 'In Progress', dotColor: 'bg-[#22D3EE]', headerAccent: 'border-t-[#22D3EE]', next: 'IN_REVIEW', prev: 'TODO' },
-    { id: 'IN_REVIEW', label: 'Review', dotColor: 'bg-[#F59E0B]', headerAccent: 'border-t-[#F59E0B]', next: 'DONE', prev: 'IN_PROGRESS' },
-    { id: 'DONE', label: 'Deploy', dotColor: 'bg-[#22C55E]', headerAccent: 'border-t-[#22C55E]', next: null, prev: 'IN_REVIEW' },
+    { id: 'BACKLOG', label: 'Refine', colBg: 'bg-[#F1F5F9] border-[#E2E8F0]', dotColor: 'bg-[#6C5CE7]', next: 'TODO', prev: null },
+    { id: 'TODO', label: 'To Do', colBg: 'bg-[#EFF6FF] border-[#DBEAFE]', dotColor: 'bg-[#3B82F6]', next: 'IN_PROGRESS', prev: 'BACKLOG' },
+    { id: 'IN_PROGRESS', label: 'In Progress', colBg: 'bg-[#F3EEFF] border-[#E9D5FF]', dotColor: 'bg-[#6C5CE7]', next: 'IN_REVIEW', prev: 'TODO' },
+    { id: 'IN_REVIEW', label: 'Review', colBg: 'bg-[#FFFBEB] border-[#FDE68A]', dotColor: 'bg-[#F59E0B]', next: 'DONE', prev: 'IN_PROGRESS' },
+    { id: 'DONE', label: 'Deploy', colBg: 'bg-[#ECFDF5] border-[#D1FAE5]', dotColor: 'bg-[#16A34A]', next: null, prev: 'IN_REVIEW' },
   ];
 
   const filteredTasks = tasks.filter((t) => {
@@ -252,7 +252,7 @@ export default function TasksView() {
   });
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#080912] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6FA] text-[#111827] overflow-hidden select-none">
       {/* Top Toolbar (Slide Bar + Close) */}
       <ScrollableHeader
         onClose={() => setActiveTab('overview')}
@@ -304,12 +304,12 @@ export default function TasksView() {
             value={taskSearch}
             onChange={(e) => setTaskSearch(e.target.value)}
             placeholder="Search tasks..."
-            className="h-7 w-40 px-2.5 rounded-lg bg-[#10121E] border border-[rgba(139,92,246,0.2)] text-xs text-white placeholder-[#64748B] outline-none focus:border-[#8B5CF6]"
+            className="h-7 w-40 px-3 rounded-full bg-[#F5F6FA] border border-[#E5E7EB] text-xs text-[#111827] placeholder-[#6B7280] outline-none focus:border-[#6C5CE7]"
           />
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="h-7 px-2 rounded-lg bg-[#10121E] border border-[rgba(139,92,246,0.2)] text-xs text-[#94A3B8] outline-none"
+            className="h-7 px-2.5 rounded-full bg-[#F5F6FA] border border-[#E5E7EB] text-xs text-[#4B5565] outline-none"
           >
             <option value="ALL">All Priorities</option>
             <option value="CRITICAL">Critical</option>
@@ -319,21 +319,21 @@ export default function TasksView() {
           </select>
           <button
             onClick={() => setIsMilestoneModalOpen(true)}
-            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#F8FAFC] border border-[rgba(139,92,246,0.16)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+            className="h-7 px-2.5 rounded-full bg-white hover:bg-[#F5F6FA] text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Target className="w-3.5 h-3.5 text-[#A78BFA]" />
+            <Target className="w-3.5 h-3.5 text-[#5B4BDF]" />
             <span>New milestone</span>
           </button>
           <button
             onClick={() => setIsConcernModalOpen(true)}
-            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#F8FAFC] border border-[rgba(139,92,246,0.16)] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
+            className="h-7 px-2.5 rounded-full bg-white hover:bg-[#F5F6FA] text-[#111827] border border-[#E5E7EB] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap"
           >
-            <AlertOctagon className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <AlertOctagon className="w-3.5 h-3.5 text-[#D97706]" />
             <span>Raise concern</span>
           </button>
           <button
             onClick={() => setIsConcernsOpen((v) => !v)}
-            className="h-7 px-2.5 rounded-lg bg-[#10121E] hover:bg-[#171B2C] text-[#94A3B8] hover:text-white border border-[rgba(139,92,246,0.16)] text-xs font-medium whitespace-nowrap tabular-nums"
+            className="h-7 px-2.5 rounded-full bg-white hover:bg-[#F5F6FA] text-[#4B5565] border border-[#E5E7EB] text-xs font-medium whitespace-nowrap tabular-nums"
           >
             {isConcernsOpen ? 'Hide gates' : `Gates (${concerns.length})`}
           </button>
@@ -342,7 +342,7 @@ export default function TasksView() {
               setTaskTargetStatus('TODO');
               setIsTaskModalOpen(true);
             }}
-            className="h-7 px-3 rounded-lg bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#7C3AED] hover:to-[#5B21B6] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+            className="h-7 px-3.5 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Task</span>
@@ -431,8 +431,8 @@ export default function TasksView() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden bg-[#080912]">
-        {/* SUB-VIEW 1: 5-COLUMN OBSIDIAN KANBAN BOARD */}
+      <div className="flex-1 flex overflow-hidden bg-[#F5F6FA]">
+        {/* SUB-VIEW 1: 5-COLUMN CLOUD-LAVENDER PASTEL KANBAN */}
         {activeSubTab === 'kanban' && (
           <div className="flex-1 flex gap-3.5 p-4 overflow-x-auto overflow-y-hidden">
             {columns.map((col) => {
@@ -440,15 +440,15 @@ export default function TasksView() {
               return (
                 <div
                   key={col.id}
-                  className={`flex-1 min-w-[235px] flex flex-col rounded-2xl bg-[#0B0D18] border border-[rgba(139,92,246,0.14)] border-t-2 ${col.headerAccent} p-3 overflow-hidden`}
+                  className={`flex-1 min-w-[235px] flex flex-col rounded-2xl border p-3 overflow-hidden ${col.colBg}`}
                 >
-                  <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[rgba(255,255,255,0.06)]">
+                  <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[rgba(15,23,42,0.06)]">
                     <div className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${col.dotColor}`} />
-                      <span className="text-xs font-semibold text-[#F8FAFC]">{col.label}</span>
+                      <span className={`w-2.5 h-2.5 rounded-full ${col.dotColor}`} />
+                      <span className="text-xs font-semibold text-[#111827]">{col.label}</span>
                     </div>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#171B2C] text-[#94A3B8] tabular-nums">
-                      ({colTasks.length})
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white text-[#4B5565] border border-[#E5E7EB] tabular-nums">
+                      {colTasks.length}
                     </span>
                   </div>
 
@@ -456,18 +456,18 @@ export default function TasksView() {
                     {colTasks.map((t) => {
                       const prioBadge =
                         t.priority === 'CRITICAL' || t.priority === 'HIGH'
-                          ? 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30'
+                          ? 'bg-[#FEE2E2] text-[#DC2626]'
                           : t.priority === 'MEDIUM'
-                          ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30'
-                          : 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30';
+                          ? 'bg-[#FEF3C7] text-[#D97706]'
+                          : 'bg-[#DCFCE7] text-[#16A34A]';
                       return (
                         <div
                           key={t.id}
-                          className="p-3.5 rounded-xl bg-[#10121E] border border-[rgba(139,92,246,0.14)] hover:border-[#8B5CF6]/45 transition-colors space-y-2.5 select-text"
+                          className="p-3.5 rounded-xl bg-white border border-[#E5E7EB] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:border-[#6C5CE7]/45 transition-colors space-y-2.5 select-text"
                         >
-                          <p className="text-xs font-semibold text-[#F8FAFC] leading-snug">{t.title}</p>
+                          <p className="text-xs font-semibold text-[#111827] leading-snug">{t.title}</p>
                           {t.description && (
-                            <p className="text-[11px] text-[#94A3B8] line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-[#6B7280] line-clamp-2 leading-relaxed">
                               {t.description}
                             </p>
                           )}
@@ -479,11 +479,11 @@ export default function TasksView() {
                                   key={st.id}
                                   type="button"
                                   onClick={() => handleToggleSubtask(st.id)}
-                                  className="w-full text-left flex items-center space-x-1.5 text-[11px] text-[#94A3B8] hover:text-white"
+                                  className="w-full text-left flex items-center space-x-1.5 text-[11px] text-[#4B5565] hover:text-[#111827]"
                                 >
                                   <CheckCircle2
                                     className={`w-3 h-3 shrink-0 ${
-                                      st.status === 'DONE' ? 'text-[#22C55E]' : 'text-[#64748B]'
+                                      st.status === 'DONE' ? 'text-[#16A34A]' : 'text-[#9CA3AF]'
                                     }`}
                                   />
                                   <span className={st.status === 'DONE' ? 'line-through opacity-60' : ''}>
@@ -496,15 +496,15 @@ export default function TasksView() {
 
                           <div className="flex flex-wrap items-center gap-1.5">
                             {t.milestone && (
-                              <span className="inline-flex items-center space-x-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#171B2C] text-[#94A3B8]">
-                                <Target className="w-2.5 h-2.5 text-[#A78BFA]" />
+                              <span className="inline-flex items-center space-x-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F5F6FA] text-[#4B5565]">
+                                <Target className="w-2.5 h-2.5 text-[#5B4BDF]" />
                                 <span>{t.milestone.title}</span>
                               </span>
                             )}
                             {t.relatedArtifactId && (
                               <button
                                 onClick={() => setActiveTab('prd')}
-                                className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#A78BFA] hover:bg-[#8B5CF6]/25"
+                                className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#5B4BDF] hover:bg-[#E0E7FF]"
                                 title="Jump to Living PRD"
                               >
                                 <FileText className="w-2.5 h-2.5" />
@@ -513,15 +513,15 @@ export default function TasksView() {
                             )}
                           </div>
 
-                          <div className="flex items-center justify-between pt-1.5 border-t border-[rgba(255,255,255,0.05)] text-[11px]">
+                          <div className="flex items-center justify-between pt-1.5 border-t border-[#F3F4F6] text-[11px]">
                             <div className="flex items-center gap-1.5">
-                              <span className={`font-mono px-2 py-0.5 rounded-full border text-[10px] ${prioBadge}`}>
+                              <span className={`font-medium px-2.5 py-0.5 rounded-full text-[10px] ${prioBadge}`}>
                                 {t.priority}
                               </span>
                               {t.isAiRecommended && !t.approvedAt && (
                                 <button
                                   onClick={() => handleApproveAiTask(t.id)}
-                                  className="px-2 py-0.5 rounded-full bg-[#8B5CF6] text-white text-[10px] font-medium hover:bg-[#7C3AED]"
+                                  className="px-2.5 py-0.5 rounded-full bg-[#6C5CE7] text-white text-[10px] font-medium hover:bg-[#5B4BDF]"
                                 >
                                   Approve
                                 </button>
@@ -532,7 +532,7 @@ export default function TasksView() {
                               {t.assignee && (
                                 <span
                                   title={t.assignee.displayName || t.assignee.username}
-                                  className="w-5 h-5 rounded-full bg-[#8B5CF6]/25 text-[#A78BFA] text-[10px] font-semibold flex items-center justify-center uppercase mr-1"
+                                  className="w-5 h-5 rounded-full bg-[#EEF2FF] text-[#5B4BDF] text-[10px] font-semibold flex items-center justify-center uppercase mr-1"
                                 >
                                   {(t.assignee.displayName || t.assignee.username || 'U')[0]}
                                 </span>
@@ -541,7 +541,7 @@ export default function TasksView() {
                                 <button
                                   onClick={() => handleTaskStatus(t.id, col.prev!)}
                                   title={`Move back to ${col.prev}`}
-                                  className="p-1 rounded bg-[#171B2C] hover:bg-[#232942] text-[#94A3B8] hover:text-white"
+                                  className="p-1 rounded bg-[#F5F6FA] hover:bg-[#E5E7EB] text-[#4B5565]"
                                 >
                                   <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
                                 </button>
@@ -550,7 +550,7 @@ export default function TasksView() {
                                 <button
                                   onClick={() => handleTaskStatus(t.id, col.next!)}
                                   title={`Move to ${col.next}`}
-                                  className="p-1 rounded bg-[#171B2C] hover:bg-[#8B5CF6] text-[#F8FAFC] hover:text-white"
+                                  className="p-1 rounded bg-[#F5F6FA] hover:bg-[#6C5CE7] text-[#111827] hover:text-white"
                                 >
                                   <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                                 </button>
@@ -562,7 +562,7 @@ export default function TasksView() {
                     })}
 
                     {colTasks.length === 0 && (
-                      <div className="h-24 flex items-center justify-center text-xs text-[#64748B]">
+                      <div className="h-24 flex items-center justify-center text-xs text-[#6B7280]">
                         No tasks in {col.label}
                       </div>
                     )}
@@ -574,7 +574,7 @@ export default function TasksView() {
                       setTaskTargetStatus(col.id);
                       setIsTaskModalOpen(true);
                     }}
-                    className="mt-2.5 h-8 rounded-xl border border-dashed border-[rgba(255,255,255,0.08)] hover:border-[#8B5CF6]/50 text-xs text-[#64748B] hover:text-white flex items-center justify-center gap-1 transition-colors shrink-0"
+                    className="mt-2.5 h-8 rounded-xl bg-white/70 hover:bg-white border border-dashed border-[rgba(15,23,42,0.14)] text-xs font-medium text-[#4B5565] hover:text-[#5B4BDF] flex items-center justify-center gap-1 transition-colors shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Task</span>

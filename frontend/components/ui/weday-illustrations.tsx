@@ -7,30 +7,15 @@ interface LogoProps {
 }
 
 /**
- * Rounded violet sparkle badge matching WEday's Light Cloud-Lavender brand mark.
+ * Twin four-point violet spark brand mark matching WEday's app and taskbar icon.
  */
 export function WedaySparkLogo({ className = 'w-8 h-8' }: LogoProps) {
   return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-label="WEday Logo"
-    >
-      <defs>
-        <linearGradient id="wedaySparkGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8B7EFF" />
-          <stop offset="100%" stopColor="#5B4BDF" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#wedaySparkGrad)" />
-      <path
-        d="M18 8.5L20.1 15.9L27.5 18L20.1 20.1L18 27.5L15.9 20.1L8.5 18L15.9 15.9L18 8.5Z"
-        fill="#FFFFFF"
-      />
-      <circle cx="26.5" cy="9.5" r="1.5" fill="#E0E7FF" />
-    </svg>
+    <img
+      src="/weday-mark.png"
+      alt="WEday Logo"
+      className={`${className} object-contain shrink-0`}
+    />
   );
 }
 

@@ -1,13 +1,14 @@
 import React from 'react';
+import { WedaySparkLogo } from '../../components/ui/weday-illustrations';
 
 export default function WorkspaceLoading() {
   return (
-    <div className="h-screen w-screen bg-[#000000] flex flex-col items-center justify-center space-y-4 select-none">
-      <div className="flex items-center space-x-0.5">
-        <span className="font-inconsolata font-black text-3xl tracking-tighter text-white">WE</span>
-        <span className="w-2 h-2 rounded-full bg-[#C4B5FD] shadow-[0_0_8px_#C4B5FD] mt-1" />
+    <div className="h-screen w-screen bg-[#F5F6FA] flex flex-col items-center justify-center space-y-4 select-none">
+      <div className="flex items-center space-x-2.5">
+        <WedaySparkLogo className="w-9 h-9" />
+        <span className="font-semibold text-2xl tracking-tight text-[#191927]">WEday</span>
       </div>
-      <div className="w-5 h-5 rounded-full border-2 border-zinc-800 border-t-zinc-300 animate-spin" />
+      <div className="w-5 h-5 rounded-full border-2 border-[#E8E8F0] border-t-[#6C5CE7] animate-spin" />
     </div>
   );
 }

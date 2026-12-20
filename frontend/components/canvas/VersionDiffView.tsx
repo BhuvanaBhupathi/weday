@@ -23,11 +23,11 @@ const MODES: Array<{ id: DiffMode; label: string }> = [
 ];
 
 const STATE_COLORS: Record<string, { border: string; badge: string; label: string }> = {
-  ADDED: { border: 'border-emerald-400/80', badge: 'bg-emerald-500/15 text-emerald-300', label: 'Added' },
-  REMOVED: { border: 'border-rose-400/80', badge: 'bg-rose-500/15 text-rose-300', label: 'Removed' },
-  MODIFIED: { border: 'border-amber-400/80', badge: 'bg-amber-500/15 text-amber-300', label: 'Modified' },
-  MOVED: { border: 'border-sky-400/80', badge: 'bg-sky-500/15 text-sky-300', label: 'Moved' },
-  UNCHANGED: { border: 'border-[rgba(238,240,245,0.12)]', badge: 'bg-[#1A1E28] text-[#7A8296]', label: '' },
+  ADDED: { border: 'border-[#2DBD85]', badge: 'bg-[#2DBD85]/15 text-[#2DBD85]', label: 'Added' },
+  REMOVED: { border: 'border-[#EF6675]', badge: 'bg-[#EF6675]/15 text-[#EF6675]', label: 'Removed' },
+  MODIFIED: { border: 'border-[#F3A63B]', badge: 'bg-[#F3A63B]/15 text-[#F3A63B]', label: 'Modified' },
+  MOVED: { border: 'border-[#4C91E8]', badge: 'bg-[#4C91E8]/15 text-[#4C91E8]', label: 'Moved' },
+  UNCHANGED: { border: 'border-[#E8E8F0]', badge: 'bg-[#F5F6FA] text-[#737487]', label: '' },
 };
 
 // Read-only snapshot node for diff panes
@@ -35,10 +35,10 @@ function DiffNode({ data }: NodeProps) {
   const state = (data.state as string) || 'UNCHANGED';
   const c = STATE_COLORS[state] || STATE_COLORS.UNCHANGED;
   return (
-    <div className={`rounded-lg border bg-[#11141C] px-3 py-2 min-w-[140px] max-w-[220px] ${c.border}`}>
-      <div className="text-xs font-semibold text-[#EEF0F5] truncate">{(data.title as string) || (data.type as string)}</div>
+    <div className={`rounded-lg border bg-white px-3 py-2 min-w-[140px] max-w-[220px] shadow-xs ${c.border}`}>
+      <div className="text-xs font-semibold text-[#191927] truncate">{(data.title as string) || (data.type as string)}</div>
       <div className="flex items-center gap-1.5 mt-1">
-        <span className="text-xs font-mono uppercase text-[#7A8296]">{data.type as string}</span>
+        <span className="text-xs font-mono uppercase text-[#737487]">{data.type as string}</span>
         {c.label && <span className={`text-xs font-mono px-1 py-px rounded ${c.badge}`}>{c.label}</span>}
       </div>
     </div>
@@ -105,10 +105,10 @@ function DiffPane({ title, snapshot, diff, side }: { title: string; snapshot: Ca
   }, [snapshot, diff, side]);
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col border border-[rgba(238,240,245,0.08)] rounded-xl overflow-hidden bg-[#0B0D14]">
-      <div className="h-8 px-3 flex items-center justify-between bg-[#07080D] border-b border-[rgba(238,240,245,0.08)] shrink-0">
-        <span className="text-xs font-mono uppercase  text-[#A3A9B8] truncate">{title}</span>
-        <span className="text-xs text-[#7A8296] font-mono">
+    <div className="flex-1 min-w-0 flex flex-col border border-[#E8E8F0] rounded-xl overflow-hidden bg-[#F5F6FA]">
+      <div className="h-8 px-3 flex items-center justify-between bg-white border-b border-[#E8E8F0] shrink-0">
+        <span className="text-xs font-mono uppercase text-[#737487] truncate">{title}</span>
+        <span className="text-xs text-[#A0A1B2] font-mono">
           {(snapshot.nodes || []).length} nodes
         </span>
       </div>
@@ -166,22 +166,22 @@ export default function VersionDiffView({ bandId, versionId, onClose }: VersionD
 
   if (loading) {
     return (
-      <div className="absolute inset-0 z-30 bg-[#0B0D14] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-5 h-5 text-[#7A8296] animate-spin" />
-        <span className="text-xs text-[#7A8296]">Computing visual diff…</span>
+      <div className="absolute inset-0 z-30 bg-[#F5F6FA] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-5 h-5 text-[#6C5CE7] animate-spin" />
+        <span className="text-xs text-[#737487]">Computing visual diff…</span>
       </div>
     );
   }
 
   if (error || !result) {
     return (
-      <div className="absolute inset-0 z-30 bg-[#0B0D14] flex flex-col items-center justify-center gap-3 p-6">
-        <GitCompareArrows className="w-6 h-6 text-[#7A8296]" />
-        <p className="text-sm text-[#A3A9B8]">Version comparison unavailable</p>
-        <p className="text-xs text-[#7A8296] max-w-sm text-center">{error}</p>
+      <div className="absolute inset-0 z-30 bg-[#F5F6FA] flex flex-col items-center justify-center gap-3 p-6">
+        <GitCompareArrows className="w-6 h-6 text-[#737487]" />
+        <p className="text-sm text-[#191927] font-medium">Version comparison unavailable</p>
+        <p className="text-xs text-[#737487] max-w-sm text-center">{error}</p>
         <button
           onClick={onClose}
-          className="mt-2 px-4 py-1.5 rounded-lg bg-[#1A1E28] hover:bg-[#1A1E28] text-xs text-[#EEF0F5] border border-[rgba(238,240,245,0.12)]"
+          className="mt-2 px-4 py-1.5 rounded-lg bg-white hover:bg-[#F5F6FA] text-xs text-[#191927] border border-[#E8E8F0]"
         >
           Back to canvas
         </button>
@@ -192,19 +192,19 @@ export default function VersionDiffView({ bandId, versionId, onClose }: VersionD
   const { diff } = result;
 
   return (
-    <div className="absolute inset-0 z-30 bg-[#0B0D14] flex flex-col animate-fade-in">
+    <div className="absolute inset-0 z-30 bg-[#F5F6FA] flex flex-col animate-fade-in">
       {/* Header */}
-      <div className="h-11 border-b border-[rgba(238,240,245,0.08)] bg-[#07080D] px-3.5 flex items-center gap-3 shrink-0">
+      <div className="h-11 border-b border-[#E8E8F0] bg-white px-3.5 flex items-center gap-3 shrink-0">
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-[#1A1E28] hover:bg-[#1A1E28] text-xs text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] transition-colors"
+          className="flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-[#F5F6FA] hover:bg-[#EEEAFE] text-xs text-[#191927] border border-[#E8E8F0] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Canvas
         </button>
         <div className="flex items-center gap-2 min-w-0">
-          <GitCompareArrows className="w-4 h-4 text-[#93C5FD] shrink-0" />
-          <span className="text-xs font-medium text-white truncate">Version comparison</span>
-          <span className="text-xs font-mono text-[#7A8296] truncate hidden md:inline">
+          <GitCompareArrows className="w-4 h-4 text-[#6C5CE7] shrink-0" />
+          <span className="text-xs font-medium text-[#191927] truncate">Version comparison</span>
+          <span className="text-xs font-mono text-[#737487] truncate hidden md:inline">
             {result.base.label} → {result.next.label}
           </span>
         </div>
@@ -215,8 +215,8 @@ export default function VersionDiffView({ bandId, versionId, onClose }: VersionD
               onClick={() => setMode(m.id)}
               className={`px-2.5 h-7 rounded-md text-xs font-medium transition-colors ${
                 mode === m.id
-                  ? 'bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/40'
-                  : 'text-[#A3A9B8] hover:text-white border border-transparent hover:bg-[#1A1E28]'
+                  ? 'bg-[#EEEAFE] text-[#6C5CE7] border border-[#8B7CF6]/40'
+                  : 'text-[#737487] hover:text-[#191927] border border-transparent hover:bg-[#F5F6FA]'
               }`}
             >
               {m.label}
@@ -229,24 +229,24 @@ export default function VersionDiffView({ bandId, versionId, onClose }: VersionD
       <div className="flex-1 min-h-0 flex gap-2 p-2">
         <DiffPane title={result.base.label} snapshot={result.base.snapshot} diff={diff} side="base" />
         <DiffPane title={result.next.label} snapshot={result.next.snapshot} diff={diff} side="next" />
-        <div className="w-64 shrink-0 border border-[rgba(238,240,245,0.08)] rounded-xl bg-[#07080D] flex flex-col overflow-hidden">
-          <div className="h-8 px-3 flex items-center justify-between bg-[#07080D] border-b border-[rgba(238,240,245,0.08)]">
-            <span className="text-xs font-mono uppercase  text-[#A3A9B8]">Changes</span>
+        <div className="w-64 shrink-0 border border-[#E8E8F0] rounded-xl bg-white flex flex-col overflow-hidden">
+          <div className="h-8 px-3 flex items-center justify-between bg-[#F5F6FA] border-b border-[#E8E8F0]">
+            <span className="text-xs font-mono uppercase text-[#737487]">Changes</span>
             <div className="flex items-center gap-1.5 text-xs font-mono">
-              <span className="text-emerald-300">+{diff.counts.ADDED}</span>
-              <span className="text-rose-300">−{diff.counts.REMOVED}</span>
-              <span className="text-amber-300">~{diff.counts.MODIFIED}</span>
-              <span className="text-sky-300">↔{diff.counts.MOVED}</span>
+              <span className="text-[#2DBD85]">+{diff.counts.ADDED}</span>
+              <span className="text-[#EF6675]">−{diff.counts.REMOVED}</span>
+              <span className="text-[#F3A63B]">~{diff.counts.MODIFIED}</span>
+              <span className="text-[#4C91E8]">↔{diff.counts.MOVED}</span>
             </div>
           </div>
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {items.length === 0 ? (
-              <p className="text-xs text-[#7A8296] px-2 py-3">No {mode !== 'all' ? mode : ''} changes.</p>
+              <p className="text-xs text-[#737487] px-2 py-3">No {mode !== 'all' ? mode : ''} changes.</p>
             ) : (
               items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="px-2 py-1.5 rounded-md bg-[#11141C] border border-[rgba(238,240,245,0.08)] flex items-start gap-2"
+                  className="px-2 py-1.5 rounded-md bg-[#F5F6FA] border border-[#E8E8F0] flex items-start gap-2"
                 >
                   <span
                     className={`shrink-0 mt-0.5 text-xs font-mono w-3 text-center ${

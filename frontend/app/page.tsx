@@ -174,9 +174,9 @@ export default function LandingPage() {
 
           <nav className="hidden md:flex items-center gap-8 text-sm">
             <a
-              href="#features"
+              href="#workflow"
               className={`transition-colors ${
-                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#4B5565] hover:text-[#111827]'
+                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#737487] hover:text-[#191927]'
               }`}
             >
               Product
@@ -184,27 +184,27 @@ export default function LandingPage() {
             <a
               href="#features"
               className={`transition-colors ${
-                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#4B5565] hover:text-[#111827]'
+                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#737487] hover:text-[#191927]'
               }`}
             >
               Features
             </a>
+            <a
+              href="#agents"
+              className={`transition-colors ${
+                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#737487] hover:text-[#191927]'
+              }`}
+            >
+              Pricing
+            </a>
             <button
               onClick={() => setIsAboutOpen(true)}
               className={`transition-colors ${
-                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#4B5565] hover:text-[#111827]'
+                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#737487] hover:text-[#191927]'
               }`}
             >
-              Architecture
+              Docs
             </button>
-            <Link
-              href="/workspace"
-              className={`transition-colors ${
-                isDark ? 'text-[#94A3B8] hover:text-white' : 'text-[#4B5565] hover:text-[#111827]'
-              }`}
-            >
-              Workspace
-            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -387,21 +387,21 @@ export default function LandingPage() {
             {[
               {
                 icon: Network,
-                tint: 'bg-[#EEF2FF] text-[#5B4BDF]',
+                tint: 'bg-[#EEEAFE] text-[#6C5CE7]',
                 title: 'Requirement Traceability',
                 desc: 'Link PRD specs to Architecture nodes, Kanban tasks, Git commits, Pull Requests, and verified CI TestRuns.',
               },
               {
                 icon: GitBranch,
-                tint: 'bg-[#ECFDF5] text-[#16A34A]',
+                tint: 'bg-[#ECFDF5] text-[#2DBD85]',
                 title: 'Direct GitHub Engine',
-                desc: 'Connect selected public or private repositories cleanly with encrypted tokens, branch inspection, and PR diffs.',
+                desc: 'Connect selected public or private repositories cleanly with AES-256-GCM encrypted tokens, branch inspection, and PR diffs.',
               },
               {
                 icon: ShieldCheck,
-                tint: 'bg-[#FFFBEB] text-[#D97706]',
+                tint: 'bg-[#FEF3C7] text-[#F3A63B]',
                 title: 'Human-Gated AI Agents',
-                desc: '8 specialized intelligence agents analyze code, assess risks, and draft sprint plans awaiting your approval.',
+                desc: '8 specialized intelligence agents analyze code, assess risks, and draft sprint plans awaiting explicit team approval.',
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -411,19 +411,115 @@ export default function LandingPage() {
                   className={`p-6 rounded-2xl border space-y-3 ${
                     isDark
                       ? 'bg-[#10121E] border-[rgba(139,92,246,0.16)]'
-                      : 'bg-white border-[rgba(15,23,42,0.07)] shadow-[0_4px_20px_rgba(15,23,42,0.03)]'
+                      : 'bg-white border-[#E8E8F0] shadow-[0_4px_20px_rgba(25,25,39,0.03)]'
                   }`}
                 >
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.tint}`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-semibold">{item.title}</h3>
-                  <p className={`text-sm leading-relaxed ${isDark ? 'text-[#94A3B8]' : 'text-[#4B5565]'}`}>
+                  <p className={`text-sm leading-relaxed ${isDark ? 'text-[#94A3B8]' : 'text-[#737487]'}`}>
                     {item.desc}
                   </p>
                 </div>
               );
             })}
+          </section>
+
+          {/* How WEday Works Workflow Strip */}
+          <section
+            id="workflow"
+            className={`mt-10 p-8 rounded-[24px] border space-y-6 ${
+              isDark ? 'bg-[#10121E] border-[rgba(139,92,246,0.18)]' : 'bg-white border-[#E8E8F0]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#6C5CE7]">How WEday Works</p>
+                <h2 className="text-2xl font-bold mt-1">End-to-End Engineering Traceability</h2>
+              </div>
+              <Link
+                href="/workspace"
+                className="text-xs font-semibold text-[#6C5CE7] hover:underline flex items-center gap-1"
+              >
+                <span>Explore Live Workspace</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs">
+              {[
+                { step: '01', name: 'PRD Specs', desc: 'Living versioned docs' },
+                { step: '02', name: 'Architecture', desc: 'Interactive node graph' },
+                { step: '03', name: 'Task Board', desc: 'Human-gated Kanban' },
+                { step: '04', name: 'Code Viewer', desc: 'Monaco + SHA-256 notes' },
+                { step: '05', name: 'Git Sync', desc: 'Commits & PR diffs' },
+                { step: '06', name: 'CI Testing', desc: 'GitHub Actions runs' },
+                { step: '07', name: 'Reports', desc: 'Scheduled CSV & PDF' },
+              ].map((s) => (
+                <div
+                  key={s.step}
+                  className={`p-3.5 rounded-[14px] border space-y-1 ${
+                    isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.08)]' : 'bg-[#F5F6FA] border-[#E8E8F0]'
+                  }`}
+                >
+                  <span className="text-[10px] font-mono font-bold text-[#6C5CE7]">{s.step}</span>
+                  <p className="font-semibold">{s.name}</p>
+                  <p className={`text-[11px] ${isDark ? 'text-[#94A3B8]' : 'text-[#737487]'}`}>{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 8 Specialized AI Agents & Open Plan CTA */}
+          <section id="agents" className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div
+              className={`lg:col-span-8 p-7 rounded-[24px] border space-y-4 ${
+                isDark ? 'bg-[#10121E] border-[rgba(139,92,246,0.18)]' : 'bg-white border-[#E8E8F0]'
+              }`}
+            >
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#6C5CE7]">AI Agent Center</p>
+                <h2 className="text-xl font-bold mt-1">8 Coordinated Engineering Agents</h2>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                {[
+                  'Project Analyst',
+                  'Code Intelligence',
+                  'Task Planner',
+                  'Task Coordinator',
+                  'Testing Analyst',
+                  'Risk Assessment',
+                  'Reporting Agent',
+                  'Weekly Planner',
+                ].map((name) => (
+                  <div
+                    key={name}
+                    className={`p-3 rounded-[12px] border font-medium ${
+                      isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.08)]' : 'bg-[#F4F1FF] border-[#EEEAFE] text-[#191927]'
+                    }`}
+                  >
+                    {name}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 p-7 rounded-[24px] bg-[#6C5CE7] text-white flex flex-col justify-between gap-5">
+              <div className="space-y-2">
+                <p className="text-xs font-mono uppercase tracking-wider text-[#EEEAFE]">Open Source Workspace</p>
+                <h3 className="text-2xl font-bold">Free for Your Engineering Team</h3>
+                <p className="text-xs text-[#EEEAFE] leading-relaxed">
+                  Self-host with PostgreSQL + Redis or start locally in seconds with Google OAuth &amp; GitHub login.
+                </p>
+              </div>
+              <button
+                onClick={() => (user ? (window.location.href = '/workspace') : setIsGithubLoginOpen(true))}
+                className="h-10 px-5 rounded-full bg-white text-[#6C5CE7] text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#F4F1FF] transition-colors"
+              >
+                <span>{user ? 'Open Workspace' : 'Start for Free'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </section>
         </div>
       </main>

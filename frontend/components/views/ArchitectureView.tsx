@@ -47,9 +47,15 @@ import {
   ChevronRight,
   KeyRound,
   RotateCcw,
+  Download,
+  Plus,
+  Trash2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
 import ScrollableHeader from '../ui/scrollable-header';
+import { ConfirmationDialog } from '../design-system';
 import { api } from '../../lib/api';
 import { getLayoutedElements } from '../../lib/architecture-layout';
 import type {
@@ -156,6 +162,8 @@ function ArchitectureCanvas() {
   // Boards
   const [boards, setBoards] = useState<any[]>([]);
   const [activeBoardName, setActiveBoardName] = useState<string | null>(null);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [deleteNodeTarget, setDeleteNodeTarget] = useState<ArchitectureNode | null>(null);
 
   // Requirements for linking
   const [requirements, setRequirements] = useState<any[]>([]);
@@ -372,6 +380,7 @@ function ArchitectureCanvas() {
       id: e.edgeId,
       source: e.source,
       target: e.target,
+      type: 'default',
       label: e.label || '',
       animated: e.animated ?? true,
       style: { stroke: '#9CA3AF', strokeWidth: 1.5 },
@@ -780,6 +789,70 @@ function ArchitectureCanvas() {
     setContextMenu(null);
   }
 
+  function handleAddLibraryNode(preset: { type: string; label: string; technology: string; purpose: string }) {
+    const theme = NODE_THEMES[preset.type] || NODE_THEMES.default;
+    const id = `node-${preset.type}-${Date.now().toString(36)}`;
+    const idx = allNodes.length;
+    const pos = { x: 140 + (idx % 3) * 280, y: 120 + Math.floor(idx / 3) * 140 };
+    const newNode: ArchitectureNode = {
+      id,
+      position: pos,
+      data: {
+        label: preset.label,
+        type: preset.type,
+        technology: preset.technology,
+        purpose: preset.purpose,
+        description: preset.purpose,
+        status: 'AI_SUGGESTED',
+        source: 'manual',
+      },
+      style: {
+        background: theme.bg,
+        border: `1.5px solid ${theme.border}`,
+        borderRadius: '14px',
+        padding: '14px',
+        fontSize: '13px',
+        fontWeight: 600,
+        width: 240,
+        color: theme.text,
+        boxShadow: '0 4px 16px rgba(17, 24, 39, 0.06)',
+      },
+    };
+    setAllNodes((prev) => [...prev, newNode]);
+    setNodes((prev) => [...prev, newNode]);
+    handleSelectNode(id);
+  }
+
+  function handleDeleteNodeConfirm() {
+    if (!deleteNodeTarget) return;
+    const id = deleteNodeTarget.id;
+    setAllNodes((prev) => prev.filter((n) => n.id !== id));
+    setNodes((prev) => prev.filter((n) => n.id !== id));
+    setAllEdges((prev) => prev.filter((e) => e.source !== id && e.target !== id));
+    setEdges((prev) => prev.filter((e) => e.source !== id && e.target !== id));
+    if (selectedNodeId === id) {
+      setSelectedNodeId(null);
+    }
+    setDeleteNodeTarget(null);
+  }
+
+  function handleExportArchitecture() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      version: currentVersionNumber,
+      viewMode,
+      nodes: allNodes.map((n) => ({ id: n.id, position: n.position, data: n.data })),
+      edges: allEdges.map((e) => ({ id: e.id, source: e.source, target: e.target, label: e.label })),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `weday-architecture-v${currentVersionNumber || 1}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const selectedNode = useMemo(
     () => allNodes.find((n) => n.id === selectedNodeId) || null,
     [allNodes, selectedNodeId],
@@ -1061,6 +1134,15 @@ function ArchitectureCanvas() {
             )}
 
             <button
+              onClick={handleExportArchitecture}
+              disabled={allNodes.length === 0}
+              className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export</span>
+            </button>
+
+            <button
               onClick={handleSaveVersion}
               disabled={isSaving || nodes.length === 0}
               className="h-7 px-2.5 rounded-full bg-[#F8F9FC] hover:bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB] text-xs flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
@@ -1098,9 +1180,9 @@ function ArchitectureCanvas() {
 
       {/* Inspect Mode Banner */}
       {inspectIsolatedNodeId && (
-        <div className="h-9 bg-emerald-950/60 border-b border-emerald-500/30 px-4 flex items-center justify-between text-xs text-emerald-300">
+        <div className="h-9 bg-[#ECFDF5] border-b border-[#A7F3D0] px-4 flex items-center justify-between text-xs text-[#15803D]">
           <div className="flex items-center space-x-2">
-            <Compass className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <Compass className="w-4 h-4 text-[#2DBD85] animate-pulse" />
             <span>
               <strong>Inspect Mode Active:</strong> Isolating 1st-degree dependencies of{' '}
               <span className="underline font-medium">{selectedNode?.data.label}</span>
@@ -1108,7 +1190,7 @@ function ArchitectureCanvas() {
           </div>
           <button
             onClick={exitInspectMode}
-            className="px-2 py-0.5 rounded bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs flex items-center space-x-1"
+            className="px-2 py-0.5 rounded bg-white hover:bg-[#F5F6FA] border border-[#A7F3D0] text-[#15803D] text-xs flex items-center space-x-1"
           >
             <span>Exit Inspect (Esc)</span>
             <X className="w-3 h-3" />
@@ -1118,49 +1200,49 @@ function ArchitectureCanvas() {
 
       {/* Search Input Bar (Expandable) + Results */}
       {isSearchOpen && (
-        <div className="relative p-3 bg-[#11141C] border-b border-[#222] text-xs z-30">
+        <div className="relative p-3 bg-white border-b border-[#E8E8F0] text-xs z-30 shadow-xs">
           <div className="flex items-center space-x-3">
-            <Search className="w-4 h-4 text-[#A3A9B8]" />
+            <Search className="w-4 h-4 text-[#737487]" />
             <input
               type="text"
               placeholder="Search components, technologies, APIs, data entities, or requirement IDs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 bg-transparent border-none text-white focus:outline-none text-sm placeholder-zinc-500 font-sans"
+              className="flex-1 bg-transparent border-none text-[#191927] focus:outline-none text-sm placeholder-[#A0A1B2] font-sans"
               autoFocus
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="text-[#7A8296] hover:text-[#A3A9B8]">
+              <button onClick={() => setSearchQuery('')} className="text-[#737487] hover:text-[#191927]">
                 Clear
               </button>
             )}
             <button
               onClick={() => setIsSearchOpen(false)}
-              className="px-2 py-1 rounded bg-[#1A1E28] text-[#A3A9B8] hover:text-white"
+              className="px-2.5 py-1 rounded-lg bg-[#F5F6FA] border border-[#E8E8F0] text-[#737487] hover:text-[#191927]"
             >
               Close
             </button>
           </div>
 
-          {isSearching && searchQuery.trim() && <p className="mt-2 pl-7 text-[#7A8296]">Searching…</p>}
+          {isSearching && searchQuery.trim() && <p className="mt-2 pl-7 text-[#737487]">Searching…</p>}
 
           {!isSearching && searchQuery && (
-            <div className="mt-2 border border-[#222] rounded-lg bg-[#07080D] overflow-hidden">
+            <div className="mt-2 border border-[#E8E8F0] rounded-xl bg-white overflow-hidden shadow-sm">
               {searchResults.length === 0 ? (
-                <p className="px-3 py-2.5 text-[#7A8296]">No matches for “{searchQuery}”.</p>
+                <p className="px-3 py-2.5 text-[#737487]">No matches for “{searchQuery}”.</p>
               ) : (
                 <div className="max-h-64 overflow-y-auto">
                   {searchResults.map((r: any) => (
                     <button
                       key={r.nodeId}
                       onClick={() => handleSearchSelect(r)}
-                      className="w-full text-left px-3 py-2 hover:bg-[#1A1E28] border-b border-[rgba(238,240,245,0.08)] last:border-b-0 flex items-center justify-between gap-3"
+                      className="w-full text-left px-3 py-2 hover:bg-[#F5F6FA] border-b border-[#E8E8F0] last:border-b-0 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <span className="text-[#EEF0F5] font-medium">{r.label}</span>
-                        <span className="ml-2 text-xs text-[#7A8296] uppercase">{r.type}</span>
+                        <span className="text-[#191927] font-medium">{r.label}</span>
+                        <span className="ml-2 text-xs text-[#6C5CE7] uppercase">{r.type}</span>
                       </div>
-                      <span className="text-xs text-[#7A8296] shrink-0">{r.matchedField}</span>
+                      <span className="text-xs text-[#737487] shrink-0">{r.matchedField}</span>
                     </button>
                   ))}
                 </div>
@@ -1172,6 +1254,57 @@ function ArchitectureCanvas() {
 
       {/* Main Canvas & Context Panel */}
       <div className="flex-1 flex overflow-hidden relative bg-[#F8F9FC]">
+        {/* Left Node Library Panel */}
+        <div
+          className={`shrink-0 bg-white border-r border-[#E8E8F0] flex flex-col transition-all duration-150 ${
+            isLibraryOpen ? 'w-48' : 'w-11'
+          }`}
+        >
+          <div className="h-10 px-2.5 border-b border-[#E8E8F0] flex items-center justify-between">
+            {isLibraryOpen && (
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#737487]">
+                Node Library
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsLibraryOpen(!isLibraryOpen)}
+              title={isLibraryOpen ? 'Collapse Node Library' : 'Expand Node Library'}
+              className="p-1 rounded-[7px] text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]"
+            >
+              {isLibraryOpen ? <PanelLeftClose className="w-3.5 h-3.5" /> : <PanelLeftOpen className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+          {isLibraryOpen && (
+            <div className="p-2.5 space-y-1.5 overflow-y-auto text-xs">
+              {[
+                { type: 'frontend', label: 'Frontend UI', technology: 'Next.js / React', purpose: 'Client web interface' },
+                { type: 'backend', label: 'Backend Service', technology: 'NestJS / Node', purpose: 'Business logic & REST APIs' },
+                { type: 'database', label: 'Database', technology: 'PostgreSQL / Prisma', purpose: 'Persistent relational store' },
+                { type: 'api', label: 'API Gateway', technology: 'REST / GraphQL', purpose: 'External HTTP endpoint' },
+                { type: 'service', label: 'AI Agent Node', technology: 'WEday Orchestrator', purpose: 'Specialized AI worker' },
+                { type: 'auth', label: 'Auth Guard', technology: 'OAuth 2.0 / JWT', purpose: 'Session & RBAC validation' },
+              ].map((item) => {
+                const theme = NODE_THEMES[item.type] || NODE_THEMES.default;
+                return (
+                  <button
+                    key={item.type}
+                    type="button"
+                    onClick={() => handleAddLibraryNode(item)}
+                    className="w-full text-left p-2 rounded-[10px] border border-[#E8E8F0] hover:border-[#6C5CE7]/50 bg-[#F5F6FA]/70 hover:bg-[#F4F1FF] transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: theme.badge }} />
+                      <span className="font-medium text-[#191927] truncate">{item.label}</span>
+                    </div>
+                    <Plus className="w-3 h-3 text-[#6C5CE7] shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="flex-1 relative w-full h-full bg-[#F8F9FC]">
           <ReactFlow
             nodes={nodes}
@@ -1391,13 +1524,24 @@ function ArchitectureCanvas() {
                   </div>
                 )}
 
-                <button
-                  onClick={() => setActiveTab('code')}
-                  className="w-full h-9 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-xs font-semibold text-[#5B4BDF] transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <span>View Code</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setActiveTab('code')}
+                    className="flex-1 h-9 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-xs font-semibold text-[#5B4BDF] transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span>View Code</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteNodeTarget(selectedNode)}
+                    title="Delete node"
+                    className="h-9 px-3 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-xs font-semibold text-[#DC2626] flex items-center gap-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1672,11 +1816,11 @@ function ArchitectureCanvas() {
             }}
           />
           <div
-            className="fixed z-50 w-56 bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-xl shadow-2xl overflow-hidden py-1"
+            className="fixed z-50 w-56 bg-white border border-[#E8E8F0] rounded-xl shadow-lg overflow-hidden py-1"
             style={{ left: contextMenu.x, top: contextMenu.y }}
           >
-            <div className="px-3 py-1.5 border-b border-[rgba(238,240,245,0.08)]">
-              <p className="text-xs font-medium text-white truncate">
+            <div className="px-3 py-1.5 border-b border-[#E8E8F0]">
+              <p className="text-xs font-semibold text-[#191927] truncate">
                 {allNodes.find((n) => n.id === contextMenu.nodeId)?.data.label}
               </p>
             </div>
@@ -1685,9 +1829,9 @@ function ArchitectureCanvas() {
                 enterInspectMode(contextMenu.nodeId);
                 closeContextMenu();
               }}
-              className="w-full text-left px-3 py-1.5 text-xs text-[#A3A9B8] hover:bg-[#1A1E28] flex items-center space-x-2"
+              className="w-full text-left px-3 py-1.5 text-xs text-[#4B5563] hover:bg-[#F5F6FA] hover:text-[#191927] flex items-center space-x-2"
             >
-              <Compass className="w-3.5 h-3.5 text-emerald-400" />
+              <Compass className="w-3.5 h-3.5 text-[#2DBD85]" />
               <span>Inspect</span>
             </button>
             <button
@@ -1695,9 +1839,9 @@ function ArchitectureCanvas() {
                 handleExpandConnectedNodes();
                 closeContextMenu();
               }}
-              className="w-full text-left px-3 py-1.5 text-xs text-[#A3A9B8] hover:bg-[#1A1E28] flex items-center space-x-2"
+              className="w-full text-left px-3 py-1.5 text-xs text-[#4B5563] hover:bg-[#F5F6FA] hover:text-[#191927] flex items-center space-x-2"
             >
-              <Layers className="w-3.5 h-3.5 text-blue-400" />
+              <Layers className="w-3.5 h-3.5 text-[#4C91E8]" />
               <span>Expand Connected (+1 Layer)</span>
             </button>
             <button
@@ -1706,9 +1850,9 @@ function ArchitectureCanvas() {
                 fetchImpactAnalysis(contextMenu.nodeId);
                 closeContextMenu();
               }}
-              className="w-full text-left px-3 py-1.5 text-xs text-[#A3A9B8] hover:bg-[#1A1E28] flex items-center space-x-2"
+              className="w-full text-left px-3 py-1.5 text-xs text-[#4B5563] hover:bg-[#F5F6FA] hover:text-[#191927] flex items-center space-x-2"
             >
-              <Activity className="w-3.5 h-3.5 text-[#A3A9B8]" />
+              <Activity className="w-3.5 h-3.5 text-[#6C5CE7]" />
               <span>Show Impact</span>
             </button>
             <button
@@ -1717,9 +1861,9 @@ function ArchitectureCanvas() {
                 fetchWhyTracing(contextMenu.nodeId);
                 closeContextMenu();
               }}
-              className="w-full text-left px-3 py-1.5 text-xs text-[#A3A9B8] hover:bg-[#1A1E28] flex items-center space-x-2"
+              className="w-full text-left px-3 py-1.5 text-xs text-[#4B5563] hover:bg-[#F5F6FA] hover:text-[#191927] flex items-center space-x-2"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <HelpCircle className="w-3.5 h-3.5 text-[#2DBD85]" />
               <span>Why Does This Exist?</span>
             </button>
             <button
@@ -1727,14 +1871,24 @@ function ArchitectureCanvas() {
                 setContextTab('overview');
                 closeContextMenu();
               }}
-              className="w-full text-left px-3 py-1.5 text-xs text-[#A3A9B8] hover:bg-[#1A1E28] flex items-center space-x-2"
+              className="w-full text-left px-3 py-1.5 text-xs text-[#4B5563] hover:bg-[#F5F6FA] hover:text-[#191927] flex items-center space-x-2"
             >
-              <LinkIcon className="w-3.5 h-3.5 text-[#A3A9B8]" />
+              <LinkIcon className="w-3.5 h-3.5 text-[#737487]" />
               <span>View Related Requirements</span>
             </button>
           </div>
         </>
       )}
+
+      <ConfirmationDialog
+        open={Boolean(deleteNodeTarget)}
+        title="Delete architecture node?"
+        description={`This removes "${deleteNodeTarget?.data.label || 'component'}" and its edges from the canvas. Save a version afterwards to persist to history.`}
+        confirmLabel="Delete Node"
+        destructive
+        onConfirm={handleDeleteNodeConfirm}
+        onCancel={() => setDeleteNodeTarget(null)}
+      />
     </div>
   );
 }

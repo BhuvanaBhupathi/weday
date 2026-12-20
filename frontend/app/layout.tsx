@@ -1,11 +1,18 @@
 import type { Metadata } from 'next';
-import { Inter, IBM_Plex_Mono } from 'next/font/google';
+import { Inter, IBM_Plex_Mono, Nunito_Sans } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-nunito',
   display: 'swap',
 });
 
@@ -28,8 +35,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full ${inter.variable} ${ibmPlexMono.variable}`}>
-      <body className="h-full w-full bg-[#F5F6FA] text-[#111827] antialiased font-sans overflow-x-hidden">
+    <html
+      lang="en"
+      className={`h-full ${inter.variable} ${nunitoSans.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="h-full w-full bg-[#F5F6FA] text-[#191927] antialiased font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

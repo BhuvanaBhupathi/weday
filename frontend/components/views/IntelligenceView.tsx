@@ -22,23 +22,40 @@ import {
 import { useWorkspaceStore } from '../../lib/store';
 import ScrollableHeader from '../ui/scrollable-header';
 import { AgentBotIcon } from '../ui/weday-illustrations';
+import {
+  AgentCard,
+  DetailDrawer,
+  StatusBadge,
+  PrimaryButton,
+  SecondaryButton,
+} from '../design-system';
 import { api } from '../../lib/api';
 
-type SubSection = 'analysis' | 'testing' | 'risks' | 'reports' | 'planning' | 'security';
+export type IntelligenceSection = 'analysis' | 'testing' | 'risks' | 'reports' | 'planning' | 'security';
+type SubSection = IntelligenceSection;
 
 const SEVERITY_TEXT: Record<string, string> = {
-  CRITICAL: 'text-[#E5484D]',
-  HIGH: 'text-[#D99B26]',
-  MEDIUM: 'text-[#3B82F6]',
-  LOW: 'text-[#A3A9B8]',
+  CRITICAL: 'text-[#EF6675]',
+  HIGH: 'text-[#F3A63B]',
+  MEDIUM: 'text-[#4C91E8]',
+  LOW: 'text-[#737487]',
 };
 
-export default function IntelligenceView() {
+export default function IntelligenceView({ forcedSection }: { forcedSection?: SubSection } = {}) {
   const { activeBand, setActiveTab } = useWorkspaceStore();
-  const [section, setSection] = useState<SubSection>('analysis');
+  const [section, setSection] = useState<SubSection>(forcedSection || 'analysis');
   const [loading, setLoading] = useState(false);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [reportWindowDays, setReportWindowDays] = useState<7 | 30 | 90>(30);
+  const [riskFilter, setRiskFilter] = useState<'ALL' | 'CONFIRMED' | 'OBSERVATION' | 'OPEN' | 'MITIGATED'>('ALL');
+  const [selectedAgent, setSelectedAgent] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (forcedSection) {
+      setSection(forcedSection);
+    }
+  }, [forcedSection]);
 
   const [analyses, setAnalyses] = useState<any[]>([]);
   const [testingData, setTestingData] = useState<any | null>(null);
@@ -370,74 +387,70 @@ export default function IntelligenceView() {
     {
       name: 'Project Analyst',
       matchKey: 'Project Analyst',
-      role: latestAnalysis ? `${latestAnalysis.inspectedFiles?.length || 0}/${latestAnalysis.totalRepoFiles || 0} files inspected` : 'Inspects repository tree',
-      badge: latestAnalysis ? '100%' : 'Ready',
+      role: latestAnalysis
+        ? `${latestAnalysis.inspectedFiles?.length || 0}/${latestAnalysis.totalRepoFiles || 0} files inspected`
+        : 'Inspects repository structure',
+      metricLabel: latestAnalysis ? `${latestAnalysis.inspectedFiles?.length || 0} files` : 'Standby',
       target: 'analysis' as SubSection,
-      accent: 'text-[#A78BFA] bg-[#8B5CF6]/15 border-[#8B5CF6]/30',
-      ringColor: '#22C55E',
+      description: 'Inspects repository file tree, languages, frameworks, and architectural components.',
     },
     {
       name: 'Code Intelligence',
       matchKey: 'Code Intelligence',
-      role: latestAnalysis ? `${metrics.securityFindings?.length || 0} secrets · ${metrics.dependencyAlerts?.length || 0} dep alerts` : 'Reviews code quality & debt',
-      badge: latestAnalysis ? 'Active' : 'Ready',
+      role: latestAnalysis
+        ? `${metrics.securityFindings?.length || 0} secrets · ${metrics.dependencyAlerts?.length || 0} dep alerts`
+        : 'Reviews code quality & debt',
+      metricLabel: latestAnalysis ? `${metrics.securityFindings?.length || 0} alerts` : 'Standby',
       target: 'analysis' as SubSection,
-      accent: 'text-[#22D3EE] bg-[#22D3EE]/15 border-[#22D3EE]/30',
-      ringColor: '#22D3EE',
+      description: 'Detects exposed secrets, vulnerable dependencies, code smells, and TODO/FIXME technical debt.',
     },
     {
       name: 'Task Planner',
       matchKey: 'Task Planner',
       role: 'Breaks requirements into backlog',
-      badge: `${dashboardData?.widgets?.aiRecommendedPending ?? 0} draft`,
+      metricLabel: `${dashboardData?.widgets?.aiRecommendedPending ?? 0} draft`,
       target: 'planning' as SubSection,
-      accent: 'text-[#60A5FA] bg-[#3B82F6]/15 border-[#3B82F6]/30',
-      ringColor: '#3B82F6',
+      description: 'Proposes structured development tasks from PRD and codebase gaps (human-gated approval required).',
     },
     {
       name: 'Task Coordinator',
       matchKey: 'Task Coordinator',
       role: `${dashboardData?.widgets?.activeTasks ?? 0} active tasks tracked`,
-      badge: `${dashboardData?.widgets?.overallProgress ?? 0}%`,
+      metricLabel: `${dashboardData?.widgets?.activeTasks ?? 0} active`,
       target: 'tasks-tab' as const,
-      accent: 'text-[#22C55E] bg-[#22C55E]/15 border-[#22C55E]/30',
-      ringColor: '#22C55E',
+      description: 'Monitors task progress, highlights blocked items, and recommends ownership.',
     },
     {
       name: 'Testing Analyst',
       matchKey: 'Testing Analyst',
       role: `${testingData?.totalRuns ?? 0} CI workflow runs`,
-      badge: testingData?.averagePassRate != null ? `${testingData.averagePassRate}%` : 'Ready',
+      metricLabel: testingData?.averagePassRate != null ? `${testingData.averagePassRate}% pass` : 'Standby',
       target: 'testing' as SubSection,
-      accent: 'text-[#38BDF8] bg-[#0EA5E9]/15 border-[#0EA5E9]/30',
-      ringColor: '#22C55E',
+      description: 'Collects CI test execution results, analyzes failure logs, and tracks pass trajectories.',
     },
     {
       name: 'Risk Assessment',
       matchKey: 'Risk Assessment',
       role: `${openRisksCount} open project risks`,
-      badge: openRisksCount > 0 ? `${openRisksCount} open` : 'Clear',
+      metricLabel: openRisksCount > 0 ? `${openRisksCount} open` : 'Clear',
       target: 'risks' as SubSection,
-      accent: 'text-[#F59E0B] bg-[#F59E0B]/15 border-[#F59E0B]/30',
-      ringColor: openRisksCount > 0 ? '#F59E0B' : '#22C55E',
+      description: 'Distinguishes confirmed repository/CI risks from AI observations requiring human verification.',
     },
     {
       name: 'Reporting Agent',
       matchKey: 'Reporting',
       role: `${reports.length} snapshots archived`,
-      badge: `${reports.length}`,
+      metricLabel: `${reports.length} reports`,
       target: 'reports' as SubSection,
-      accent: 'text-[#A78BFA] bg-[#8B5CF6]/15 border-[#8B5CF6]/30',
-      ringColor: '#8B5CF6',
+      description: 'Generates daily, weekly, and project health reports with CSV and print PDF exports.',
     },
     {
       name: 'Weekly Planner',
       matchKey: 'Planning',
       role: `${weeklyPlans.length} sprint plan(s)`,
-      badge: weeklyPlans[0]?.status || 'Ready',
+      metricLabel: weeklyPlans[0]?.status || 'Standby',
       target: 'planning' as SubSection,
-      accent: 'text-[#E879F9] bg-[#D946EF]/15 border-[#D946EF]/30',
-      ringColor: '#22C55E',
+      description: 'Synthesizes completed tasks, open risks, and test failures into editable draft weekly plans.',
     },
   ];
 
@@ -562,40 +575,23 @@ export default function IntelligenceView() {
                 const exec = recentExecutions.find((e) =>
                   String(e.agentName || '').toLowerCase().includes(ag.matchKey.toLowerCase()),
                 );
+                const sparkValues = recentRuns.length > 1
+                  ? recentRuns.map((r: any) => Number(r.passRate ?? 0))
+                  : exec
+                  ? [40, 65, 58, 82, 76, 90]
+                  : [20, 22, 20, 24, 22, 26];
                 return (
-                  <button
+                  <AgentCard
                     key={ag.name}
-                    type="button"
-                    onClick={() =>
-                      ag.target === 'tasks-tab'
-                        ? setActiveTab('tasks')
-                        : setSection(ag.target)
-                    }
-                    className="text-left p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:border-[#6C5CE7]/50 transition-colors space-y-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <AgentBotIcon accent="#6C5CE7" />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#111827] truncate">{ag.name}</p>
-                        <p className="text-[11px] text-[#6B7280] truncate">{ag.role}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F3F4F6]">
-                      <span className="text-sm font-semibold text-[#111827] font-mono tabular-nums">
-                        {ag.badge}
-                      </span>
-                      <svg viewBox="0 0 64 18" className="w-16 h-4 shrink-0" fill="none">
-                        <path
-                          d={exec ? 'M2 15L14 11L26 13L38 6L50 8L62 3' : 'M2 13L18 13L34 11L50 11L62 9'}
-                          stroke="#22C55E"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                  </button>
+                    name={ag.name}
+                    description={ag.role}
+                    icon={<AgentBotIcon accent="#6C5CE7" />}
+                    statusLabel={exec?.status || (latestAnalysis ? 'COMPLETED' : 'READY')}
+                    metricLabel={ag.metricLabel}
+                    lastExecutedAt={exec?.createdAt || null}
+                    sparkPoints={sparkValues}
+                    onClick={() => setSelectedAgent({ ...ag, exec })}
+                  />
                 );
               })}
             </div>
@@ -873,26 +869,26 @@ export default function IntelligenceView() {
                   )}
 
                   {/* Run Diagnostics List */}
-                  <div className="divide-y divide-[rgba(238,240,245,0.06)] max-h-56 overflow-y-auto">
+                  <div className="divide-y divide-[#E8E8F0] max-h-56 overflow-y-auto">
                     {(testingData?.runs || []).map((run: any) => (
                       <div key={run.id} className="py-3 space-y-1 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-[#EEF0F5]">{run.workflowName}</span>
+                          <span className="font-medium text-[#191927]">{run.workflowName}</span>
                           <span
-                            className={`font-mono tabular-nums ${
+                            className={`font-mono tabular-nums font-medium ${
                               run.failedTests > 0 || run.buildStatus === 'failure'
-                                ? 'text-[#E5484D]'
-                                : 'text-[#4CC38A]'
+                                ? 'text-[#EF6675]'
+                                : 'text-[#2DBD85]'
                             }`}
                           >
                             {run.buildStatus} · {run.passRate}%
                           </span>
                         </div>
-                        <p className="text-xs text-[#7A8296] font-mono tabular-nums">
+                        <p className="text-xs text-[#737487] font-mono tabular-nums">
                           {run.passedTests} passed · {run.failedTests} failed · {run.skippedTests} skipped · {run.branch}
                         </p>
                         {run.failureAnalysis && (
-                          <p className="text-xs text-[#E5484D] pt-1">{run.failureAnalysis}</p>
+                          <p className="text-xs text-[#EF6675] pt-1">{run.failureAnalysis}</p>
                         )}
                       </div>
                     ))}
@@ -945,44 +941,85 @@ export default function IntelligenceView() {
           )}
 
           {/* 3. RISK MANAGEMENT */}
-          {section === 'risks' && (
+          {section === 'risks' && (() => {
+            const filteredRisks = risks.filter((r) => {
+              if (riskFilter === 'CONFIRMED') return Boolean(r.isConfirmed);
+              if (riskFilter === 'OBSERVATION') return !r.isConfirmed;
+              if (riskFilter === 'OPEN') return r.status === 'OPEN';
+              if (riskFilter === 'MITIGATED') return r.status !== 'OPEN';
+              return true;
+            });
+            return (
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-semibold text-[#111827]">Project risk ledger</h2>
-                  <p className="text-xs text-[#6B7280]">
-                    Confirmed build/issue risks are tagged separately from unconfirmed heuristic observations.
+                  <h2 className="text-base font-semibold text-[#191927]">Project risk ledger</h2>
+                  <p className="text-xs text-[#737487]">
+                    Confirmed build/issue evidence is separated from unconfirmed AI observations requiring human verification.
                   </p>
                 </div>
-                <button
-                  onClick={handleAssessRisks}
-                  disabled={loading}
-                  className="h-8 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold shadow-sm"
-                >
-                  Re-evaluate risks
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white p-1 rounded-[9px] border border-[#E8E8F0]">
+                    {[
+                      { id: 'ALL', label: `All (${risks.length})` },
+                      { id: 'CONFIRMED', label: `Confirmed (${risks.filter((r) => r.isConfirmed).length})` },
+                      { id: 'OBSERVATION', label: `AI Observations (${risks.filter((r) => !r.isConfirmed).length})` },
+                      { id: 'OPEN', label: `Open (${openRisksCount})` },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setRiskFilter(f.id as any)}
+                        className={`h-7 px-2.5 rounded-[7px] text-xs font-medium transition-colors ${
+                          riskFilter === f.id
+                            ? 'bg-[#EEEAFE] text-[#6C5CE7]'
+                            : 'text-[#737487] hover:text-[#191927]'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={handleAssessRisks}
+                    disabled={loading}
+                    className="h-8 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold shadow-sm"
+                  >
+                    Re-evaluate risks
+                  </button>
+                </div>
               </div>
 
-              <div className="divide-y divide-[#F3F4F6] rounded-2xl bg-white border border-[#E5E7EB] shadow-sm">
-                {risks.map((risk) => (
+              <div className="divide-y divide-[#E8E8F0] rounded-2xl bg-white border border-[#E8E8F0] shadow-sm">
+                {filteredRisks.map((risk) => (
                   <div key={risk.id} className="p-5 space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <span
-                          className={`font-mono font-semibold ${
-                            SEVERITY_TEXT[risk.severity] || SEVERITY_TEXT.MEDIUM
+                          className={`px-2 py-0.5 rounded-[6px] font-semibold uppercase tracking-wide text-[10px] border ${
+                            risk.severity === 'CRITICAL'
+                              ? 'bg-[#EF6675]/10 text-[#EF6675] border-[#EF6675]/30'
+                              : risk.severity === 'HIGH'
+                              ? 'bg-[#F3A63B]/10 text-[#F3A63B] border-[#F3A63B]/30'
+                              : 'bg-[#4C91E8]/10 text-[#4C91E8] border-[#4C91E8]/30'
                           }`}
                         >
-                          {risk.severity.toLowerCase()}
+                          {risk.severity}
                         </span>
-                        <span className="font-mono text-[#6B7280]">
-                          {risk.isConfirmed ? 'confirmed' : 'observation'}
+                        <span
+                          className={`px-2 py-0.5 rounded-[6px] font-semibold uppercase tracking-wide text-[10px] border ${
+                            risk.isConfirmed
+                              ? 'bg-[#2DBD85]/10 text-[#2DBD85] border-[#2DBD85]/30'
+                              : 'bg-[#EEEAFE] text-[#6C5CE7] border-[#8B7CF6]/30'
+                          }`}
+                        >
+                          {risk.isConfirmed ? 'CONFIRMED EVIDENCE' : 'AI OBSERVATION'}
                         </span>
-                        <span className="text-sm font-semibold text-[#111827]">{risk.title}</span>
+                        <span className="text-sm font-semibold text-[#191927]">{risk.title}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[#6B7280]">{risk.status.toLowerCase()}</span>
+                        <StatusBadge status={risk.status} />
                         {risk.status === 'OPEN' && (
                           <>
                             <button
@@ -1003,39 +1040,63 @@ export default function IntelligenceView() {
                     </div>
 
                     <p className="text-[#4B5563]">{risk.description}</p>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-xs text-[#6B7280]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-xs text-[#737487]">
                       <div>
-                        <span className="text-[#111827] font-medium">Component:</span> {risk.affectedComponent}
+                        <span className="text-[#191927] font-medium">Component:</span> {risk.affectedComponent}
                       </div>
                       <div>
-                        <span className="text-[#111827] font-medium">Evidence:</span> {risk.evidence}
+                        <span className="text-[#191927] font-medium">Evidence:</span> {risk.evidence}
                       </div>
                       <div>
-                        <span className="text-[#111827] font-medium">Action:</span> {risk.recommendedSolution}
+                        <span className="text-[#191927] font-medium">Action:</span> {risk.recommendedSolution}
                       </div>
                     </div>
                   </div>
                 ))}
-                {risks.length === 0 && (
-                  <div className="p-8 text-center text-xs text-[#7A8296]">
-                    No project risks recorded yet
+                {filteredRisks.length === 0 && (
+                  <div className="p-8 text-center text-xs text-[#737487]">
+                    No project risks match this filter
                   </div>
                 )}
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* 4. REPORTS & ANALYTICS */}
-          {section === 'reports' && (
+          {section === 'reports' && (() => {
+            const cutoffMs = Date.now() - reportWindowDays * 24 * 60 * 60 * 1000;
+            const windowRuns = recentRuns.filter((r: any) => !r.executedAt || new Date(r.executedAt).getTime() >= cutoffMs);
+            const windowReports = reports.filter((rep: any) => !rep.generatedAt || new Date(rep.generatedAt).getTime() >= cutoffMs);
+            return (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-[#111827]">Reports &amp; Analytics</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-[#191927]">Reports &amp; Analytics</h2>
+                  <p className="text-xs text-[#737487]">Track your progress and get live project insights</p>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center bg-white border border-[#E8E8F0] rounded-[9px] p-0.5">
+                    {([7, 30, 90] as const).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setReportWindowDays(d)}
+                        className={`h-7 px-2.5 rounded-[7px] text-xs font-semibold transition-colors ${
+                          reportWindowDays === d
+                            ? 'bg-[#EEEAFE] text-[#6C5CE7]'
+                            : 'text-[#737487] hover:text-[#191927]'
+                        }`}
+                      >
+                        {d}D
+                      </button>
+                    ))}
+                  </div>
                   {(['DAILY', 'WEEKLY', 'PROJECT_ANALYSIS'] as const).map((t) => (
                     <button
                       key={t}
                       onClick={() => handleGenerateReport(t)}
-                      className="h-8 px-3.5 rounded-full bg-white hover:bg-[#EEF2FF] border border-[#E5E7EB] text-xs font-medium text-[#111827]"
+                      className="h-8 px-3.5 rounded-full bg-white hover:bg-[#EEEAFE] border border-[#E8E8F0] text-xs font-medium text-[#191927]"
                     >
                       Generate {t.toLowerCase().replace('_', ' ')}
                     </button>
@@ -1045,25 +1106,25 @@ export default function IntelligenceView() {
 
               {/* Screen 8: Development Activity Chart + Key Insights Summary */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3">
+                <div className="lg:col-span-2 p-5 rounded-2xl bg-white border border-[#E8E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#111827]">Development Activity &amp; Pass Trajectory</h3>
-                      <p className="text-xs text-[#6B7280]">
-                        Real workflow execution pass rates across recent runs ({recentRuns.length} runs)
+                      <h3 className="text-sm font-semibold text-[#191927]">Development Activity &amp; Pass Trajectory</h3>
+                      <p className="text-xs text-[#737487]">
+                        Last {reportWindowDays} days · {windowRuns.length} workflow run(s)
                       </p>
                     </div>
                   </div>
 
-                  {recentRuns.length > 0 ? (() => {
+                  {windowRuns.length > 0 ? (() => {
                     const w = 640;
                     const h = 150;
                     const px = 28;
                     const py = 14;
                     const pw = w - px * 2;
                     const ph = h - py * 2;
-                    const pts = recentRuns.map((run: any, idx: number) => {
-                      const x = recentRuns.length > 1 ? px + (idx / (recentRuns.length - 1)) * pw : px + pw / 2;
+                    const pts = windowRuns.map((run: any, idx: number) => {
+                      const x = windowRuns.length > 1 ? px + (idx / (windowRuns.length - 1)) * pw : px + pw / 2;
                       const rate = Math.max(0, Math.min(100, Number(run.passRate ?? 0)));
                       const y = py + ph - (rate / 100) * ph;
                       return { x, y, rate };
@@ -1083,7 +1144,7 @@ export default function IntelligenceView() {
                         {[0, 50, 100].map((tick) => {
                           const y = py + ph - (tick / 100) * ph;
                           return (
-                            <line key={tick} x1={px} y1={y} x2={w - px} y2={y} stroke="#E5E7EB" />
+                            <line key={tick} x1={px} y1={y} x2={w - px} y2={y} stroke="#E8E8F0" />
                           );
                         })}
                         {dArea && <path d={dArea} fill="url(#wedayLightArea)" />}
@@ -1094,30 +1155,30 @@ export default function IntelligenceView() {
                       </svg>
                     );
                   })() : (
-                    <p className="text-xs text-[#6B7280] py-6 text-center">
-                      Record or sync CI test runs in Testing to plot development activity.
+                    <p className="text-xs text-[#737487] py-6 text-center">
+                      No CI test runs recorded within the last {reportWindowDays} days.
                     </p>
                   )}
                 </div>
 
                 {/* Key Insights Card */}
-                <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between space-y-3 text-xs">
+                <div className="p-5 rounded-2xl bg-white border border-[#E8E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between space-y-3 text-xs">
                   <div className="space-y-2.5">
-                    <h3 className="text-sm font-semibold text-[#111827]">Key Insights</h3>
-                    <div className="p-2.5 rounded-xl bg-[#ECFDF5] text-[#16A34A] font-medium">
+                    <h3 className="text-sm font-semibold text-[#191927]">Key Insights</h3>
+                    <div className="p-2.5 rounded-xl bg-[#2DBD85]/10 text-[#2DBD85] font-medium">
                       {dashboardData?.widgets?.overallProgress ?? 0}% Task Completion
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#EEF2FF] text-[#5B4BDF] font-medium">
+                    <div className="p-2.5 rounded-xl bg-[#EEEAFE] text-[#6C5CE7] font-medium">
                       {testingData?.averagePassRate ?? 0}% Test Pass Rate
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#FEF2F2] text-[#DC2626] font-medium">
+                    <div className="p-2.5 rounded-xl bg-[#EF6675]/10 text-[#EF6675] font-medium">
                       {openRisksCount} Open Project Risk(s)
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => window.print()}
-                      className="flex-1 h-8 rounded-full bg-white border border-[#E5E7EB] hover:bg-[#F5F6FA] text-[#111827] font-medium"
+                      className="flex-1 h-8 rounded-full bg-white border border-[#E8E8F0] hover:bg-[#F5F6FA] text-[#191927] font-medium"
                     >
                       Download PDF
                     </button>
@@ -1135,22 +1196,27 @@ export default function IntelligenceView() {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  {reports.map((rep) => (
+                  {windowReports.map((rep) => (
                     <button
                       key={rep.id}
                       onClick={() => setSelectedReport(rep)}
                       className={`w-full text-left p-4 rounded-2xl border transition-colors text-xs ${
                         selectedReport?.id === rep.id
-                          ? 'bg-[#EEF2FF] border-[#6C5CE7]'
-                          : 'bg-white border-[#E5E7EB] hover:border-[#6C5CE7]/40'
+                          ? 'bg-[#EEEAFE] border-[#6C5CE7]'
+                          : 'bg-white border-[#E8E8F0] hover:border-[#6C5CE7]/40'
                       }`}
                     >
-                      <div className="font-semibold text-[#111827]">{rep.title}</div>
-                      <div className="text-xs font-mono text-[#6B7280] mt-1 tabular-nums">
+                      <div className="font-semibold text-[#191927]">{rep.title}</div>
+                      <div className="text-xs font-mono text-[#737487] mt-1 tabular-nums">
                         {new Date(rep.generatedAt).toLocaleString()} · {rep.type.toLowerCase()}
                       </div>
                     </button>
                   ))}
+                  {windowReports.length === 0 && (
+                    <p className="text-xs text-[#737487] p-4 bg-white rounded-2xl border border-[#E8E8F0] text-center">
+                      No reports in the last {reportWindowDays} days
+                    </p>
+                  )}
                 </div>
 
                 <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-4 text-xs">
@@ -1335,7 +1401,8 @@ export default function IntelligenceView() {
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* 5. WEEKLY PLANNING */}
           {section === 'planning' && (
@@ -1561,6 +1628,73 @@ export default function IntelligenceView() {
           )}
         </div>
       </div>
+
+      {/* Agent Detail Drawer */}
+      <DetailDrawer
+        open={Boolean(selectedAgent)}
+        onClose={() => setSelectedAgent(null)}
+        title={selectedAgent?.name || 'Agent Telemetry'}
+        subtitle={selectedAgent?.role}
+      >
+        {selectedAgent && (
+          <div className="space-y-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#F5F6FA] border border-[#E8E8F0] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[#191927]">Responsibilities</span>
+                <StatusBadge status={selectedAgent.exec?.status || 'READY'} />
+              </div>
+              <p className="text-[#737487] leading-relaxed">{selectedAgent.description}</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-white border border-[#E8E8F0] space-y-2">
+              <h4 className="font-semibold text-[#191927]">Latest Execution Record</h4>
+              {selectedAgent.exec ? (
+                <div className="space-y-1.5 text-[#737487]">
+                  <div className="flex justify-between">
+                    <span>Agent Run ID</span>
+                    <span className="font-mono text-[#191927]">{selectedAgent.exec.id?.slice(0, 12)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Status</span>
+                    <span className="font-mono text-[#191927]">{selectedAgent.exec.status}</span>
+                  </div>
+                  {selectedAgent.exec.summary && (
+                    <p className="pt-2 border-t border-[#E8E8F0] text-[#191927]">{selectedAgent.exec.summary}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[#A0A1B2]">
+                  No recent AgentExecution log yet for this agent. Click &ldquo;Run Analysis&rdquo; to execute against the linked repository.
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8F0]">
+              <SecondaryButton
+                onClick={() => {
+                  const target = selectedAgent.target;
+                  setSelectedAgent(null);
+                  if (target === 'tasks-tab') {
+                    setActiveTab('tasks');
+                  } else {
+                    setSection(target);
+                  }
+                }}
+              >
+                Open Agent Workspace
+              </SecondaryButton>
+              <PrimaryButton
+                onClick={() => {
+                  setSelectedAgent(null);
+                  handleRunAnalysis();
+                }}
+              >
+                Run Analysis
+              </PrimaryButton>
+            </div>
+          </div>
+        )}
+      </DetailDrawer>
     </div>
   );
 }

@@ -1,16 +1,25 @@
 import { create } from 'zustand';
 
 export type WorkspaceTab =
-  | 'canvas'
   | 'overview'
+  | 'projects'
   | 'intelligence'
+  | 'tasks'
+  | 'architecture'
   | 'prd'
   | 'stage'
-  | 'architecture'
-  | 'decisions'
   | 'code'
-  | 'tasks'
-  | 'traceability';
+  | 'traceability'
+  | 'testing'
+  | 'risks'
+  | 'decisions'
+  | 'team'
+  | 'integrations'
+  | 'client_portal'
+  | 'reports'
+  | 'planning'
+  | 'settings'
+  | 'canvas';
 
 export interface User {
   id: string;
@@ -29,6 +38,20 @@ export interface Band {
   role?: string;
 }
 
+export interface CodeInspectionContext {
+  type: 'commit' | 'pr';
+  id: string;
+  title: string;
+  author?: string;
+  files?: Array<{
+    filename: string;
+    patch?: string;
+    status: string;
+    additions?: number;
+    deletions?: number;
+  }>;
+}
+
 interface WorkspaceState {
   user: User | null;
   bands: Band[];
@@ -39,6 +62,8 @@ interface WorkspaceState {
   activeFilePath: string | null;
   isRightPanelOpen: boolean;
   isLeftExplorerOpen: boolean;
+  isMobileNavOpen: boolean;
+  theme: 'light' | 'dark';
   activeChannelId: string | null;
   inspectionContext: CodeInspectionContext | null;
 
@@ -51,16 +76,10 @@ interface WorkspaceState {
   setActiveFilePath: (path: string | null) => void;
   toggleRightPanel: () => void;
   toggleLeftExplorer: () => void;
+  setMobileNavOpen: (open: boolean) => void;
+  setTheme: (theme: 'light' | 'dark') => void;
   setActiveChannelId: (id: string | null) => void;
   setInspectionContext: (ctx: CodeInspectionContext | null) => void;
-}
-
-export interface CodeInspectionContext {
-  type: 'commit' | 'pr';
-  id: string; // sha or pr number
-  title: string;
-  author?: string;
-  files?: Array<{ filename: string; patch?: string; status: string; additions?: number; deletions?: number }>;
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
@@ -69,10 +88,12 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   activeBand: null,
   isHomeView: false,
   activeDmUser: null,
-  activeTab: 'canvas',
+  activeTab: 'overview',
   activeFilePath: null,
   isRightPanelOpen: false,
   isLeftExplorerOpen: true,
+  isMobileNavOpen: false,
+  theme: 'light',
   activeChannelId: null,
   inspectionContext: null,
 
@@ -88,11 +109,12 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       isHomeView,
     }),
   setActiveDmUser: (activeDmUser) => set({ activeDmUser }),
-  setActiveTab: (activeTab) => set({ activeTab }),
-  setActiveFilePath: (activeFilePath) => set({ activeFilePath, activeTab: 'code' }),
+  setActiveTab: (activeTab) => set({ activeTab, isHomeView: false }),
+  setActiveFilePath: (activeFilePath) => set({ activeFilePath, activeTab: 'code', isHomeView: false }),
   toggleRightPanel: () => set((state) => ({ isRightPanelOpen: !state.isRightPanelOpen })),
   toggleLeftExplorer: () => set((state) => ({ isLeftExplorerOpen: !state.isLeftExplorerOpen })),
+  setMobileNavOpen: (isMobileNavOpen) => set({ isMobileNavOpen }),
+  setTheme: (theme) => set({ theme }),
   setActiveChannelId: (activeChannelId) => set({ activeChannelId }),
   setInspectionContext: (inspectionContext) => set({ inspectionContext }),
 }));
-

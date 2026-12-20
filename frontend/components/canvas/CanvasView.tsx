@@ -1302,7 +1302,7 @@ function CanvasViewInner() {
 
   return (
     <CanvasNodeContext.Provider value={nodeActions}>
-    <div className="flex-1 flex min-w-0 h-full bg-[#0B0D14] relative">
+    <div className="flex-1 flex min-w-0 h-full bg-[#F5F6FA] relative">
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Canvas top strip: scrollable breadcrumbs + pinned search, tools & close */}
         <ScrollableHeader
@@ -1314,11 +1314,11 @@ function CanvasViewInner() {
               {/* Search (outside overflow track so results dropdown never clips) */}
               <div className="relative hidden md:block">
                 <div
-                  className={`flex items-center gap-2 h-7 rounded-lg bg-[#11141C] border px-2.5 transition-colors duration-150 ${
-                    searchOpen ? 'w-56 border-[#3B82F6]/60' : 'w-44 border-[rgba(238,240,245,0.12)]'
+                  className={`flex items-center gap-2 h-7 rounded-lg bg-[#F5F6FA] border px-2.5 transition-colors duration-150 ${
+                    searchOpen ? 'w-56 border-[#6C5CE7]' : 'w-44 border-[#E8E8F0]'
                   }`}
                 >
-                  <Search className="w-3.5 h-3.5 text-[#7A8296] shrink-0" />
+                  <Search className="w-3.5 h-3.5 text-[#737487] shrink-0" />
                   <input
                     ref={searchInputRef}
                     value={search}
@@ -1328,7 +1328,7 @@ function CanvasViewInner() {
                       setSearchOpen(true);
                     }}
                     placeholder="Search canvas"
-                    className="flex-1 min-w-0 bg-transparent text-xs text-[#EEF0F5] outline-none placeholder:text-[#7A8296]"
+                    className="flex-1 min-w-0 bg-transparent text-xs text-[#191927] outline-none placeholder:text-[#A0A1B2]"
                   />
                   {search && (
                     <button
@@ -1336,27 +1336,27 @@ function CanvasViewInner() {
                         setSearch('');
                         setSearchOpen(false);
                       }}
-                      className="text-[#7A8296] hover:text-white text-xs"
+                      className="text-[#737487] hover:text-[#191927] text-xs"
                     >
                       ×
                     </button>
                   )}
                 </div>
                 {searchOpen && search.trim() && (
-                  <div className="absolute top-8 right-0 w-72 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.12)] shadow-2xl overflow-hidden z-50">
+                  <div className="absolute top-8 right-0 w-72 rounded-xl bg-white border border-[#E8E8F0] shadow-lg overflow-hidden z-50">
                     {searchResults.length === 0 ? (
-                      <p className="px-3 py-2.5 text-xs text-[#7A8296]">No nodes match &ldquo;{search}&rdquo;.</p>
+                      <p className="px-3 py-2.5 text-xs text-[#737487]">No nodes match &ldquo;{search}&rdquo;.</p>
                     ) : (
                       searchResults.map((n) => (
                         <button
                           key={n.id}
                           onClick={() => jumpToNode(n.id)}
-                          className="w-full text-left px-3 py-2 hover:bg-[#1A1E28] flex items-center justify-between gap-2 border-b border-[rgba(238,240,245,0.08)] last:border-b-0"
+                          className="w-full text-left px-3 py-2 hover:bg-[#F5F6FA] flex items-center justify-between gap-2 border-b border-[#E8E8F0] last:border-b-0"
                         >
-                          <span className="text-xs text-[#EEF0F5] truncate">
+                          <span className="text-xs text-[#191927] truncate">
                             {(n.data?.title as string) || (n.data?.body as string)?.slice(0, 40) || 'Untitled'}
                           </span>
-                          <span className="text-xs font-mono text-[#7A8296] shrink-0">{n.type}</span>
+                          <span className="text-xs font-mono text-[#6C5CE7] shrink-0">{n.type}</span>
                         </button>
                       ))
                     )}
@@ -1368,7 +1368,7 @@ function CanvasViewInner() {
                 onClick={() => setSnapOn((v) => !v)}
                 title={snapOn ? 'Disable snap to grid' : 'Snap to grid'}
                 className={`p-1.5 rounded-md transition-colors ${
-                  snapOn ? 'text-[#93C5FD] bg-[#3B82F6]/15' : 'text-[#7A8296] hover:text-white hover:bg-[#1A1E28]'
+                  snapOn ? 'text-[#6C5CE7] bg-[#EEEAFE]' : 'text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]'
                 }`}
               >
                 <Grid3x3 className="w-3.5 h-3.5" />
@@ -1379,8 +1379,8 @@ function CanvasViewInner() {
                 title="Toggle version control"
                 className={`p-1.5 rounded-md transition-colors ${
                   vcOpen
-                    ? 'text-[#93C5FD] bg-[#3B82F6]/15'
-                    : 'text-[#7A8296] hover:text-white hover:bg-[#1A1E28]'
+                    ? 'text-[#6C5CE7] bg-[#EEEAFE]'
+                    : 'text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]'
                 }`}
               >
                 <History className="w-3.5 h-3.5" />
@@ -1391,16 +1391,16 @@ function CanvasViewInner() {
           {/* Breadcrumbs + Presence */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-1 text-xs">
-              <span className="text-[#7A8296] font-medium">{activeBand?.name}</span>
+              <span className="text-[#737487] font-medium">{activeBand?.name}</span>
               {pageTrail.map((p, i) => (
                 <React.Fragment key={p.id}>
-                  <ChevronRight className="w-3 h-3 text-[#7A8296] shrink-0" />
+                  <ChevronRight className="w-3 h-3 text-[#A0A1B2] shrink-0" />
                   <button
                     onClick={() => navigateToPage(p.id)}
                     className={`truncate max-w-[160px] ${
                       i === pageTrail.length - 1
-                        ? 'text-[#EEF0F5] font-medium'
-                        : 'text-[#A3A9B8] hover:text-white'
+                        ? 'text-[#191927] font-semibold'
+                        : 'text-[#737487] hover:text-[#191927]'
                     }`}
                   >
                     {p.name}
@@ -1416,8 +1416,8 @@ function CanvasViewInner() {
                   <div
                     key={m.userId}
                     title={m.userId === user?.id ? `You (${label})` : label}
-                    className="w-5 h-5 rounded-full border-2 border-[#07080D] overflow-hidden flex items-center justify-center"
-                    style={{ backgroundColor: m.color || '#1A1E28' }}
+                    className="w-5 h-5 rounded-full border-2 border-white overflow-hidden flex items-center justify-center shadow-xs"
+                    style={{ backgroundColor: m.color || '#6C5CE7' }}
                   >
                     {m.avatarUrl ? (
                       <img src={m.avatarUrl} alt={label} className="w-full h-full object-cover" />
@@ -1430,7 +1430,7 @@ function CanvasViewInner() {
                 );
               })}
               {presence.length > 6 && (
-                <span className="text-xs text-[#A3A9B8] pl-2">+{presence.length - 6}</span>
+                <span className="text-xs text-[#737487] pl-2">+{presence.length - 6}</span>
               )}
             </div>
           </div>
@@ -1472,21 +1472,21 @@ function CanvasViewInner() {
             panOnScroll={false}
             deleteKeyCode={['Backspace', 'Delete']}
             proOptions={{ hideAttribution: true }}
-            className="bg-[#0B0D14]"
+            className="bg-[#F5F6FA]"
             defaultEdgeOptions={{
               type: 'smoothstep',
-              style: { stroke: '#52525b', strokeWidth: 1.5 },
+              style: { stroke: '#8B7CF6', strokeWidth: 1.5 },
             }}
           >
-            <Background variant={BackgroundVariant.Dots} color="#1c1c1c" gap={22} size={1.2} />
+            <Background variant={BackgroundVariant.Dots} color="#CBD5E1" gap={22} size={1.2} />
             <Controls
-              className="!bg-[#11141C] !border !border-[rgba(238,240,245,0.12)] !text-[#A3A9B8] [&>button]:!bg-[#11141C] [&>button]:!border-b [&>button]:!border-[rgba(238,240,245,0.12)] [&>button:hover]:!bg-[#1A1E28]"
+              className="!bg-white !border !border-[#E8E8F0] !text-[#737487] !shadow-sm [&>button]:!bg-white [&>button]:!border-b [&>button]:!border-[#E8E8F0] [&>button:hover]:!bg-[#F5F6FA]"
             />
             {nodes.length > 8 && (
               <MiniMap
-                className="!bg-[#07080D] !border !border-[rgba(238,240,245,0.12)]"
-                maskColor="rgba(0,0,0,0.7)"
-                nodeColor="#3f3f46"
+                className="!bg-white !border !border-[#E8E8F0] !shadow-sm"
+                maskColor="rgba(245,246,250,0.7)"
+                nodeColor="#C7D2FE"
                 pannable
                 zoomable
               />
@@ -1502,26 +1502,26 @@ function CanvasViewInner() {
           {/* Empty state */}
           {nodes.length === 0 && !loading && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="pointer-events-auto p-8 rounded-2xl bg-[#11141C] border border-[rgba(238,240,245,0.12)] max-w-md text-center space-y-4 shadow-2xl backdrop-blur-md">
+              <div className="pointer-events-auto p-8 rounded-2xl bg-white border border-[#E8E8F0] max-w-md text-center space-y-4 shadow-lg">
                 <div>
-                  <h4 className="text-base font-medium text-white mb-1">Start building your product</h4>
-                  <p className="text-xs text-[#A3A9B8] leading-relaxed">
+                  <h4 className="text-base font-semibold text-[#191927] mb-1">Start building your product</h4>
+                  <p className="text-xs text-[#737487] leading-relaxed">
                     Drag anything onto the canvas to begin — or click a tool below.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <EmptyChip icon={<Sparkles className="w-3.5 h-3.5 text-[#93C5FD]" />} label="Ask Gemini" onClick={() => createAtCenter('GEMINI')} />
-                  <EmptyChip icon={<FileText className="w-3.5 h-3.5 text-sky-300" />} label="PRD" onClick={() => createAtCenter('PRD')} />
-                  <EmptyChip icon={<Box className="w-3.5 h-3.5 text-[#93C5FD]" />} label="Architecture" onClick={() => setArchModalOpen(true)} />
-                  <EmptyChip icon={<Workflow className="w-3.5 h-3.5 text-teal-300" />} label="Flowchart" onClick={() => placeTemplate('user-journey')} />
-                  <EmptyChip icon={<TypeIcon className="w-3.5 h-3.5" />} label="Text" onClick={() => createAtCenter('TEXT')} />
-                  <EmptyChip icon={<CheckSquare className="w-3.5 h-3.5 text-amber-300" />} label="Todo" onClick={() => createAtCenter('CHECKLIST')} />
-                  <EmptyChip icon={<ImageUp className="w-3.5 h-3.5" />} label="Image" onClick={() => createAtCenter('IMAGE')} />
+                  <EmptyChip icon={<Sparkles className="w-3.5 h-3.5 text-[#6C5CE7]" />} label="Ask Gemini" onClick={() => createAtCenter('GEMINI')} />
+                  <EmptyChip icon={<FileText className="w-3.5 h-3.5 text-[#4C91E8]" />} label="PRD" onClick={() => createAtCenter('PRD')} />
+                  <EmptyChip icon={<Box className="w-3.5 h-3.5 text-[#6C5CE7]" />} label="Architecture" onClick={() => setArchModalOpen(true)} />
+                  <EmptyChip icon={<Workflow className="w-3.5 h-3.5 text-[#2DBD85]" />} label="Flowchart" onClick={() => placeTemplate('user-journey')} />
+                  <EmptyChip icon={<TypeIcon className="w-3.5 h-3.5 text-[#737487]" />} label="Text" onClick={() => createAtCenter('TEXT')} />
+                  <EmptyChip icon={<CheckSquare className="w-3.5 h-3.5 text-[#F3A63B]" />} label="Todo" onClick={() => createAtCenter('CHECKLIST')} />
+                  <EmptyChip icon={<ImageUp className="w-3.5 h-3.5 text-[#737487]" />} label="Image" onClick={() => createAtCenter('IMAGE')} />
                 </div>
                 <div className="flex items-center justify-center gap-2">
                   <button
                     onClick={() => setPageModalOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 text-[#93C5FD] text-xs font-semibold border border-[#3B82F6]/40 flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-[9px] bg-[#EEEAFE] hover:bg-[#E0D9FE] text-[#6C5CE7] text-xs font-semibold border border-[#8B7CF6]/30 flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" /> New page
                   </button>
@@ -1532,19 +1532,19 @@ function CanvasViewInner() {
 
           {/* Loading */}
           {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10">
-              <div className="flex items-center gap-2 text-xs text-[#A3A9B8]">
-                <Loader2 className="w-4 h-4 animate-spin" /> Loading canvas…
+            <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-10">
+              <div className="flex items-center gap-2 text-xs text-[#737487]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#6C5CE7]" /> Loading canvas…
               </div>
             </div>
           )}
 
           {/* Load error */}
           {loadError && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-950/60 border border-rose-800 text-xs text-rose-200">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#EF6675]/10 border border-[#EF6675]/30 text-xs text-[#EF6675] shadow-sm">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>{loadError}</span>
-              <button onClick={() => loadCanvas(bandId)} className="underline hover:text-white">
+              <button onClick={() => loadCanvas(bandId)} className="underline hover:text-[#191927]">
                 Retry
               </button>
             </div>
@@ -1552,7 +1552,7 @@ function CanvasViewInner() {
 
           {/* Save error toast */}
           {saveError && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-950/70 border border-amber-800 text-xs text-amber-200 shadow-xl">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F3A63B]/10 border border-[#F3A63B]/30 text-xs text-[#B45309] shadow-sm">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
               <span>Couldn&apos;t save changes — your local working state is preserved.</span>
               <button
@@ -1560,7 +1560,7 @@ function CanvasViewInner() {
                   clearSaveError();
                   flushSave();
                 }}
-                className="font-semibold underline hover:text-white"
+                className="font-semibold underline hover:text-[#191927]"
               >
                 Retry
               </button>
@@ -1569,7 +1569,7 @@ function CanvasViewInner() {
 
           {/* Connecting hint */}
           {connecting && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-lg bg-sky-950/70 border border-sky-800 text-xs text-sky-200">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-lg bg-[#EEEAFE] border border-[#6C5CE7]/30 text-xs text-[#6C5CE7] font-medium shadow-xs">
               Click a target node to connect (Esc to cancel)
             </div>
           )}
@@ -1577,7 +1577,7 @@ function CanvasViewInner() {
           {/* Selection action toolbar */}
           {selection && !connecting && (
             <div
-              className="absolute z-30 flex items-center gap-0.5 rounded-lg bg-[#11141C] backdrop-blur-md border border-[rgba(238,240,245,0.12)] shadow-2xl px-1 py-0.5"
+              className="absolute z-30 flex items-center gap-0.5 rounded-lg bg-white backdrop-blur-md border border-[#E8E8F0] shadow-lg px-1 py-0.5"
               style={{ left: selection.left, top: selection.top }}
             >
               <SelButton title="Duplicate (⌘D)" onClick={duplicateSelected}>
@@ -1594,7 +1594,7 @@ function CanvasViewInner() {
                   <MoreHorizontal className="w-3.5 h-3.5" />
                 </SelButton>
                 {moreMenuFor === 'more' && (
-                  <div className="absolute top-8 left-0 w-44 rounded-lg bg-[#11141C] border border-[rgba(238,240,245,0.12)] shadow-2xl overflow-hidden z-50">
+                  <div className="absolute top-8 left-0 w-44 rounded-lg bg-white border border-[#E8E8F0] shadow-lg overflow-hidden z-50">
                     <button
                       onClick={async () => {
                         setMoreMenuFor(null);
@@ -1614,7 +1614,7 @@ function CanvasViewInner() {
                           alert(err.message);
                         }
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-[#EEF0F5] hover:bg-[#1A1E28] flex items-center gap-2"
+                      className="w-full text-left px-3 py-2 text-xs text-[#191927] hover:bg-[#F5F6FA] flex items-center gap-2"
                     >
                       <LayoutPanelIcon />
                       Link as page node
@@ -1625,7 +1625,7 @@ function CanvasViewInner() {
                         setVcOpen(true);
                         openSaveVersionModal();
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-[#EEF0F5] hover:bg-[#1A1E28] flex items-center gap-2"
+                      className="w-full text-left px-3 py-2 text-xs text-[#191927] hover:bg-[#F5F6FA] flex items-center gap-2"
                     >
                       <SaveIcon />
                       Create version
@@ -1634,7 +1634,7 @@ function CanvasViewInner() {
                 )}
               </div>
               {selection.count > 1 && (
-                <span className="px-1.5 text-xs font-mono text-[#7A8296]">{selection.count} selected</span>
+                <span className="px-1.5 text-xs font-mono text-[#737487]">{selection.count} selected</span>
               )}
             </div>
           )}
@@ -1644,13 +1644,13 @@ function CanvasViewInner() {
             ref={trashRef}
             className={`absolute bottom-5 left-4 z-20 flex flex-col items-center justify-center gap-1 w-16 h-16 rounded-xl border-2 border-dashed transition-colors duration-150 select-none ${
               trashActive
-                ? 'border-rose-400 bg-rose-500/15 scale-110'
-                : 'border-[rgba(238,240,245,0.12)] bg-[#11141C]/80'
+                ? 'border-[#EF6675] bg-[#EF6675]/15 scale-110'
+                : 'border-[#E8E8F0] bg-white/90 shadow-xs'
             }`}
             title="Drag nodes here to delete (recoverable from version history)"
           >
-            <Trash2 className={`w-5 h-5 ${trashActive ? 'text-rose-300' : 'text-[#7A8296]'}`} />
-            {trashActive && <span className="text-xs font-mono text-rose-300">DROP</span>}
+            <Trash2 className={`w-5 h-5 ${trashActive ? 'text-[#EF6675]' : 'text-[#737487]'}`} />
+            {trashActive && <span className="text-xs font-mono text-[#EF6675]">DROP</span>}
           </div>
 
           {/* Floating toolbar */}
@@ -1720,7 +1720,7 @@ function EmptyChip({ icon, label, onClick }: { icon: React.ReactNode; label: str
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E28] hover:bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] text-xs text-[#A3A9B8] transition-colors"
+      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5F6FA] hover:bg-[#EEEAFE] border border-[#E8E8F0] text-xs text-[#191927] transition-colors"
     >
       {icon}
       {label}
@@ -1747,10 +1747,10 @@ function SelButton({
       onClick={onClick}
       className={`p-1.5 rounded-md transition-colors ${
         active
-          ? 'bg-sky-500/20 text-sky-300'
+          ? 'bg-[#EEEAFE] text-[#6C5CE7]'
           : danger
-            ? 'text-[#A3A9B8] hover:text-rose-400 hover:bg-rose-950/30'
-            : 'text-[#A3A9B8] hover:text-white hover:bg-[#1A1E28]'
+            ? 'text-[#737487] hover:text-[#EF6675] hover:bg-[#EF6675]/10'
+            : 'text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]'
       }`}
     >
       {children}
@@ -1803,15 +1803,15 @@ function ArchitectureModal({
   }
 
   return (
-    <div className="absolute inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+    <div className="absolute inset-0 z-40 bg-[#191927]/35 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-[#E8E8F0] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl animate-fade-in">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
-            <Box className="w-4 h-4 text-[#93C5FD]" /> Generate architecture
+          <h3 className="text-sm font-semibold text-[#191927] flex items-center gap-2">
+            <Box className="w-4 h-4 text-[#6C5CE7]" /> Generate architecture
           </h3>
-          <button onClick={onCancel} className="text-[#7A8296] hover:text-white text-xs">✕</button>
+          <button onClick={onCancel} className="text-[#737487] hover:text-[#191927] text-xs">✕</button>
         </div>
-        <p className="text-xs text-[#A3A9B8] leading-relaxed">
+        <p className="text-xs text-[#737487] leading-relaxed">
           WEday&apos;s Reasoning Engine derives a minimal, evidence-backed architecture graph from this
           PRD content. The result is placed on the canvas as connected nodes you can move and edit.
         </p>
@@ -1820,10 +1820,10 @@ function ArchitectureModal({
           onChange={(e) => setContent(e.target.value)}
           rows={7}
           placeholder="PRD content (auto-filled from PRD nodes on this page)…"
-          className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-2 text-xs text-[#EEF0F5] outline-none focus:border-violet-400/50 resize-none font-mono"
+          className="w-full bg-[#F5F6FA] border border-[#E8E8F0] rounded-[9px] px-3 py-2 text-xs text-[#191927] outline-none focus:border-[#6C5CE7] resize-none font-mono"
         />
         {existingCluster && (
-          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/40 text-xs text-amber-200">
+          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-[#F3A63B]/10 border border-[#F3A63B]/30 text-xs text-[#B45309]">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               This canvas already contains an architecture graph. Choose <strong>Replace</strong> to
@@ -1832,7 +1832,7 @@ function ArchitectureModal({
           </div>
         )}
         <div className="flex items-center justify-end gap-2">
-          <button onClick={onCancel} className="px-3.5 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)]">
+          <button onClick={onCancel} className="px-3.5 py-1.5 rounded-[9px] text-xs text-[#737487] hover:text-[#191927] border border-[#E8E8F0]">
             Cancel
           </button>
           {existingCluster ? (
@@ -1840,14 +1840,14 @@ function ArchitectureModal({
               <button
                 disabled={busy}
                 onClick={() => generate('new')}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1A1E28] hover:bg-[#1A1E28] text-[#EEF0F5] border border-[rgba(238,240,245,0.12)] disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-[9px] text-xs font-semibold bg-[#F5F6FA] hover:bg-[#EEEAFE] text-[#191927] border border-[#E8E8F0] disabled:opacity-50"
               >
                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Create new'}
               </button>
               <button
                 disabled={busy}
                 onClick={() => generate('replace')}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#3B82F6] hover:bg-[#3B82F6] text-white disabled:opacity-50 flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-[9px] text-xs font-medium bg-[#6C5CE7] hover:bg-[#5B4BDF] text-white disabled:opacity-50 flex items-center gap-1.5"
               >
                 {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Replace
               </button>
@@ -1856,7 +1856,7 @@ function ArchitectureModal({
             <button
               disabled={busy || !content.trim()}
               onClick={() => generate('new')}
-              className="px-4 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6] text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-[9px] bg-[#6C5CE7] hover:bg-[#5B4BDF] text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
             >
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Generate
@@ -1883,13 +1883,13 @@ function NewPageModal({
   const [description, setDescription] = useState('');
 
   return (
-    <div className="absolute inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#11141C] border border-[rgba(238,240,245,0.12)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+    <div className="absolute inset-0 z-40 bg-[#191927]/35 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-[#E8E8F0] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl animate-fade-in">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-white">New canvas page</h3>
-          <button onClick={onCancel} className="text-[#7A8296] hover:text-white text-xs">✕</button>
+          <h3 className="text-sm font-semibold text-[#191927]">New canvas page</h3>
+          <button onClick={onCancel} className="text-[#737487] hover:text-[#191927] text-xs">✕</button>
         </div>
-        <p className="text-xs text-[#7A8296]">
+        <p className="text-xs text-[#737487]">
           Pages are separate infinite canvases inside this Band. A link node is added to the current
           page so you can navigate back.
         </p>
@@ -1901,22 +1901,22 @@ function NewPageModal({
           onKeyDown={(e) => {
             if (e.key === 'Enter' && name.trim()) onCreate(name.trim(), description.trim());
           }}
-          className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
+          className="w-full bg-[#F5F6FA] border border-[#E8E8F0] rounded-[9px] px-3 py-1.5 text-sm text-[#191927] outline-none focus:border-[#6C5CE7]"
         />
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Description (optional)"
-          className="w-full bg-[#1A1E28] border border-[rgba(238,240,245,0.12)] rounded-lg px-3 py-1.5 text-sm text-white outline-none focus:border-violet-400/50"
+          className="w-full bg-[#F5F6FA] border border-[#E8E8F0] rounded-[9px] px-3 py-1.5 text-sm text-[#191927] outline-none focus:border-[#6C5CE7]"
         />
         <div className="flex items-center justify-end gap-2">
-          <button onClick={onCancel} className="px-3.5 py-1.5 rounded-lg text-xs text-[#A3A9B8] hover:text-white border border-[rgba(238,240,245,0.12)]">
+          <button onClick={onCancel} className="px-3.5 py-1.5 rounded-[9px] text-xs text-[#737487] hover:text-[#191927] border border-[#E8E8F0]">
             Cancel
           </button>
           <button
             disabled={!name.trim()}
             onClick={() => onCreate(name.trim(), description.trim())}
-            className="px-4 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6] text-white text-xs font-medium disabled:opacity-50"
+            className="px-4 py-1.5 rounded-[9px] bg-[#6C5CE7] hover:bg-[#5B4BDF] text-white text-xs font-medium disabled:opacity-50"
           >
             Create page
           </button>

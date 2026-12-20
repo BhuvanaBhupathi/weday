@@ -15,6 +15,14 @@ import {
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../lib/store';
 import { api } from '../../lib/api';
+import {
+  ActivityTimeline,
+  ChartCard,
+  MetricCard,
+  ProgressRing,
+  PrimaryButton,
+  SecondaryButton,
+} from '../design-system';
 
 function timeAgo(dateInput?: string) {
   if (!dateInput) return '';
@@ -64,6 +72,7 @@ export default function OverviewView() {
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [creating, setCreating] = useState(false);
+  const [windowDays, setWindowDays] = useState<7 | 30>(7);
 
   useEffect(() => {
     if (!activeBand) return;
@@ -130,7 +139,7 @@ export default function OverviewView() {
 
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayCounts = [0, 0, 0, 0, 0, 0, 0];
-  const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const weekCutoff = Date.now() - windowDays * 24 * 60 * 60 * 1000;
   [...tasks, ...testRuns, ...activities, ...recentCommits].forEach((item: any) => {
     const dt = item.createdAt || item.executedAt || item.committedAt || item.updatedAt;
     if (!dt) return;
@@ -150,301 +159,181 @@ export default function OverviewView() {
           id: a.id,
           title: formatActivityTitle(a),
           meta: timeAgo(a.createdAt),
-          tone: String(a.type || a.action || '').includes('FAIL') ? 'warn' : 'ok',
+          tone: String(a.type || a.action || '').includes('FAIL') ? ('warn' as const) : ('ok' as const),
         }))
       : [
           ...recentCommits.slice(0, 2).map((c: any) => ({
             id: c.sha,
             title: `Commit: ${c.message}`,
             meta: timeAgo(c.committedAt),
-            tone: 'git',
+            tone: 'git' as const,
           })),
           ...tasks.slice(0, 2).map((t: any) => ({
             id: t.id,
             title: `Task [${t.status}]: ${t.title}`,
             meta: timeAgo(t.updatedAt || t.createdAt),
-            tone: 'task',
+            tone: 'task' as const,
           })),
         ].slice(0, 4);
-
-  const ringRadius = 46;
-  const ringCirc = 2 * Math.PI * ringRadius;
-  const progressOffset = ringCirc - (Math.min(100, Math.max(0, progressPct)) / 100) * ringCirc;
-
-  const miniRadius = 21;
-  const miniCirc = 2 * Math.PI * miniRadius;
-  const healthOffset =
-    healthPct != null ? miniCirc - (Math.min(100, Math.max(0, healthPct)) / 100) * miniCirc : miniCirc;
 
   const greetingName = (user?.displayName || user?.username || 'Engineer').split(' ')[0];
 
   return (
-    <div className="flex-1 p-5 md:p-7 overflow-y-auto bg-[#F5F6FA] text-[#111827] select-none">
+    <div className="flex-1 p-5 md:p-7 overflow-y-auto bg-[#F5F6FA] text-[#191927] select-none">
       <div className="max-w-[1440px] mx-auto space-y-5">
         {/* Top Greeting Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-0.5">
-            <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-[#111827] truncate">
+            <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-[#191927] truncate">
               {getGreeting()}, {greetingName}!
             </h1>
-            <p className="text-xs md:text-sm text-[#6B7280] truncate">
-              {activeBand?.name} · {intel?.repo?.fullName || 'No repository linked'} · PRD v
-              {summary?.prd?.latestVersion ?? '1'}
+            <p className="text-xs md:text-sm text-[#737487] truncate">
+              Let&apos;s make this week productive and impactful · {activeBand?.name} ·{' '}
+              {intel?.repo?.fullName || 'No repository linked'}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Subtle paper plane accent */}
-            <svg viewBox="0 0 84 36" className="hidden lg:block w-20 h-9 text-[#374151] opacity-80" fill="none">
-              <path d="M4 26C18 32 32 24 44 16" stroke="#9CA3AF" strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round" />
-              <path d="M78 6L46 18L58 22L78 6ZM58 22L60 31L66 24" stroke="#1E293B" strokeWidth="1.8" strokeLinejoin="round" />
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <svg viewBox="0 0 84 36" className="hidden lg:block w-20 h-9 opacity-80" fill="none">
+              <path d="M4 26C18 32 32 24 44 16" stroke="#A0A1B2" strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round" />
+              <path d="M78 6L46 18L58 22L78 6ZM58 22L60 31L66 24" stroke="#191927" strokeWidth="1.8" strokeLinejoin="round" />
             </svg>
 
-            {bands.length > 0 && (
-              <select
-                value={activeBand?.id || ''}
-                onChange={(e) => {
-                  const found = bands.find((b) => b.id === e.target.value);
-                  if (found) setActiveBand(found);
-                }}
-                className="h-9 px-3.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] outline-none focus:border-[#6C5CE7]"
-              >
-                {bands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            <button
-              onClick={() => setIsNewModalOpen(true)}
-              className="h-9 px-4 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] hover:from-[#6C5CE7] hover:to-[#4C3DC9] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#6C5CE7]/25 transition-all whitespace-nowrap"
+            <select
+              value={windowDays}
+              onChange={(e) => setWindowDays(Number(e.target.value) as 7 | 30)}
+              aria-label="Dashboard timeframe"
+              className="h-9 px-3 rounded-[9px] bg-white border border-[#E8E8F0] text-xs font-medium text-[#191927] outline-none focus:border-[#6C5CE7]"
             >
+              <option value={7}>This Week (7d)</option>
+              <option value={30}>This Month (30d)</option>
+            </select>
+
+            <PrimaryButton onClick={() => setIsNewModalOpen(true)}>
               <Plus className="w-3.5 h-3.5" />
               <span>New Project</span>
-            </button>
+            </PrimaryButton>
           </div>
         </div>
 
-        {/* 5 Crisp White KPI Cards matching Template Screen 2 */}
+        {/* 5 Crisp Design-System MetricCards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#5B4BDF] flex items-center justify-center shrink-0">
+          <MetricCard
+            label="Total Projects"
+            value={bands.length}
+            hint="Active workspaces"
+            tone="success"
+            icon={
+              <span className="w-8 h-8 rounded-[10px] bg-[#EEEAFE] text-[#6C5CE7] flex items-center justify-center">
                 <FolderKanban className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280] truncate">Total Projects</span>
-            </div>
-            <div>
-              <p className="text-2xl font-bold tabular-nums text-[#111827]">{bands.length}</p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">Active workspaces</p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-[#F0F7FF] border border-[#DBEAFE] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0">
+            }
+          />
+          <MetricCard
+            label="Active Tasks"
+            value={activeCount}
+            hint={`${widgets.aiRecommendedPending ?? 0} awaiting approval`}
+            tone="info"
+            icon={
+              <span className="w-8 h-8 rounded-[10px] bg-[#EFF6FF] text-[#4C91E8] flex items-center justify-center">
                 <CheckSquare className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280] truncate">Active Tasks</span>
-            </div>
-            <div>
-              <p className="text-2xl font-bold tabular-nums text-[#111827]">{activeCount}</p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
-                {widgets.aiRecommendedPending ?? 0} awaiting approval
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+            }
+          />
+          <MetricCard
+            label="Completed Tasks"
+            value={completedCount}
+            hint={`${tasks.length} total tracked`}
+            tone="success"
+            icon={
+              <span className="w-8 h-8 rounded-[10px] bg-[#ECFDF5] text-[#2DBD85] flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280] truncate">Completed Tasks</span>
-            </div>
-            <div>
-              <p className="text-2xl font-bold tabular-nums text-[#111827]">{completedCount}</p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
-                {tasks.length} total tracked
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-[#FFF5F5] border border-[#FFE4E6] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-2.5 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
+            }
+          />
+          <MetricCard
+            label="Failed Tests"
+            value={failedTestsCount}
+            hint={`Across ${testRuns.length} CI runs`}
+            tone={failedTestsCount > 0 ? 'danger' : 'default'}
+            icon={
+              <span className="w-8 h-8 rounded-[10px] bg-[#FEE2E2] text-[#EF6675] flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </span>
-              <span className="text-xs font-medium text-[#6B7280] truncate">Failed Tests</span>
-            </div>
-            <div>
-              <p
-                className={`text-2xl font-bold tabular-nums ${
-                  failedTestsCount > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
-                }`}
-              >
-                {failedTestsCount}
-              </p>
-              <p className="text-[11px] font-mono text-[#DC2626]/80 mt-0.5 truncate">
-                Across {testRuns.length} CI runs
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3 min-w-0 overflow-hidden">
-            <svg width="52" height="52" viewBox="0 0 52 52" className="-rotate-90 shrink-0">
-              <circle cx="26" cy="26" r={miniRadius} fill="none" stroke="#E5E7EB" strokeWidth="5" />
-              <circle
-                cx="26"
-                cy="26"
-                r={miniRadius}
-                fill="none"
-                stroke="#22C55E"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeDasharray={miniCirc}
-                strokeDashoffset={healthOffset}
+            }
+          />
+          <MetricCard
+            label="Project Health"
+            value={healthPct != null ? `${healthPct}%` : 'Unavailable'}
+            hint={`${openRisks.length} open risks`}
+            tone="success"
+            rightSlot={
+              <ProgressRing
+                value={healthPct ?? 0}
+                size={52}
+                strokeWidth={5}
+                color="#2DBD85"
+                trackColor="#E8E8F0"
               />
-            </svg>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-[#6B7280] truncate">Project Health</p>
-              <p className="text-2xl font-bold tabular-nums text-[#111827] leading-tight mt-0.5">
-                {healthPct != null ? `${healthPct}%` : '--'}
-              </p>
-              <p className="text-[11px] font-mono text-[#16A34A] mt-0.5 truncate">
-                {openRisks.length} open risks
-              </p>
-            </div>
-          </div>
+            }
+          />
         </div>
 
-        {/* Lower 3 White Cards: Project Progress | Recent Activity | Weekly Overview */}
+        {/* Lower 3 Design-System ChartCards */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* 1. Project Progress */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#111827]">Project Progress</h2>
-              <button onClick={() => setActiveTab('tasks')} className="text-xs text-[#5B4BDF] hover:underline font-medium">
+          <ChartCard
+            className="lg:col-span-4 min-h-[260px]"
+            title="Project Progress"
+            rightSlot={
+              <button onClick={() => setActiveTab('tasks')} className="text-xs text-[#6C5CE7] hover:underline font-medium">
                 Task Board
               </button>
-            </div>
-
-            <div className="flex items-center gap-6 py-4">
-              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 112 112" className="w-28 h-28 -rotate-90">
-                  <defs>
-                    <linearGradient id="wedayLightDonut" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#6C5CE7" />
-                      <stop offset="100%" stopColor="#38BDF8" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="56" cy="56" r={ringRadius} fill="none" stroke="#EEF2FF" strokeWidth="10" />
-                  <circle
-                    cx="56"
-                    cy="56"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="url(#wedayLightDonut)"
-                    strokeWidth="10"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCirc}
-                    strokeDashoffset={progressOffset}
-                  />
-                </svg>
-                <span className="absolute text-xl font-semibold tabular-nums text-[#111827]">
-                  {progressPct}%
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-[#111827]">Overall Progress</p>
-                <p
-                  className={`text-xs font-mono font-medium ${
-                    failedTestsCount > 0 ? 'text-[#D97706]' : 'text-[#16A34A]'
-                  }`}
-                >
-                  {tasks.length === 0
-                    ? 'Awaiting tasks'
-                    : failedTestsCount > 0
-                    ? 'Attention Needed'
-                    : 'On Track'}
+            }
+          >
+            <div className="flex items-center gap-6 py-3">
+              <ProgressRing value={progressPct} size={104} strokeWidth={9} showLabel />
+              <div className="space-y-1 min-w-0">
+                <p className="text-sm font-semibold text-[#191927]">Overall Progress</p>
+                <p className={`text-xs font-mono font-medium ${failedTestsCount > 0 ? 'text-[#F3A63B]' : 'text-[#2DBD85]'}`}>
+                  {tasks.length === 0 ? 'Awaiting tasks' : failedTestsCount > 0 ? 'Attention Needed' : 'On Track'}
                 </p>
-                <p className="text-xs text-[#6B7280] pt-1">
+                <p className="text-xs text-[#737487] pt-1">
                   {completedCount}/{tasks.length} tasks done · {concerns.length} open gates
                 </p>
               </div>
             </div>
-
-            <button
-              onClick={() => setActiveTab('traceability')}
-              className="w-full h-9 rounded-full bg-[#F5F6FA] hover:bg-[#EEF2FF] border border-[#E5E7EB] text-xs font-medium text-[#4B5565] hover:text-[#5B4BDF] flex items-center justify-center gap-1.5 transition-colors"
-            >
+            <SecondaryButton size="sm" onClick={() => setActiveTab('traceability')} className="w-full">
               <span>Inspect Traceability Matrix</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            </SecondaryButton>
+          </ChartCard>
 
-          {/* 2. Recent Activity */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px]">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-[#111827]">Recent Activity</h2>
+          <ChartCard
+            className="lg:col-span-4 min-h-[260px]"
+            title="Recent Activity"
+            rightSlot={
               <button
                 onClick={() => setActiveTab('traceability')}
-                className="text-xs text-[#5B4BDF] hover:underline font-medium flex items-center gap-1"
+                className="text-xs text-[#6C5CE7] hover:underline font-medium flex items-center gap-1"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
-            </div>
+            }
+          >
+            <ActivityTimeline items={timelineItems} />
+          </ChartCard>
 
-            <div className="flex-1 space-y-2.5">
-              {timelineItems.map((item: any) => (
-                <div
-                  key={item.id}
-                  className="p-2.5 rounded-xl bg-[#F8F9FC] border border-[#E5E7EB] flex items-center gap-3"
-                >
-                  <span
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                      item.tone === 'git'
-                        ? 'bg-[#EEF2FF] text-[#5B4BDF]'
-                        : item.tone === 'warn'
-                        ? 'bg-[#FEF3C7] text-[#D97706]'
-                        : 'bg-[#DCFCE7] text-[#16A34A]'
-                    }`}
-                  >
-                    {item.tone === 'git' ? (
-                      <GitCommit className="w-3.5 h-3.5" />
-                    ) : (
-                      <Activity className="w-3.5 h-3.5" />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-[#111827] truncate">{item.title}</p>
-                    <p className="text-[11px] font-mono text-[#6B7280]">{item.meta || 'Recent'}</p>
-                  </div>
-                </div>
-              ))}
-              {timelineItems.length === 0 && (
-                <div className="h-full flex items-center justify-center text-xs text-[#6B7280] py-8">
-                  No activity recorded yet
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* 3. Weekly Overview */}
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col justify-between min-h-[260px] overflow-hidden">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-[#111827]">Weekly Overview</h2>
-                <p className="text-[11px] text-[#6B7280] truncate">Commits, tasks &amp; test runs (7d)</p>
-              </div>
-              <button onClick={() => setActiveTab('intelligence')} className="text-xs text-[#5B4BDF] hover:underline font-medium shrink-0 whitespace-nowrap">
+          <ChartCard
+            className="lg:col-span-4 min-h-[260px] overflow-hidden"
+            title="Weekly Overview"
+            subtitle={`Commits, tasks & test runs (${windowDays}d)`}
+            rightSlot={
+              <button onClick={() => setActiveTab('intelligence')} className="text-xs text-[#6C5CE7] hover:underline font-medium">
                 AI Hub
               </button>
-            </div>
-
+            }
+          >
             <div className="flex-1 grid grid-cols-7 gap-2 items-end pt-3 pb-1">
               {dayNames.map((day, idx) => {
                 const count = dayCounts[idx];
@@ -453,32 +342,32 @@ export default function OverviewView() {
                 return (
                   <div key={day} className="flex flex-col items-center gap-1.5 h-full justify-end min-w-0">
                     {isPeak ? (
-                      <span className="px-1.5 py-0.5 rounded bg-[#111827] text-white text-[10px] font-mono leading-none">
+                      <span className="px-1.5 py-0.5 rounded bg-[#191927] text-white text-[10px] font-mono leading-none">
                         {count}
                       </span>
                     ) : (
-                      <span className="text-[10px] font-mono text-[#6B7280] h-4 leading-none flex items-center">
+                      <span className="text-[10px] font-mono text-[#737487] h-4 leading-none flex items-center">
                         {count > 0 ? count : ''}
                       </span>
                     )}
-                    <div className="w-full max-w-[24px] h-28 bg-[#F5F6FA] rounded-lg flex items-end p-0.5 overflow-hidden border border-[#E5E7EB]">
+                    <div className="w-full max-w-[24px] h-28 bg-[#F5F6FA] rounded-lg flex items-end p-0.5 overflow-hidden border border-[#E8E8F0]">
                       <div
                         className={`w-full rounded-md transition-all ${
                           isPeak
-                            ? 'bg-gradient-to-t from-[#5B4BDF] to-[#8B5CF6]'
+                            ? 'bg-[#6C5CE7]'
                             : count > 0
-                            ? 'bg-[#C7D2FE]'
-                            : 'bg-[#E5E7EB]'
+                            ? 'bg-[#8B7CF6]/55'
+                            : 'bg-[#E8E8F0]'
                         }`}
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-mono text-[#6B7280]">{day}</span>
+                    <span className="text-[11px] font-mono text-[#737487]">{day}</span>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </ChartCard>
         </div>
 
         {/* Open Risks Strip */}

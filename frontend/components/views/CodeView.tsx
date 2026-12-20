@@ -734,54 +734,68 @@ function renderUnifiedDiff(patch: string) {
                 </div>
               ) : (
                 <>
-                  <div className="p-3.5 rounded-2xl bg-white border border-[#A7F3D0] shadow-xs space-y-1.5">
-                    <div className="flex items-center gap-2 font-semibold text-[#16A34A]">
-                      <ShieldCheck className="w-4 h-4 shrink-0" />
-                      <span>
-                        {(latestAnalysis.metrics?.securityFindings?.length || 0) === 0
-                          ? 'No secret leaks detected'
-                          : `${latestAnalysis.metrics.securityFindings.length} secret alert(s) flagged`}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#6B7280]">
-                      Inspected {latestAnalysis.inspectedFiles?.length || 0} of{' '}
-                      {latestAnalysis.totalRepoFiles || 0} files on {latestAnalysis.branch}.
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#737487]">
+                      Confirmed Findings (Deterministic)
                     </p>
+                    <div className="p-3.5 rounded-2xl bg-white border border-[#A7F3D0] shadow-xs space-y-1.5">
+                      <div className="flex items-center gap-2 font-semibold text-[#16A34A]">
+                        <ShieldCheck className="w-4 h-4 shrink-0" />
+                        <span>
+                          {(latestAnalysis.metrics?.securityFindings?.length || 0) === 0
+                            ? 'No secret leaks detected'
+                            : `${latestAnalysis.metrics.securityFindings.length} secret alert(s) flagged`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#6B7280]">
+                        Inspected {latestAnalysis.inspectedFiles?.length || 0} of{' '}
+                        {latestAnalysis.totalRepoFiles || 0} files on {latestAnalysis.branch}.
+                      </p>
+                    </div>
+
+                    {(latestAnalysis.metrics?.dependencyAlerts || []).slice(0, 3).map((dep: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-2xl bg-white border border-[#FDE68A] shadow-xs space-y-1"
+                      >
+                        <p className="font-semibold text-[#D97706] font-mono">
+                          {dep.packageName}@{dep.spec}
+                        </p>
+                        <p className="text-[11px] text-[#6B7280]">{dep.reason}</p>
+                      </div>
+                    ))}
+
+                    {(latestAnalysis.metrics?.todoMarkers || []).slice(0, 3).map((todo: any, idx: number) => (
+                      <div
+                        key={`t-${idx}`}
+                        className="p-3 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-1"
+                      >
+                        <p className="font-mono text-[11px] text-[#5B4BDF] truncate">
+                          {todo.file}:{todo.line}
+                        </p>
+                        <p className="text-[11px] text-[#4B5563] truncate">{todo.text}</p>
+                      </div>
+                    ))}
                   </div>
 
-                  {(latestAnalysis.metrics?.dependencyAlerts || []).slice(0, 3).map((dep: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-2xl bg-white border border-[#FDE68A] shadow-xs space-y-1"
-                    >
-                      <p className="font-semibold text-[#D97706] font-mono">
-                        {dep.packageName}@{dep.spec}
-                      </p>
-                      <p className="text-[11px] text-[#6B7280]">{dep.reason}</p>
-                    </div>
-                  ))}
+                  <div className="space-y-2 pt-2 border-t border-[#E8E8F0]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6C5CE7]">
+                      AI Observations &amp; Suggestions
+                    </p>
+                    {(latestAnalysis.recommendations || []).slice(0, 3).map((rec: string, idx: number) => (
+                      <div
+                        key={`r-${idx}`}
+                        className="p-3 rounded-2xl bg-[#F4F1FF] border border-[#DDD6FE] text-[11px] text-[#191927] flex items-start gap-2"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#6C5CE7] shrink-0 mt-0.5" />
+                        <span>{rec}</span>
+                      </div>
+                    ))}
+                  </div>
 
-                  {(latestAnalysis.metrics?.todoMarkers || []).slice(0, 3).map((todo: any, idx: number) => (
-                    <div
-                      key={`t-${idx}`}
-                      className="p-3 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-1"
-                    >
-                      <p className="font-mono text-[11px] text-[#5B4BDF] truncate">
-                        {todo.file}:{todo.line}
-                      </p>
-                      <p className="text-[11px] text-[#4B5563] truncate">{todo.text}</p>
-                    </div>
-                  ))}
-
-                  {(latestAnalysis.recommendations || []).slice(0, 3).map((rec: string, idx: number) => (
-                    <div
-                      key={`r-${idx}`}
-                      className="p-3 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs text-[11px] text-[#111827] flex items-start gap-2"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0 mt-0.5" />
-                      <span>{rec}</span>
-                    </div>
-                  ))}
+                  <p className="text-[10px] text-[#A0A1B2] leading-relaxed">
+                    Static analysis only — untrusted repository code is never executed inside the backend server.
+                  </p>
 
                   <button
                     onClick={() => setActiveTab('intelligence')}

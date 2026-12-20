@@ -9,11 +9,13 @@ import {
   GitBranch,
   Layers,
   Lock,
+  Mail,
   Moon,
   Network,
   Play,
   ShieldCheck,
   Sun,
+  Terminal,
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -37,8 +39,9 @@ export default function LandingPage() {
   const [githubAuthLoading, setGithubAuthLoading] = useState(false);
   const [githubError, setGithubError] = useState<string | null>(null);
 
-  // Google Authentication State
+  // Google & Email Authentication State
   const [isGoogleLoginOpen, setIsGoogleLoginOpen] = useState(false);
+  const [isEmailLoginOpen, setIsEmailLoginOpen] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('');
   const [googleName, setGoogleName] = useState('');
   const [googleAuthLoading, setGoogleAuthLoading] = useState(false);
@@ -320,31 +323,92 @@ export default function LandingPage() {
                 </Link>
               </div>
 
-              {/* Access Links */}
-              <div
-                className={`flex flex-wrap items-center gap-4 text-xs ${
-                  isDark ? 'text-[#94A3B8]' : 'text-[#6B7280]'
-                }`}
-              >
-                <span>Direct access:</span>
-                <button
-                  onClick={() => setIsGithubLoginOpen(true)}
-                  className="underline underline-offset-4 hover:text-[#5B4BDF] transition-colors"
+              {/* Sign-in Provider Buttons (GitHub, Google, Email) */}
+              <div className="space-y-2">
+                <p
+                  className={`text-[11px] font-medium uppercase tracking-wider ${
+                    isDark ? 'text-[#94A3B8]' : 'text-[#737487]'
+                  }`}
                 >
-                  GitHub account
-                </button>
-                <button
-                  onClick={() => setIsGoogleLoginOpen(true)}
-                  className="underline underline-offset-4 hover:text-[#5B4BDF] transition-colors"
-                >
-                  Google OAuth
-                </button>
-                <button
-                  onClick={() => setIsDevLoginOpen(true)}
-                  className="font-mono underline underline-offset-4 hover:text-[#5B4BDF] transition-colors"
-                >
-                  Local dev session
-                </button>
+                  Quick Sign In
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsGithubLoginOpen(true)}
+                    className={`h-10 px-4 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs ${
+                      isDark
+                        ? 'bg-[#171B2C] hover:bg-[#1E2438] border-[rgba(255,255,255,0.12)] text-white'
+                        : 'bg-white hover:bg-[#F5F6FA] border-[#E8E8F0] hover:border-[#6C5CE7]/40 text-[#191927]'
+                    }`}
+                  >
+                    <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                      />
+                    </svg>
+                    <span>GitHub</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsGoogleLoginOpen(true)}
+                    className={`h-10 px-4 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs ${
+                      isDark
+                        ? 'bg-[#171B2C] hover:bg-[#1E2438] border-[rgba(255,255,255,0.12)] text-white'
+                        : 'bg-white hover:bg-[#F5F6FA] border-[#E8E8F0] hover:border-[#6C5CE7]/40 text-[#191927]'
+                    }`}
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.21 24 12 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 10.37c0 1.49.37 2.92 1.01 4.2l4.01-3.14z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.83l4.01 3.14C6 6.94 8.75 4.75 12 4.75z"
+                      />
+                    </svg>
+                    <span>Google</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsEmailLoginOpen(true)}
+                    className={`h-10 px-4 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs ${
+                      isDark
+                        ? 'bg-[#171B2C] hover:bg-[#1E2438] border-[rgba(255,255,255,0.12)] text-white'
+                        : 'bg-white hover:bg-[#F5F6FA] border-[#E8E8F0] hover:border-[#6C5CE7]/40 text-[#191927]'
+                    }`}
+                  >
+                    <Mail className="w-4 h-4 text-[#6C5CE7] shrink-0" />
+                    <span>Email</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsDevLoginOpen(true)}
+                    className={`h-10 px-3 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-colors ${
+                      isDark
+                        ? 'bg-transparent border-[rgba(255,255,255,0.1)] text-[#94A3B8] hover:text-white'
+                        : 'bg-transparent border-[#E8E8F0] text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]'
+                    }`}
+                    title="Quick local dev session"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    <span>Dev</span>
+                  </button>
+                </div>
               </div>
 
               {/* Real Capability Verification Strip (zero fabricated user counts) */}
@@ -724,13 +788,19 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={handleGoogleOAuthRedirect}
-              className={`w-full h-10 rounded-full border text-xs font-semibold transition-colors ${
+              className={`w-full h-10 rounded-full border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                 isDark
                   ? 'bg-white text-[#111827] border-transparent'
                   : 'bg-[#111827] text-white border-transparent hover:bg-[#1F2937]'
               }`}
             >
-              Continue with Google OAuth 2.0
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.21 24 12 24z" />
+                <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 10.37c0 1.49.37 2.92 1.01 4.2l4.01-3.14z" />
+                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.83l4.01 3.14C6 6.94 8.75 4.75 12 4.75z" />
+              </svg>
+              <span>Continue with Google OAuth 2.0</span>
             </button>
 
             <div className="text-center text-xs text-[#6B7280]">Or local email session</div>
@@ -761,6 +831,79 @@ export default function LandingPage() {
                 className="w-full h-10 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold"
               >
                 {googleAuthLoading ? 'Signing in...' : 'Sign in locally'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Email Sign In Modal */}
+      {isEmailLoginOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            className={`w-full max-w-md p-6 rounded-2xl border shadow-2xl space-y-4 ${
+              isDark
+                ? 'bg-[#10121E] border-[rgba(139,92,246,0.25)] text-white'
+                : 'bg-white border-[rgba(15,23,42,0.1)] text-[#111827]'
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#EEEAFE] border border-[#8B7CF6]/30 flex items-center justify-center text-[#6C5CE7]">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold">Sign in with Email</h3>
+                  <p className={`text-xs mt-0.5 ${isDark ? 'text-[#94A3B8]' : 'text-[#4B5565]'}`}>
+                    Access your WEday workspace with your work or team email.
+                  </p>
+                </div>
+              </div>
+              <button onClick={() => setIsEmailLoginOpen(false)} className="p-1 text-[#6B7280]">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                await handleGoogleLocalLogin(e);
+                setIsEmailLoginOpen(false);
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs text-[#6B7280] mb-1">Work or personal email</label>
+                <input
+                  type="email"
+                  value={googleEmail}
+                  onChange={(e) => setGoogleEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  required
+                  className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
+                    isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.14)] text-white' : 'bg-[#F5F6FA] border-[rgba(15,23,42,0.12)] text-[#111827]'
+                  }`}
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#6B7280] mb-1">Display name (optional)</label>
+                <input
+                  type="text"
+                  value={googleName}
+                  onChange={(e) => setGoogleName(e.target.value)}
+                  placeholder="Bhuvana Bhupathi"
+                  className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
+                    isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.14)] text-white' : 'bg-[#F5F6FA] border-[rgba(15,23,42,0.12)] text-[#111827]'
+                  }`}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={googleAuthLoading}
+                className="w-full h-10 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold flex items-center justify-center gap-2"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>{googleAuthLoading ? 'Signing in...' : 'Continue with Email'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </form>
           </div>

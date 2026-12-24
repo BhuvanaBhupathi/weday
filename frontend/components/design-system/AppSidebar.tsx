@@ -32,7 +32,6 @@ import {
   Scale,
   Settings,
   ShieldAlert,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -40,6 +39,7 @@ import { useWorkspaceStore, WorkspaceTab } from '../../lib/store';
 import { api } from '../../lib/api';
 import { WedaySparkLogo } from '../ui/weday-illustrations';
 import { Tooltip } from './feedback';
+import { UserAvatar } from './avatars';
 import { PrimaryButton, SecondaryButton } from './buttons';
 
 interface NavItem {
@@ -50,12 +50,12 @@ interface NavItem {
 
 const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
-    title: 'MAIN',
+    title: 'NAVIGATION',
     items: [
       { id: 'overview', label: 'Home', icon: Home },
       { id: 'projects', label: 'Projects', icon: FolderKanban },
-      { id: 'intelligence', label: 'AI Hub', icon: Cpu },
       { id: 'tasks', label: 'Task Board', icon: CheckSquare },
+      { id: 'intelligence', label: 'AI Hub', icon: Cpu },
     ],
   },
   {
@@ -65,8 +65,8 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'prd', label: 'PRD', icon: FileText },
       { id: 'stage', label: 'Stage', icon: Paintbrush },
       { id: 'canvas', label: 'Flow Canvas', icon: PenTool },
-      { id: 'code', label: 'Code Intelligence', icon: Code2 },
       { id: 'traceability', label: 'Traceability', icon: GitBranch },
+      { id: 'code', label: 'Code Intelligence', icon: Code2 },
       { id: 'testing', label: 'Testing', icon: FlaskConical },
       { id: 'risks', label: 'Risks', icon: ShieldAlert },
       { id: 'decisions', label: 'Decisions', icon: Scale },
@@ -86,10 +86,6 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'reports', label: 'Reports', icon: FileBarChart2 },
       { id: 'planning', label: 'Weekly Planning', icon: CalendarClock },
     ],
-  },
-  {
-    title: 'PREFERENCES',
-    items: [{ id: 'settings', label: 'Settings', icon: Settings }],
   },
 ];
 
@@ -142,6 +138,7 @@ function buildTreeFromGitItems(items: Array<{ path: string; type: 'blob' | 'tree
  */
 export default function AppSidebar() {
   const {
+    user,
     bands,
     setBands,
     activeBand,
@@ -297,7 +294,7 @@ export default function AppSidebar() {
     return (
       <aside
         className={`${
-          isMini ? 'w-[72px]' : 'w-60'
+          isMini ? 'w-[68px]' : 'w-[228px]'
         } h-full bg-white border-r border-[#E8E8F0] flex flex-col shrink-0 select-none transition-[width] duration-200`}
       >
         {/* Top Brand + Collapse Control */}
@@ -415,9 +412,9 @@ export default function AppSidebar() {
         )}
 
         {/* Grouped Navigation */}
-        <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-3">
           {NAV_GROUPS.map((group) => (
-            <div key={group.title} className="space-y-1">
+            <div key={group.title} className="space-y-0.5">
               {!isMini && (
                 <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#A0A1B2]">
                   {group.title}
@@ -434,12 +431,12 @@ export default function AppSidebar() {
                       setActiveTab(item.id);
                       setMobileNavOpen(false);
                     }}
-                    className={`w-full h-9 px-2.5 rounded-[10px] flex items-center ${
+                    className={`w-full h-8 px-2.5 rounded-[10px] flex items-center ${
                       isMini ? 'justify-center' : 'gap-2.5'
-                    } text-xs transition-colors ${
+                    } text-[13px] transition-colors ${
                       isActive
-                        ? 'bg-[#EEEAFE] text-[#6C5CE7] font-semibold'
-                        : 'text-[#737487] hover:text-[#191927] hover:bg-[#F5F6FA]'
+                        ? 'bg-[#EEEAFE] text-[#6435E9] font-semibold'
+                        : 'text-[#737487] hover:text-[#111427] hover:bg-[#FAFAFC]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -459,7 +456,7 @@ export default function AppSidebar() {
 
           {/* Connected Repository Quick Tree */}
           {!isMini && (
-            <div className="pt-3 border-t border-[#E8E8F0] space-y-1.5">
+            <div className="pt-2.5 border-t border-[#E8E8F0] space-y-1.5">
               <div className="px-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#A0A1B2]">
                 <span>Repository Files</span>
                 {connectedRepo && (
@@ -467,14 +464,14 @@ export default function AppSidebar() {
                     type="button"
                     onClick={loadRepoTree}
                     title="Refresh repository tree"
-                    className="text-[#737487] hover:text-[#6C5CE7]"
+                    className="text-[#737487] hover:text-[#6435E9]"
                   >
                     <RefreshCw className="w-3 h-3" />
                   </button>
                 )}
               </div>
               {connectedRepo && repoTree.length > 0 ? (
-                <div className="max-h-48 overflow-y-auto space-y-0.5">{renderTree(repoTree)}</div>
+                <div className="max-h-40 overflow-y-auto space-y-0.5">{renderTree(repoTree)}</div>
               ) : (
                 <button
                   type="button"
@@ -482,7 +479,7 @@ export default function AppSidebar() {
                     setActiveTab('integrations');
                     setMobileNavOpen(false);
                   }}
-                  className="w-full px-2.5 py-2 rounded-[10px] bg-[#F5F6FA] hover:bg-[#F4F1FF] text-[11px] text-[#737487] hover:text-[#6C5CE7] text-left"
+                  className="w-full px-2.5 py-1.5 rounded-[10px] bg-[#FAFAFC] hover:bg-[#F4F1FF] text-[11px] text-[#737487] hover:text-[#6435E9] text-left"
                 >
                   {connectedRepo ? connectedRepo.fullName : 'Connect a GitHub repository ->'}
                 </button>
@@ -491,30 +488,45 @@ export default function AppSidebar() {
           )}
         </nav>
 
-        {/* Bottom Workspace Highlight Card matching Reference 02 */}
-        {!isMini && (
-          <div className="p-3 border-t border-[#E8E8F0]">
+        {/* Bottom Compact Footer: Settings + User Profile */}
+        <div className="px-2.5 py-2 border-t border-[#E8E8F0] space-y-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('settings');
+              setMobileNavOpen(false);
+            }}
+            className={`w-full h-8 px-2.5 rounded-[10px] flex items-center ${
+              isMini ? 'justify-center' : 'gap-2.5'
+            } text-[13px] transition-colors ${
+              activeTab === 'settings'
+                ? 'bg-[#EEEAFE] text-[#6435E9] font-semibold'
+                : 'text-[#737487] hover:text-[#111427] hover:bg-[#FAFAFC]'
+            }`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            {!isMini && <span>Settings</span>}
+          </button>
+
+          {!isMini && user && (
             <button
               type="button"
               onClick={() => {
-                setActiveTab('intelligence');
+                setActiveTab('settings');
                 setMobileNavOpen(false);
               }}
-              className="w-full p-3 rounded-[12px] bg-[#F4F1FF] hover:bg-[#EEEAFE] border border-[#EEEAFE] text-left transition-colors flex items-center justify-between gap-2"
+              className="w-full px-2 py-1.5 rounded-[10px] hover:bg-[#FAFAFC] flex items-center justify-between gap-2 text-left transition-colors"
             >
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#6C5CE7] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>WEday AI Suite</span>
-                </p>
-                <p className="text-[10px] text-[#737487] truncate mt-0.5">
-                  8 agents · Traceability active
-                </p>
+              <div className="flex items-center gap-2 min-w-0">
+                <UserAvatar user={user} size="xs" />
+                <span className="text-xs font-semibold text-[#111427] truncate">
+                  {user.displayName || user.username}
+                </span>
               </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[#6C5CE7] shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#737487] shrink-0" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
     );
   };

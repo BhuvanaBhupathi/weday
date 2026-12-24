@@ -3,24 +3,24 @@
 :root {
   /* WEday Light Cloud-Lavender Design Tokens */
   --surface-rail: #ffffff;
-  --background: #f5f6fa;
-  --surface: #f5f6fa;
+  --background: #fafafc;
+  --surface: #fafafc;
   --surface-card: #ffffff;
   --surface-raised: #f4f1ff;
-  --foreground: #191927;
+  --foreground: #111427;
   --foreground-secondary: #737487;
   --foreground-muted: #a0a1b2;
   --border: #e8e8f0;
-  --border-subtle: rgba(25, 25, 39, 0.06);
-  --border-focus: rgba(108, 92, 231, 0.45);
+  --border-subtle: rgba(17, 20, 39, 0.06);
+  --border-focus: rgba(100, 53, 233, 0.45);
 
   /* Brand & Semantic Palette */
-  --accent: #6c5ce7;
+  --accent: #6435e9;
   --accent-secondary: #8b7cf6;
   --accent-soft: #eeeafe;
   --accent-light: #f4f1ff;
-  --accent-hover: #5b4bdf;
-  --semantic-positive: #2dbd85;
+  --accent-hover: #5328d4;
+  --semantic-positive: #20c997;
   --semantic-warning: #f3a63b;
   --semantic-negative: #ef6675;
   --semantic-info: #4c91e8;

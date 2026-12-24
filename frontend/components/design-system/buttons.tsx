@@ -14,7 +14,7 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Brand primary action button styled in WEday violet (#6C5CE7).
+ * Brand primary action button styled in WEday violet (#6435E9).
  */
 export function PrimaryButton({
   size = 'md',
@@ -27,7 +27,7 @@ export function PrimaryButton({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 bg-[#6C5CE7] hover:bg-[#5B4BDF] text-white font-semibold transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 bg-[#6435E9] hover:bg-[#5328D4] text-white font-semibold transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {children}
@@ -48,7 +48,7 @@ export function SecondaryButton({
   return (
     <button
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 bg-white hover:bg-[#F4F1FF] text-[#191927] hover:text-[#6C5CE7] border border-[#E8E8F0] hover:border-[#6C5CE7]/30 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 bg-white hover:bg-[#F4F1FF] text-[#111427] hover:text-[#6435E9] border border-[#E8E8F0] hover:border-[#6435E9]/30 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {children}

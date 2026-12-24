@@ -60,6 +60,18 @@ export function SearchCommand({ items }: { items: SearchCommandItem[] }) {
   const { setActiveTab } = useWorkspaceStore();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const matches = query.trim()
     ? items.filter((item) =>
@@ -71,6 +83,7 @@ export function SearchCommand({ items }: { items: SearchCommandItem[] }) {
     <div className="relative flex-1 max-w-md">
       <Search className="w-3.5 h-3.5 text-[#737487] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
+        ref={inputRef}
         type="text"
         value={query}
         onFocus={() => setFocused(true)}
@@ -78,8 +91,11 @@ export function SearchCommand({ items }: { items: SearchCommandItem[] }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search anything..."
         aria-label="Global workspace search"
-        className="w-full h-9 bg-[#F5F6FA] border border-[#E8E8F0] rounded-full pl-9 pr-3 text-xs text-[#191927] placeholder-[#A0A1B2] outline-none focus:border-[#6C5CE7] focus:bg-white transition-colors"
+        className="w-full h-9 bg-[#FAFAFC] border border-[#E8E8F0] rounded-full pl-9 pr-14 text-xs text-[#111427] placeholder-[#A0A1B2] outline-none focus:border-[#6435E9] focus:bg-white transition-colors"
       />
+      <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-[#E8E8F0] text-[10px] font-mono text-[#737487] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+        Ctrl K
+      </kbd>
       {focused && matches.length > 0 && (
         <div className="absolute left-0 right-0 top-10 rounded-2xl bg-white border border-[#E8E8F0] shadow-xl overflow-hidden z-50">
           {matches.slice(0, 8).map((item) => (

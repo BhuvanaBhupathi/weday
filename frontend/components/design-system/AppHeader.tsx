@@ -22,6 +22,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   PenTool,
+  Plus,
   Scale,
   Settings,
   ShieldAlert,
@@ -179,14 +180,23 @@ export default function AppHeader() {
           type="button"
           onClick={() => setActiveTab('intelligence')}
           title="Open Intelligence hub"
-          className={`h-8 px-3 rounded-[9px] text-xs font-medium flex items-center gap-1.5 border transition-colors ${
+          className={`h-8 px-3 rounded-[10px] text-xs font-medium flex items-center gap-1.5 border transition-colors ${
             activeTab === 'intelligence'
-              ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]'
-              : 'bg-[#F4F1FF] text-[#6C5CE7] border-[#EEEAFE] hover:bg-[#EEEAFE]'
+              ? 'bg-[#6435E9] text-white border-[#6435E9]'
+              : 'bg-[#F4F1FF] text-[#6435E9] border-[#EEEAFE] hover:bg-[#EEEAFE]'
           }`}
         >
           <Cpu className="w-3.5 h-3.5" />
           <span className="hidden lg:inline">AI Hub</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('projects')}
+          className="hidden sm:inline-flex h-8 px-3.5 rounded-[10px] bg-[#6435E9] hover:bg-[#5328D4] text-white text-xs font-semibold items-center gap-1.5 shadow-xs transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>New project</span>
         </button>
 
         <NotificationPanel
@@ -200,7 +210,7 @@ export default function AppHeader() {
           onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
           title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
           aria-label="Toggle theme"
-          className="h-8 w-8 rounded-full bg-[#F5F6FA] border border-[#E8E8F0] flex items-center justify-center text-[#737487] hover:text-[#191927]"
+          className="h-8 w-8 rounded-full bg-[#FAFAFC] border border-[#E8E8F0] flex items-center justify-center text-[#737487] hover:text-[#111427]"
         >
           {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
         </button>

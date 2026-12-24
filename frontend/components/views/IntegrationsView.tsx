@@ -24,7 +24,7 @@ import {
 } from '../design-system';
 
 /**
- * Page 16 — Integrations Management (GitHub Repositories, OAuth Accounts, Google Auth, Webhooks).
+ * Page 16 — Integrations Management (GitHub Repositories, OAuth Accounts, Webhooks).
  * Never exposes OAuth tokens or secrets in UI state.
  */
 export default function IntegrationsView() {
@@ -40,7 +40,7 @@ export default function IntegrationsView() {
 
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
-  const [disconnectTarget, setDisconnectTarget] = useState<'GITHUB' | 'GOOGLE' | null>(null);
+  const [disconnectTarget, setDisconnectTarget] = useState<'GITHUB' | null>(null);
   const [disconnectRepoOpen, setDisconnectRepoOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -131,14 +131,7 @@ export default function IntegrationsView() {
     }
   }
 
-  function handleGoogleOAuth() {
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:4000/api';
-    window.location.href = `${apiBase}/auth/google`;
-  }
-
   const githubAcc = accounts.find((a) => a.provider === 'GITHUB');
-  const googleAcc = accounts.find((a) => a.provider === 'GOOGLE');
   const filteredRepos = userRepos.filter((r) =>
     String(r.full_name || r.fullName || '')
       .toLowerCase()
@@ -149,7 +142,7 @@ export default function IntegrationsView() {
     <PageContainer>
       <PageTitle
         title="Integrations"
-        subtitle="Connect GitHub & Google accounts and selectively link repositories per Band workspace"
+        subtitle="Connect your GitHub account and selectively link repositories per Band workspace"
         actions={
           <SecondaryButton onClick={loadIntegrations} disabled={loading}>
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -225,48 +218,34 @@ export default function IntegrationsView() {
           </form>
         </div>
 
-        {/* Google OAuth & Security Card */}
+        {/* Webhook & Security Overview Card */}
         <div className="p-5 rounded-[16px] bg-white border border-[#E8E8F0] flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#4C91E8] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] text-[#2DBD85] flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-[#191927]">Google Authentication</h2>
-                  <p className="text-xs text-[#737487]">OAuth 2.0 account identity &amp; webhook verification</p>
+                  <h2 className="text-sm font-semibold text-[#191927]">Webhook &amp; Token Security</h2>
+                  <p className="text-xs text-[#737487]">HMAC webhook verification &amp; AES-256-GCM encrypted PAT storage</p>
                 </div>
               </div>
-              <StatusBadge status={googleAcc ? 'ONLINE' : 'DRAFT'} label={googleAcc ? 'Connected' : 'Optional'} />
+              <StatusBadge status="ONLINE" label="Protected" />
             </div>
 
-            {googleAcc ? (
-              <div className="p-3 rounded-[12px] bg-[#F5F6FA] border border-[#E8E8F0] flex items-center justify-between text-xs">
-                <span className="truncate">{googleAcc.email || googleAcc.username || 'Google account linked'}</span>
-                <button
-                  type="button"
-                  onClick={() => setDisconnectTarget('GOOGLE')}
-                  className="text-[#EF6675] hover:underline font-medium flex items-center gap-1 shrink-0"
-                >
-                  <Unlink className="w-3.5 h-3.5" />
-                  <span>Disconnect</span>
-                </button>
-              </div>
-            ) : (
-              <p className="text-xs text-[#737487]">
-                Link your Google Workspace account using OAuth 2.0 with CSRF state validation.
-              </p>
-            )}
+            <p className="text-xs text-[#737487] leading-relaxed">
+              Repository tokens are encrypted at rest and never returned to the browser. Unlinked repositories are never accessed or analyzed automatically.
+            </p>
           </div>
 
           <div className="flex items-center justify-between pt-3 border-t border-[#F5F6FA]">
             <span className="text-[11px] font-mono text-[#737487]">
               Webhook endpoint: <code className="text-[#191927]">/api/github/webhooks</code>
             </span>
-            <SecondaryButton size="sm" onClick={handleGoogleOAuth}>
+            <SecondaryButton size="sm" onClick={() => setActiveTab('settings')}>
               <Link2 className="w-3.5 h-3.5" />
-              <span>Authorize Google</span>
+              <span>Audit Log</span>
             </SecondaryButton>
           </div>
         </div>

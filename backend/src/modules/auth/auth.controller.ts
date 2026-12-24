@@ -62,50 +62,18 @@ export class AuthController {
   }
 
   /**
-   * Initiates Google OAuth 2.0 login with signed state CSRF token.
+   * Email workspace sign-in/registration helper.
    */
   @Public()
-  @Get('google')
-  googleAuth(@Res() res: Response) {
-    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
-    if (!clientId) {
-      return res.redirect(`${frontendUrl}/?google_login=true`);
-    }
-
-    const callbackUrl =
-      this.configService.get<string>('GOOGLE_CALLBACK_URL') ||
-      `${this.configService.get<string>('BACKEND_URL', 'http://localhost:4000')}/api/auth/google/callback`;
-    const state = this.authService.generateOAuthState('google');
-    const params = new URLSearchParams({
-      client_id: clientId,
-      redirect_uri: callbackUrl,
-      response_type: 'code',
-      scope: 'openid email profile',
-      access_type: 'offline',
-      prompt: 'consent',
-      state,
-    });
-    return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
-  }
-
-  /**
-   * Google OAuth 2.0 callback — verifies state, exchanges code, sets HTTP-only cookie.
-   */
-  @Public()
-  @Get('google/callback')
-  async googleCallback(
-    @Query('code') code: string,
-    @Query('state') state: string,
-    @Query('error') oauthError: string,
-    @Res() res: Response,
+  @Post('email-login')
+  @HttpCode(200)
+  async emailAuth(
+    @Body('email') email: string,
+    @Body('name') name: string,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
-    if (oauthError || !code || !state || !this.authService.verifyOAuthState(state, 'google')) {
-      return res.redirect(`${frontendUrl}/?auth_error=${encodeURIComponent(oauthError || 'invalid_google_oauth_state')}`);
-    }
-
-    const { token } = await this.authService.handleGoogleCallback(code);
+    const cleanEmail = (email || 'user@weday.dev').trim().toLowerCase();
+    const { token, user } = await this.authService.emailLogin(cleanEmail, name);
     const isProd = this.configService.get<string>('NODE_ENV') === 'production';
     res.cookie('friday_token', token, {
       httpOnly: true,
@@ -114,37 +82,7 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     });
-    return res.redirect(`${frontendUrl}/workspace`);
-  }
-
-  /**
-   * Local Google profile sign-in/registration helper when running offline in development.
-   */
-  @Public()
-  @Post('google-local')
-  @HttpCode(200)
-  async googleLocalAuth(
-    @Body('email') email: string,
-    @Body('name') name: string,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const isProd = this.configService.get<string>('NODE_ENV') === 'production';
-    if (isProd) {
-      return { error: 'Local Google auth fallback disabled in production' };
-    }
-    const cleanEmail = (email || 'user@gmail.com').trim().toLowerCase();
-    const { token, user } = await this.authService.upsertGoogleUser(
-      { id: `local-${cleanEmail}`, email: cleanEmail, name: name?.trim() || cleanEmail.split('@')[0] },
-      'local-google-session',
-    );
-    res.cookie('friday_token', token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-    });
-    return { message: `Signed in via Google (${cleanEmail})`, user: this.authService.sanitizeUser(user) };
+    return { message: `Signed in via email (${cleanEmail})`, user: this.authService.sanitizeUser(user) };
   }
 
   /**
@@ -223,15 +161,15 @@ export class AuthController {
   }
 
   /**
-   * Disconnects an OAuth provider (GITHUB or GOOGLE) from the user's account.
+   * Disconnects an OAuth provider (GITHUB) from the user's account.
    */
   @Delete('accounts/:provider')
   disconnectAccount(
     @CurrentUser() user: User,
     @Param('provider') provider: string,
   ) {
-    const normalized = provider.toUpperCase() === 'GOOGLE' ? 'GOOGLE' : 'GITHUB';
-    return this.authService.disconnectAccount(user.id, normalized);
+    void provider;
+    return this.authService.disconnectAccount(user.id, 'GITHUB');
   }
 
   /**

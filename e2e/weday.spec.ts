@@ -11,8 +11,8 @@ test.describe('WEday Production Readiness E2E Suite', () => {
     await page.goto(FRONTEND_URL);
     await expect(page.locator('body')).toContainText(/WEday/i);
 
-    // Authenticate via dev/google-local session in browser context
-    const loginRes = await page.request.post(`${API_URL}/auth/google-local`, {
+    // Authenticate via email-login session in browser context
+    const loginRes = await page.request.post(`${API_URL}/auth/email-login`, {
       data: { email: `e2e-lead-${Date.now()}@weday.dev`, name: 'E2E Lead' },
     });
     expect(loginRes.ok()).toBeTruthy();

@@ -25,11 +25,6 @@ const envSchema = z.object({
   GITHUB_WEBHOOK_SECRET: z.string().optional(),
   GITHUB_APP_NAME: z.string().optional(),
 
-  // Google OAuth
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GOOGLE_CALLBACK_URL: z.string().optional(),
-
   // AI Providers
   GEMINI_API: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),

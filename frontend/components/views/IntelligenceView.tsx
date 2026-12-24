@@ -357,7 +357,7 @@ export default function IntelligenceView({ forcedSection }: { forcedSection?: Su
     }
   }
 
-  async function handleDisconnectProvider(provider: 'GITHUB' | 'GOOGLE') {
+  async function handleDisconnectProvider(provider: string) {
     try {
       await api.delete(`/auth/accounts/${provider}`);
       setActionMsg(`Disconnected ${provider.toLowerCase()} account.`);

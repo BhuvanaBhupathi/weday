@@ -39,20 +39,17 @@ export default function LandingPage() {
   const [githubAuthLoading, setGithubAuthLoading] = useState(false);
   const [githubError, setGithubError] = useState<string | null>(null);
 
-  // Google & Email Authentication State
-  const [isGoogleLoginOpen, setIsGoogleLoginOpen] = useState(false);
+  // Email Authentication State
   const [isEmailLoginOpen, setIsEmailLoginOpen] = useState(false);
-  const [googleEmail, setGoogleEmail] = useState('');
-  const [googleName, setGoogleName] = useState('');
-  const [googleAuthLoading, setGoogleAuthLoading] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [emailAuthLoading, setEmailAuthLoading] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('github_login') === 'true') {
         setIsGithubLoginOpen(true);
-      } else if (urlParams.get('google_login') === 'true') {
-        setIsGoogleLoginOpen(true);
       }
     }
   }, []);
@@ -128,29 +125,23 @@ export default function LandingPage() {
     }
   }
 
-  async function handleGoogleLocalLogin(e: React.FormEvent) {
+  async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (!googleEmail.trim()) return;
-    setGoogleAuthLoading(true);
+    if (!emailInput.trim()) return;
+    setEmailAuthLoading(true);
     try {
-      const res: any = await api.post('/auth/google-local', {
-        email: googleEmail.trim(),
-        name: googleName.trim() || undefined,
+      const res: any = await api.post('/auth/email-login', {
+        email: emailInput.trim(),
+        name: displayName.trim() || undefined,
       });
       setUser(res.user);
-      setIsGoogleLoginOpen(false);
+      setIsEmailLoginOpen(false);
       window.location.href = '/workspace';
     } catch (err: any) {
-      alert(err.message || 'Google login failed');
+      alert(err.message || 'Email login failed');
     } finally {
-      setGoogleAuthLoading(false);
+      setEmailAuthLoading(false);
     }
-  }
-
-  function handleGoogleOAuthRedirect() {
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:4000/api';
-    window.location.href = `${apiBase}/auth/google`;
   }
 
   const isDark = theme === 'dark';
@@ -323,7 +314,7 @@ export default function LandingPage() {
                 </Link>
               </div>
 
-              {/* Sign-in Provider Buttons (GitHub, Google, Email) */}
+              {/* Sign-in Provider Buttons (GitHub, Email, Dev) */}
               <div className="space-y-2">
                 <p
                   className={`text-[11px] font-medium uppercase tracking-wider ${
@@ -350,36 +341,6 @@ export default function LandingPage() {
                       />
                     </svg>
                     <span>GitHub</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsGoogleLoginOpen(true)}
-                    className={`h-10 px-4 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs ${
-                      isDark
-                        ? 'bg-[#171B2C] hover:bg-[#1E2438] border-[rgba(255,255,255,0.12)] text-white'
-                        : 'bg-white hover:bg-[#F5F6FA] border-[#E8E8F0] hover:border-[#6C5CE7]/40 text-[#191927]'
-                    }`}
-                  >
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.21 24 12 24z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 10.37c0 1.49.37 2.92 1.01 4.2l4.01-3.14z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.83l4.01 3.14C6 6.94 8.75 4.75 12 4.75z"
-                      />
-                    </svg>
-                    <span>Google</span>
                   </button>
 
                   <button
@@ -573,7 +534,7 @@ export default function LandingPage() {
                 <p className="text-xs font-mono uppercase tracking-wider text-[#EEEAFE]">Open Source Workspace</p>
                 <h3 className="text-2xl font-bold">Free for Your Engineering Team</h3>
                 <p className="text-xs text-[#EEEAFE] leading-relaxed">
-                  Self-host with PostgreSQL + Redis or start locally in seconds with Google OAuth &amp; GitHub login.
+                  Self-host with PostgreSQL + Redis or start locally in seconds with GitHub &amp; Email login.
                 </p>
               </div>
               <button
@@ -763,80 +724,6 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Google Authentication Modal */}
-      {isGoogleLoginOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div
-            className={`w-full max-w-md p-6 rounded-2xl border shadow-2xl space-y-4 ${
-              isDark
-                ? 'bg-[#10121E] border-[rgba(139,92,246,0.25)] text-white'
-                : 'bg-white border-[rgba(15,23,42,0.1)] text-[#111827]'
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-base font-semibold">Google sign in</h3>
-                <p className={`text-xs mt-1 ${isDark ? 'text-[#94A3B8]' : 'text-[#4B5565]'}`}>
-                  Authenticate via Google OAuth 2.0 or open a local Google workspace session.
-                </p>
-              </div>
-              <button onClick={() => setIsGoogleLoginOpen(false)} className="p-1 text-[#6B7280]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGoogleOAuthRedirect}
-              className={`w-full h-10 rounded-full border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
-                isDark
-                  ? 'bg-white text-[#111827] border-transparent'
-                  : 'bg-[#111827] text-white border-transparent hover:bg-[#1F2937]'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
-                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.21 24 12 24z" />
-                <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 10.37c0 1.49.37 2.92 1.01 4.2l4.01-3.14z" />
-                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.83l4.01 3.14C6 6.94 8.75 4.75 12 4.75z" />
-              </svg>
-              <span>Continue with Google OAuth 2.0</span>
-            </button>
-
-            <div className="text-center text-xs text-[#6B7280]">Or local email session</div>
-
-            <form onSubmit={handleGoogleLocalLogin} className="space-y-3">
-              <input
-                type="email"
-                value={googleEmail}
-                onChange={(e) => setGoogleEmail(e.target.value)}
-                placeholder="developer@gmail.com"
-                required
-                className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
-                  isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.14)] text-white' : 'bg-[#F5F6FA] border-[rgba(15,23,42,0.12)] text-[#111827]'
-                }`}
-              />
-              <input
-                type="text"
-                value={googleName}
-                onChange={(e) => setGoogleName(e.target.value)}
-                placeholder="Full name (optional)"
-                className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
-                  isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.14)] text-white' : 'bg-[#F5F6FA] border-[rgba(15,23,42,0.12)] text-[#111827]'
-                }`}
-              />
-              <button
-                type="submit"
-                disabled={googleAuthLoading}
-                className="w-full h-10 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold"
-              >
-                {googleAuthLoading ? 'Signing in...' : 'Sign in locally'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Email Sign In Modal */}
       {isEmailLoginOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -864,19 +751,13 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <form
-              onSubmit={async (e) => {
-                await handleGoogleLocalLogin(e);
-                setIsEmailLoginOpen(false);
-              }}
-              className="space-y-3"
-            >
+            <form onSubmit={handleEmailLogin} className="space-y-3">
               <div>
                 <label className="block text-xs text-[#6B7280] mb-1">Work or personal email</label>
                 <input
                   type="email"
-                  value={googleEmail}
-                  onChange={(e) => setGoogleEmail(e.target.value)}
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="you@company.com"
                   required
                   className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
@@ -888,8 +769,8 @@ export default function LandingPage() {
                 <label className="block text-xs text-[#6B7280] mb-1">Display name (optional)</label>
                 <input
                   type="text"
-                  value={googleName}
-                  onChange={(e) => setGoogleName(e.target.value)}
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Bhuvana Bhupathi"
                   className={`w-full border rounded-xl px-3.5 py-2 text-xs outline-none focus:border-[#6C5CE7] ${
                     isDark ? 'bg-[#080912] border-[rgba(255,255,255,0.14)] text-white' : 'bg-[#F5F6FA] border-[rgba(15,23,42,0.12)] text-[#111827]'
@@ -898,11 +779,11 @@ export default function LandingPage() {
               </div>
               <button
                 type="submit"
-                disabled={googleAuthLoading}
+                disabled={emailAuthLoading}
                 className="w-full h-10 rounded-full bg-gradient-to-r from-[#7C6FF6] to-[#5B4BDF] text-white text-xs font-semibold flex items-center justify-center gap-2"
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>{googleAuthLoading ? 'Signing in...' : 'Continue with Email'}</span>
+                <span>{emailAuthLoading ? 'Signing in...' : 'Continue with Email'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </form>

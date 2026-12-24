@@ -127,115 +127,23 @@ export class AuthService {
     return { token, user };
   }
 
-  /**
-   * Google OAuth 2.0 state generator & verifier using signed JWT state (stateless CSRF protection).
-   */
-  generateOAuthState(provider: 'google' | 'github'): string {
-    return this.jwtService.sign({ provider, nonce: Math.random().toString(36).slice(2) }, { expiresIn: '10m' });
-  }
-
-  verifyOAuthState(state: string, expectedProvider: 'google' | 'github'): boolean {
-    try {
-      const payload = this.jwtService.verify<{ provider?: string }>(state);
-      return payload?.provider === expectedProvider;
-    } catch {
-      return false;
+  async emailLogin(email: string, name?: string): Promise<{ token: string; user: User }> {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new BadRequestException('A valid email address is required.');
     }
-  }
-
-  async handleGoogleCallback(code: string): Promise<{ token: string; user: User }> {
-    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
-    const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
-    const callbackUrl =
-      this.configService.get<string>('GOOGLE_CALLBACK_URL') ||
-      `${this.configService.get<string>('BACKEND_URL', 'http://localhost:4000')}/api/auth/google/callback`;
-
-    if (!clientId || !clientSecret) {
-      throw new BadRequestException('Google OAuth credentials are not configured on the server.');
-    }
-
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: clientId,
-        client_secret: clientSecret,
-        redirect_uri: callbackUrl,
-        grant_type: 'authorization_code',
-      }),
-    });
-
-    if (!tokenRes.ok) {
-      const errText = await tokenRes.text();
-      throw new BadRequestException(`Google token exchange failed: ${errText}`);
-    }
-
-    const tokens = (await tokenRes.json()) as {
-      access_token: string;
-      refresh_token?: string;
-      expires_in?: number;
-      scope?: string;
-    };
-
-    const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${tokens.access_token}` },
-    });
-    if (!profileRes.ok) {
-      throw new BadRequestException('Failed to retrieve Google user profile');
-    }
-
-    const profile = (await profileRes.json()) as {
-      id: string;
-      email: string;
-      name?: string;
-      picture?: string;
-    };
-
-    return this.upsertGoogleUser(profile, tokens.access_token, tokens.refresh_token, tokens.expires_in, tokens.scope);
-  }
-
-  async upsertGoogleUser(
-    profile: { id: string; email: string; name?: string; picture?: string },
-    accessToken: string,
-    refreshToken?: string,
-    expiresIn?: number,
-    scope?: string,
-  ): Promise<{ token: string; user: User }> {
-    const baseUsername = profile.email.split('@')[0].replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'google-user';
+    const baseUsername = cleanEmail.split('@')[0].replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'weday-user';
     const user = await this.usersService.upsertFromGitHub({
-      githubId: `google-${profile.id}`,
+      githubId: `email-${cleanEmail}`,
       username: baseUsername,
-      displayName: profile.name || baseUsername,
-      email: profile.email,
-      avatarUrl: profile.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(baseUsername)}`,
+      displayName: name?.trim() || baseUsername,
+      email: cleanEmail,
+      avatarUrl: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(baseUsername)}`,
       githubToken: 'dev-token-local',
     });
 
     await this.ensureDefaultBand(user);
-
-    await this.prisma.connectedAccount.upsert({
-      where: { userId_provider: { userId: user.id, provider: OAuthProvider.GOOGLE } },
-      create: {
-        userId: user.id,
-        provider: OAuthProvider.GOOGLE,
-        providerUserId: String(profile.id),
-        username: profile.email,
-        email: profile.email,
-        accessTokenEnc: encryptToken(accessToken),
-        refreshTokenEnc: refreshToken ? encryptToken(refreshToken) : null,
-        scope: scope || 'openid email profile',
-        expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000) : null,
-      },
-      update: {
-        email: profile.email,
-        accessTokenEnc: encryptToken(accessToken),
-        refreshTokenEnc: refreshToken ? encryptToken(refreshToken) : undefined,
-        expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000) : undefined,
-      },
-    });
-
-    await this.recordAudit(user.id, 'GOOGLE_LOGIN', 'User', user.id, { email: profile.email });
+    await this.recordAudit(user.id, 'EMAIL_LOGIN', 'User', user.id, { email: cleanEmail });
 
     const token = this.jwtService.sign({ sub: user.id, username: user.username });
     return { token, user };
@@ -314,18 +222,15 @@ export class AuthService {
     return connected;
   }
 
-  async disconnectAccount(userId: string, provider: 'GITHUB' | 'GOOGLE') {
-    const provEnum = provider === 'GOOGLE' ? OAuthProvider.GOOGLE : OAuthProvider.GITHUB;
+  async disconnectAccount(userId: string, provider: 'GITHUB') {
     await this.prisma.connectedAccount.deleteMany({
-      where: { userId, provider: provEnum },
+      where: { userId, provider: OAuthProvider.GITHUB },
     });
 
-    if (provEnum === OAuthProvider.GITHUB) {
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: { githubToken: null },
-      });
-    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { githubToken: null },
+    });
 
     await this.recordAudit(userId, `${provider}_ACCOUNT_DISCONNECTED`, 'ConnectedAccount', provider);
     return { success: true, provider };
